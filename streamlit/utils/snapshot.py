@@ -23,11 +23,6 @@ MANIFEST_FILE = PROJECT_ROOT / "docs" / "metrics.json"
 MIN_HISTORY_ROWS = 200
 
 
-def is_available() -> bool:
-    """Return True if the committed snapshot files are present."""
-    return (APP_DATA / "fund_performance.parquet").exists() and NAV_FILE.exists()
-
-
 def manifest() -> dict[str, object]:
     """Load the numbers of record from docs/metrics.json."""
     return json.loads(MANIFEST_FILE.read_text(encoding="utf-8"))

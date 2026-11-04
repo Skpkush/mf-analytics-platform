@@ -185,7 +185,7 @@ def last_connection_error() -> str | None:
 @st.cache_data(ttl=300, show_spinner=False)
 def using_snapshot() -> bool:
     """Return True when the database is down and the repo snapshot is in use."""
-    return last_connection_error() is not None and snapshot.is_available()
+    return last_connection_error() is not None
 
 
 def check_connection() -> bool:
