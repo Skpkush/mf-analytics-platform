@@ -578,4 +578,4 @@ CALCULATE(
 | MON 500 ETF | — (< 3Y) | -0.30 | — |
 | Liquid BeES | 0% | -10.0 | Avoid |
 
-**Benchmark (Nifty 50):** CAGR 5Y = 11.67%, Std Dev = 21.85%
+**Benchmark (Nifty 50):** CAGR 5Y = 8.94%, Std Dev = 12.77%

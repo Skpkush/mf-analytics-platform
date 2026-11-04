@@ -4,10 +4,10 @@ This document defines every metric computed in the analytics layer
 (`scripts/analytics/`), exposed through the SQL views (`scripts/sql/views/`),
 and surfaced in the Power BI dashboard and Streamlit app.
 
-> **Scope note:** time-series metrics (returns, risk, market) are computed on the
-> **16-fund Yahoo ETF/benchmark universe** (≥ 200 trading days of history). The
-> ~14,384 AMFI schemes carry a single NAV snapshot and are therefore covered for
-> directory/AUM purposes only, not for time-series metrics.
+> **Scope note:** in the app, time-series metrics cover **11 ETFs and 5 benchmark
+> indices** (≥ 200 trading days of history). Other schemes appear in the directory
+> with one NAV. Daily AMFI history is used by the moderate-risk analysis.
+> Project-level counts live in [`metrics.json`](metrics.json), not here.
 
 ---
 
@@ -164,7 +164,7 @@ Total number of mutual fund **schemes** ingested into `Dim_Fund`
 (plan/option variants counted separately).
 
 ```
-Scheme Count = COUNT(Dim_Fund rows where is_active)        → 14,384
+Scheme Count = COUNT(Dim_Fund rows where is_active)
 ```
 
 ### Unique Funds
@@ -205,7 +205,7 @@ Avg Sharpe = AVERAGE( CLAMP(sharpe_ratio, −10, +10) )
 
 | Source | Use | Detail |
 |---|---|---|
-| **AMFI India** | Historical/snapshot NAV for all schemes | AMFI NAV endpoint → 14,368 schemes, 51 AMCs |
+| **AMFI India** | Daily NAV history + latest snapshot | Counts in [`metrics.json`](metrics.json) |
 | **Yahoo Finance** | ETF + benchmark daily time series | 11 ETFs + 5 benchmarks (~1,236 trading days each) — the metric-bearing universe |
 | **Risk-free rate** | Sharpe / Sortino / Treynor / Alpha | **RBI repo rate = 6.5%** |
 | **Benchmark** | Beta, Alpha, Information Ratio | **Nifty 50 (`^NSEI`)** |

@@ -349,3 +349,17 @@
 - Computes Fact_SIP aggregation + Fact_Returns metrics (Sharpe, Alpha, Beta)
 - Deploy to Azure Function App
 - Commit: `feat: Azure Function for daily metrics`
+
+---
+
+## Portfolio update — 2026-11-04
+
+**Completed:**
+- Numbers of record: `scripts/analytics/build_metrics_manifest.py` writes `docs/metrics.json` and the README table; a test blocks drift.
+- Forecasting reframed as trend exploration after a walk-forward backtest showed Prophet loses to a no-change baseline.
+- Added the moderate-risk advisor shortlist with walk-forward, random-basket and sensitivity tests.
+- App now falls back to a repo snapshot in `data/app/`, because the Supabase project is unreachable.
+- Removed a two-day MON100.NS bad tick from the app's NAV series.
+
+**Blockers:** Supabase project returns "tenant/user not found". Power BI still shows 4,961 funds and needs a refresh in Desktop to change.
+

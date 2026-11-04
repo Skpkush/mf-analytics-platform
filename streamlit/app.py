@@ -7,7 +7,7 @@ this file is the landing dashboard: headline KPIs, today's top
 performer, data-freshness indicator, and navigation.
 
 Run:   streamlit run streamlit/app.py
-Pages: pages/01_Fund_Explorer … 05_Portfolio_Analyzer
+Pages: pages/01_Fund_Explorer … 06_Advisor_Shortlist
 ================================================================
 """
 
@@ -25,7 +25,7 @@ for p in (str(PROJECT_ROOT), str(APP_DIR)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from utils import db  # noqa: E402
+from utils import db, snapshot  # noqa: E402
 from utils.metrics import NAVY, rag_emoji  # noqa: E402
 
 st.set_page_config(
@@ -44,41 +44,42 @@ def main() -> None:
     st.markdown(
         f"<h1 style='color:{NAVY};margin-bottom:0'>📊 Mutual Fund Analytics Platform</h1>"
         "<p style='color:#5a6473;margin-top:4px'>End-to-end fund intelligence — "
-        "performance, forecasting, risk, SIP planning and portfolio construction.</p>",
+        "performance, trend exploration, risk, SIP planning and portfolio construction.</p>",
         unsafe_allow_html=True,
     )
 
-    # ---- Graceful DB-down fallback ----
-    db_error = db.last_connection_error()
-    if db_error is not None:
-        st.error(
-            "⚠️ Cannot reach the analytics database. "
-            "Check the connection settings (`.streamlit/secrets.toml` or `.env`). "
-            "The app stays up; data will load once the DB is reachable."
-        )
+    if not db.check_connection():
+        st.error("⚠️ No data source is available.")
         with st.expander("Connection error detail"):
-            st.code(db_error)
+            st.code(db.last_connection_error())
         st.stop()
 
     try:
         kpis = db.get_kpis()
         top = db.get_top_performer()
+        numbers = snapshot.manifest()
     except Exception as exc:  # pragma: no cover - defensive UI guard
         st.error(f"Failed to load dashboard data: {exc}")
         st.stop()
 
-    # ---- KPI row ----
+    if db.using_snapshot():
+        st.info("Running from the repo's data snapshot, because the hosted database is offline.")
+
+    # ---- KPI row (numbers of record, from docs/metrics.json) ----
+    uni, nav = numbers["universe"], numbers["nav"]
     st.subheader("Platform at a glance")
     c1, c2, c3, c4, c5 = st.columns(5)
-    _kpi_card(c1, "Total funds", f"{int(kpis['total_funds']):,}")
-    _kpi_card(c2, "AMCs covered", f"{int(kpis['total_amcs']):,}")
-    _kpi_card(c3, "Categories", f"{int(kpis['total_categories']):,}")
-    _kpi_card(c4, "NAV rows", f"{int(kpis['total_nav_rows']):,}")
-    _kpi_card(
-        c5, "Funds w/ full metrics", f"{int(kpis['funds_with_metrics']):,}",
-        "Only these have a NAV time series → CAGR/Sharpe/forecast. The rest "
-        "are single AMFI snapshots.",
-    )
+    _kpi_card(c1, "Live schemes", f"{uni['schemes_live']:,}",
+              f"NAV dated in {uni['as_of'][:7]}. AMFI lists {uni['schemes_listed']:,} in total, "
+              "including closed schemes.")
+    _kpi_card(c2, "AMCs", f"{uni['amcs_live']:,}", "AMCs with at least one live scheme.")
+    _kpi_card(c3, "Daily NAV rows", f"{nav['history_rows_usable'] / 1_000_000:.1f}M",
+              f"{nav['history_schemes']:,} schemes, {nav['history_start']} to {nav['history_end']}.")
+    _kpi_card(c4, "ETFs + indices in app", f"{uni['etfs']} + {uni['benchmark_indices']}",
+              "These power the risk, trend and portfolio pages.")
+    _kpi_card(c5, "Funds screened for advisors",
+              f"{numbers['moderate_risk_shortlist']['funnel']['direct_growth_schemes']}",
+              "Direct-Growth schemes behind the Advisor Shortlist page.")
 
     st.divider()
 
@@ -109,7 +110,8 @@ def main() -> None:
     n1.markdown(
         "**🔎 Fund Explorer**\nSearch any of the 14k+ funds, metric cards, "
         "5Y NAV, peer ranking.\n\n"
-        "**📈 NAV Forecast**\nProphet 30/60/90-day projections with confidence bands."
+        "**📈 Trend Explorer**\nFitted trend and direction, with a backtest showing why "
+        "it is not a forecast."
     )
     n2.markdown(
         "**⚠️ Risk Dashboard**\nRisk-return scatter, Sharpe heatmap, drawdown & beta.\n\n"
@@ -117,15 +119,16 @@ def main() -> None:
     )
     n3.markdown(
         "**📦 Portfolio Analyzer**\nMulti-fund allocation, weighted metrics, "
-        "efficient frontier, diversification score."
+        "efficient frontier, diversification score.\n\n"
+        "**🎯 Advisor Shortlist**\nWhich 5 funds suit a moderate-risk client, and how far "
+        "to trust that list."
     )
     st.caption("👈 Use the sidebar to switch pages.")
 
     st.info(
-        "ℹ️ **Data scope:** time-series analytics (forecasting, risk, peer ranking, "
-        "portfolio) cover the **16 funds** with full NAV history (Yahoo ETFs + "
-        "benchmarks). Fund Explorer searches the **entire 14k+ universe** and "
-        "degrades gracefully for snapshot-only AMFI funds.",
+        "ℹ️ **Data scope:** the risk, trend and portfolio pages cover 11 ETFs and 5 indices. "
+        "Advisor Shortlist uses 5 years of daily AMFI NAVs. Fund Explorer searches every "
+        "listed scheme.",
         icon="ℹ️",
     )
 

@@ -4,7 +4,7 @@
 
 **Built by:** Sumit Kumar Prajapat | [GitHub: Skpkush](https://github.com/Skpkush)
 
-**Status:** ✅ Complete — End-to-end pipeline live (ingestion → Azure ADF → Star Schema → Power BI)
+**Status:** ✅ Complete. The Azure pipeline ran end to end during the 15-day Azure trial (see screenshot). The app now runs from Supabase or, when that is offline, a data snapshot in this repo.
 
 **🔴 Live Demo:** [mf-analytics-platform.streamlit.app](https://mf-analytics-platform-nmndaxxuzmzhckvswpue3h.streamlit.app/)
 
@@ -14,7 +14,7 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15+-4169E1?logo=postgresql&logoColor=white)
 ![Azure](https://img.shields.io/badge/Azure-SQL%20%7C%20ADF%20%7C%20Blob-0078D4?logo=microsoftazure&logoColor=white)
 ![Power BI](https://img.shields.io/badge/Power%20BI-Desktop-F2C811?logo=powerbi&logoColor=black)
-![Prophet](https://img.shields.io/badge/Prophet-NAV%20Forecasting-005571)
+![Prophet](https://img.shields.io/badge/Prophet-Trend%20Exploration-005571)
 ![Streamlit](https://img.shields.io/badge/Streamlit-App-FF4B4B?logo=streamlit&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
@@ -22,24 +22,44 @@
 
 ## 📊 Key Metrics
 
-| Metric | Value |
-|---|---|
-| **NAV rows processed** | ~100K NAV observations |
-| **Fund schemes covered** | 14,384 |
-| **Funds with computed metrics** | 16 (Yahoo ETF universe) |
-| **AMCs covered** | 51 |
-| **Power BI dashboard pages** | 4 |
-| **Cloud ETL** | Azure Data Factory pipeline (✅ Succeeded) |
-| **DAX measures authored** | 25+ |
-| **Data model** | Star schema — 5 dimension + 4 fact tables |
+<!-- metrics:start -->
+| Metric | Value | Basis |
+|---|---|---|
+| **Live schemes** | 8,620 across 50 AMCs | NAV dated in the snapshot's final month (2026-05) |
+| **Schemes listed by AMFI** | 14,368 across 51 AMCs | Includes closed and matured schemes |
+| **Daily NAV rows** | 9,706,307 | 12,810 schemes, 2021-06-02 to 2026-05-31 |
+| **ETFs + benchmark indices** | 11 + 5 | The series behind the app's risk and trend pages |
+| **Star schema** | 5 dimension + 4 fact tables | `Dim_Fund` holds 14,384 rows: listed schemes + ETFs + indices |
+| **Power BI** | 4 pages, 37 DAX measures | Screenshots show 4,961 funds / 52 AMCs, the set with metrics when it was built |
+| **Streamlit app** | 7 pages | Runs from a repo snapshot if the database is down |
+| **Moderate-risk shortlist** | 179 → 49 → 5 funds | Average drawdown -3.62% vs -4.83% for peers, 11 test windows |
+| **Trend model check** | 7.77% vs 5.8% error at 90 days | Prophet vs a no-change baseline; 32.7% coverage from its 80% band |
+| **Investor data** | 500 investors, 35,280 transactions | **Synthetic**, used for the Investor Analytics demo page only |
+<!-- metrics:end -->
+
+Every number above is generated from the data into [`docs/metrics.json`](docs/metrics.json), and a test fails if this table drifts from it. Quote project numbers from that file only.
 
 ---
 
 ## 🎯 Business Problem
 
-Asset Management Companies, Wealth Advisors, and FinTech firms need a unified analytics platform that ingests multi-source mutual fund data, computes risk-adjusted performance metrics, segments investors, forecasts NAV trends, and surfaces executive-level insights — all in a scalable cloud architecture.
+Asset Management Companies, Wealth Advisors, and FinTech firms need a unified analytics platform that ingests multi-source mutual fund data, computes risk-adjusted performance metrics, segments investors, explores NAV trends, and surfaces executive-level insights — all in a scalable cloud architecture.
 
 This platform delivers exactly that.
+
+## 💼 Business Question
+
+**Which 5 funds should an advisor suggest to a moderate-risk client?**
+
+Starting from 179 Direct-Growth schemes in seven suitable categories, the screen applies a risk gate relative to the Nifty 50, then picks the best-scoring basket under diversification limits. A walk-forward test shows what the method does and does not deliver:
+
+| Approach | Avg 1Y return | Avg worst fall |
+|---|---:|---:|
+| **This shortlist** | **9.63%** | **−3.62%** |
+| Same-category peers | 9.52% | −4.83% |
+| Top 5 by last year's return | 7.96% | −6.16% |
+
+**The finding:** the edge is smaller falls, not higher returns. Return matched peers, while the worst fall was shallower in all 11 overlapping test windows. The full answer, method and limits are in [`docs/analysis/moderate_risk/`](docs/analysis/moderate_risk/README.md), and in the app's Advisor Shortlist page. This is a historical analysis, not investment advice.
 
 ---
 
@@ -63,11 +83,11 @@ This platform delivers exactly that.
         │                                     ┌─────────────────┐
         └─────────────────────────────────────│  Python ML      │
                                               │  Prophet NAV    │
-                                              │  Forecasting    │
+                                              │  Trend          │
                                               └─────────────────┘
 ```
 
-**Data flow:** Raw multi-source data lands in Azure Blob → Azure Data Factory orchestrates ingestion → transformation/cleaning in Python → load into a **star schema** (5 dimension + 4 fact tables) on Azure SQL Database (PostgreSQL locally) → 25+ DAX measures power a 4-page Power BI dashboard → Prophet forecasts NAV trajectories → Streamlit surfaces client-facing analytics.
+**Data flow:** Raw multi-source data lands in Azure Blob → Azure Data Factory orchestrates ingestion → transformation/cleaning in Python → load into a **star schema** (5 dimension + 4 fact tables) on Azure SQL Database (PostgreSQL locally) → 37 DAX measures power a 4-page Power BI dashboard → Prophet separates NAV trend from noise → Streamlit surfaces client-facing analytics.
 
 Full diagram: [`docs/architecture/architecture.md`](docs/architecture/architecture.md)
 
@@ -88,8 +108,8 @@ DDL: [`scripts/sql/ddl/`](scripts/sql/ddl/) · Views: [`scripts/sql/views/`](scr
 | **Database** | Azure SQL Database (cloud) + PostgreSQL 15 (local/fallback) |
 | **ETL** | Azure Data Factory + Python (pandas 2.x, sqlalchemy) |
 | **Analytics** | Python (numpy, scipy, statsmodels) |
-| **ML** | Prophet (NAV forecasting) |
-| **BI** | Power BI Desktop — 4 pages, 25+ DAX measures |
+| **ML** | Prophet (NAV trend exploration) |
+| **BI** | Power BI Desktop — 4 pages, 37 DAX measures |
 | **App** | Streamlit (deployed on Streamlit Community Cloud) |
 | **Orchestration** | ADF pipelines + Azure Functions |
 | **Version Control** | Git + GitHub |
@@ -103,7 +123,7 @@ DDL: [`scripts/sql/ddl/`](scripts/sql/ddl/) · Views: [`scripts/sql/views/`](scr
 
 1. **Executive Overview** — AUM, top funds, market summary, KPIs
 2. **Fund Performance Analytics** — CAGR, rolling returns, benchmark comparison
-3. **Investor Analytics** — SIP trends, segmentation, retention
+3. **Investor Analytics** — SIP trends, segmentation, retention (synthetic demo data: 500 investors)
 4. **Risk & Volatility** — Sharpe heatmaps, drawdown, risk-return scatter
 
 ---
@@ -141,11 +161,12 @@ DDL: [`scripts/sql/ddl/`](scripts/sql/ddl/) · Views: [`scripts/sql/views/`](scr
 
 ## 🤖 ML Module
 
-**NAV Forecasting (Prophet)** — Forecasts 30/60/90-day NAV trajectories with confidence-interval bands for the Yahoo ETF/benchmark universe (≥ 200 trading days of history). Implemented in [`scripts/ml/forecast_nav.py`](scripts/ml/forecast_nav.py) and served live through the **Streamlit app** ([`streamlit/`](streamlit/)), deployed on **Streamlit Community Cloud** with a Supabase PostgreSQL backend.
+**NAV Trend Exploration (Prophet)** separates a fund's trend from noise and shows its direction and how far the NAV sits from it. It is not a forecast: in a [walk-forward backtest](docs/analysis/trend_backtest/README.md) across 11 ETFs, Prophet lost to a no-change baseline at 30, 60 and 90 days, and its 80% band held only about a third of the time.
 
 ```bash
-python scripts/ml/forecast_nav.py --fund-code NIFTYBEES.NS   # CLI forecast
-streamlit run streamlit/app.py                               # interactive app
+python scripts/ml/nav_trend.py --fund-code NIFTYBEES.NS   # trend scenario for one fund
+python scripts/ml/backtest_nav_trend.py                   # walk-forward backtest
+streamlit run streamlit/app.py                            # interactive app
 ```
 
 ---
@@ -200,17 +221,21 @@ python scripts/analytics/metrics_risk_adjusted.py  # Sharpe, Sortino, Treynor, a
 python scripts/analytics/metrics_market.py         # market/AUM aggregates
 ```
 
-### 5. Forecast NAV (Prophet)
+### 5. Explore trends and run the advisor analysis
 
 ```bash
-python scripts/ml/forecast_nav.py --list                  # forecastable funds
-python scripts/ml/forecast_nav.py --fund-code NIFTYBEES.NS # 30/60/90-day forecast
+python scripts/ml/nav_trend.py --list                       # funds with enough history
+python scripts/ml/nav_trend.py --fund-code NIFTYBEES.NS     # trend plus 30/60/90-day scenario
+python scripts/etl/build_app_snapshot.py                    # offline data for the app
+python scripts/ml/backtest_nav_trend.py                     # is the trend a usable prediction?
+python scripts/analytics/moderate_risk_shortlist.py         # the 5-fund business question
+python scripts/analytics/build_metrics_manifest.py          # refresh docs/metrics.json + README table
 ```
 
 ### 6. Explore the dashboard & app
 
 - **Power BI:** open `powerbi/mf_analytics_dashboard_p4.pbix` (apply theme `powerbi/theme_mf_analytics.json`).
-- **Streamlit:** `streamlit run streamlit/app.py` → open `http://localhost:8501` (interactive NAV forecasting; deploy notes in [`streamlit/README.md`](streamlit/README.md)).
+- **Streamlit:** `streamlit run streamlit/app.py` → open `http://localhost:8501` (no database needed, it falls back to the repo snapshot; deploy notes in [`streamlit/README.md`](streamlit/README.md)).
 
 > Cloud path: the Azure Data Factory pipeline orchestrates the ingestion → blob → SQL load in the cloud (pipeline run **Succeeded** — see screenshot above). Run the cloud ETL via `scripts/etl/run_azure_etl.py` / `scripts/etl/trigger_adf_pipeline.py`.
 
@@ -230,32 +255,35 @@ mf-analytics-platform/
 │   ├── pipelines/            # ADF pipeline JSON definitions
 │   └── triggers/             # ADF schedule triggers
 ├── data/
-│   ├── processed/            # Cleaned, transformed data (gitignored)
-│   └── external/             # Benchmark + risk-free rate data (gitignored)
+│   ├── raw/                  # AMFI + Yahoo source parquet
+│   ├── processed/            # Cleaned, transformed data
+│   └── app/                  # Offline snapshot the Streamlit app can run from
 ├── docs/
+│   ├── analysis/             # Moderate-risk shortlist + trend backtest
 │   ├── architecture/         # Architecture diagrams + Mermaid
 │   ├── case_study/           # Case study PDF (planned)
 │   ├── screenshots/          # Dashboard + pipeline screenshots
 │   ├── daily_log.md          # Day-by-day build log
-│   └── data_dictionary.md    # Schema + field definitions
+│   ├── data_dictionary.md    # Schema + field definitions
+│   └── metrics.json          # Numbers of record
 ├── notebooks/
 │   └── 01_data_exploration.ipynb  # EDA notebook
 ├── powerbi/
-│   ├── mf_analytics_dashboard_p4.pbix  # 4-page dashboard (gitignored — built locally)
+│   ├── mf_analytics_dashboard_p4.pbix  # 4-page dashboard (Git LFS)
 │   └── theme_mf_analytics.json         # Navy theme file
 ├── scripts/
 │   ├── ingestion/            # AMFI + Yahoo Finance data acquisition
 │   ├── transformation/       # Cleaning, validation, feature engineering
 │   ├── etl/                  # DDL run, dimension/fact load, Azure ETL
-│   ├── analytics/            # CAGR, Sharpe, Beta, Drawdown metrics
-│   ├── ml/                   # Prophet NAV forecasting
+│   ├── analytics/            # Metrics, advisor shortlist, numbers of record
+│   ├── ml/                   # Prophet NAV trend + walk-forward backtest
 │   └── sql/
 │       ├── ddl/              # CREATE TABLE scripts (star schema)
 │       ├── views/            # Analytical views (vw_fund_performance)
 │       └── procs/            # Stored procedures
 ├── streamlit/
 │   ├── .streamlit/           # Theme + secrets template
-│   ├── pages/                # 5 app pages (Explorer, Forecast, Risk, SIP, Portfolio)
+│   ├── pages/                # 6 app pages (Explorer, Trend, Risk, SIP, Portfolio, Advisor)
 │   ├── utils/                # DB, metrics, charts utilities
 │   ├── app.py                # Home page + KPI cards
 │   ├── Dockerfile            # Container definition
@@ -264,7 +292,8 @@ mf-analytics-platform/
 │   └── README.md             # Deploy instructions
 ├── tests/
 │   ├── conftest.py           # Pytest fixtures
-│   └── test_data_quality.py  # Data quality unit tests
+│   ├── test_data_quality.py  # Data quality unit tests
+│   └── test_analysis_and_numbers.py  # Shortlist logic + number checks
 ├── .env.example              # Environment variable template
 ├── .gitignore                # Secrets + venv excluded
 ├── CLAUDE.md                 # Claude Code project context
@@ -281,6 +310,9 @@ mf-analytics-platform/
 - [Project Plan](PROJECT_PLAN.md)
 - [Data Dictionary](docs/data_dictionary.md)
 - [KPI Definitions](docs/kpi_definitions.md)
+- [Numbers of record](docs/metrics.json)
+- [Moderate-risk shortlist](docs/analysis/moderate_risk/README.md)
+- [Trend backtest](docs/analysis/trend_backtest/README.md)
 - [Case Study PDF](docs/case_study/)
 
 ---
@@ -300,4 +332,4 @@ Data Analyst | Analytics Engineer |
 
 ---
 
-_Last updated: June 2026_
+_Last updated: November 2026_

@@ -46,7 +46,7 @@ Before doing anything else in a new session, read these files in order:
 | DB (cloud) | Azure SQL Database (Basic tier) | 15-day window only |
 | ETL | Azure Data Factory + Python | ADF for orchestration |
 | Cloud | Azure Blob, ADF, SQL DB, Functions, Key Vault | NO Databricks, NO Synapse |
-| ML | Prophet | Only 1 ML model — NAV forecasting |
+| ML | Prophet | Only 1 ML model — NAV trend exploration, not a forecast |
 | BI | Power BI Desktop (PBIX file-based) | Service used during trial only |
 | App | Streamlit | Deployed on Hostinger VPS |
 | Versioning | Git + GitHub | Skpkush org |
@@ -61,7 +61,7 @@ mf-analytics-platform/
 │   ├── ingestion/      # Data acquisition (Yahoo, AMFI, Kaggle)
 │   ├── transformation/ # Cleaning, validation, feature engineering
 │   ├── analytics/      # Financial metric calculations
-│   └── ml/             # Prophet forecasting
+│   └── ml/             # Prophet trend exploration + backtest
 ├── sql/
 │   ├── ddl/            # CREATE TABLE
 │   ├── dml/            # INSERT, UPDATE, MERGE

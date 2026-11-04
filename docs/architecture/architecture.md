@@ -25,7 +25,7 @@ graph TB
 
     subgraph "Analytics Layer"
         PY2[Python Analytics<br/>Financial Metrics]
-        ML[Prophet ML<br/>NAV Forecasting]
+        ML[Prophet ML<br/>NAV Trend Exploration]
     end
 
     subgraph "Presentation Layer"
@@ -121,7 +121,7 @@ graph TB
 ### 9. ML Layer (Prophet)
 - **Model:** Facebook Prophet (additive, with yearly seasonality)
 - **Training:** Top 10 funds by AUM
-- **Horizon:** 30/60/90 day NAV forecasts
+- **Use:** trend exploration with a 30/60/90 day scenario. Not a forecast: see `docs/analysis/trend_backtest/`
 - **Confidence intervals:** 80% and 95%
 - **Storage:** Pickled models in Blob
 
@@ -135,7 +135,8 @@ graph TB
 - **Framework:** Streamlit 1.30+
 - **Data source (primary):** Supabase PostgreSQL (cloud)
 - **Data source (Azure window):** Azure SQL DB via pyodbc
-- **Pages:** 5 (Fund Explorer, NAV Forecast, Risk Dashboard, SIP Calculator, Portfolio Analyzer)
+- **Pages:** 6 (Fund Explorer, Trend Explorer, Risk Dashboard, SIP Calculator, Portfolio Analyzer, Advisor Shortlist)
+- **Fallback:** serves `data/app/` when the database is unreachable
 - **Deployment:** Streamlit Community Cloud (Supabase PostgreSQL backend)
 
 ---

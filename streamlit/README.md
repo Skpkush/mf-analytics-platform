@@ -10,14 +10,16 @@ Supabase on the VPS), themed navy `#1B3A6B`.
 |---|---|---|
 | **Home** (`app.py`) | KPI cards, top performer, data-freshness | whole DB |
 | **🔎 Fund Explorer** | search any fund, metric card, 5Y NAV, peer ranking | **all 14k+ funds** (graceful degrade for AMFI snapshots) |
-| **📈 NAV Forecast** | Prophet 30/60/90-day forecast + confidence bands | 16 funds with history |
+| **📈 Trend Explorer** | fitted trend, direction, gap to trend, backtest results | 11 ETFs + 5 indices |
 | **⚠️ Risk Dashboard** | risk-return scatter, Sharpe heatmap, drawdown, beta | 16 funds with metrics |
 | **🧮 SIP Calculator** | maturity, XIRR, 3-scenario compare, fund picks | pure math + 16-fund picks |
 | **📦 Portfolio Analyzer** | weighted metrics, efficient frontier, diversification | 16 funds with history |
+| **🎯 Advisor Shortlist** | 5 funds for a moderate-risk client, with evidence and limits | 179 Direct-Growth schemes |
 
-> **Data reality:** only 16 funds (Yahoo ETFs + benchmarks) carry a NAV time
-> series and computed metrics; the other ~14k AMFI funds are a single NAV
-> snapshot. Analytics pages are scoped accordingly and say so in-app.
+> **Data scope:** in the app, 11 ETFs and 5 indices carry a NAV time series and
+> computed metrics, and other schemes show one NAV. If the database is
+> unreachable, the app serves `data/app/` (rebuild with
+> `python scripts/etl/build_app_snapshot.py`). Home KPIs come from `docs/metrics.json`.
 
 ## Architecture
 
@@ -34,8 +36,8 @@ streamlit/
     └── secrets.toml.example # DB creds template
 ```
 
-`pages/02_NAV_Forecast.py` reuses the tested
-[`scripts/ml/forecast_nav.generate_forecast`](../scripts/ml/forecast_nav.py).
+`pages/02_Trend_Explorer.py` reuses
+[`scripts/ml/nav_trend.explore_trend`](../scripts/ml/nav_trend.py).
 The DB layer resolves credentials from `st.secrets["postgres"]` first, then
 falls back to the repo `.env` (`LOCAL_DB_*`) — so the same code runs locally
 and on the VPS.
@@ -49,11 +51,11 @@ and on the VPS.
 streamlit run streamlit/app.py        # → http://localhost:8501
 ```
 
-### Forecast CLI (no UI)
+### Trend CLI (no UI)
 
 ```bash
-python scripts/ml/forecast_nav.py --list
-python scripts/ml/forecast_nav.py --fund-code NIFTYBEES.NS
+python scripts/ml/nav_trend.py --list
+python scripts/ml/nav_trend.py --fund-code NIFTYBEES.NS
 ```
 
 ---
@@ -103,7 +105,7 @@ restarts the container on failure (`restart: unless-stopped`).
 
 ## Notes
 
-- Forecasts are statistical projections from historical NAV — **not investment
+- Trend scenarios are statistical descriptions of historical NAV — **not investment
   advice**.
-- Prophet fits are cached per fund + confidence level for 1 hour
+- Prophet fits are cached per fund for 1 hour
   (`st.cache_data`), so repeat views are instant.

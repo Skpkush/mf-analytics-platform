@@ -71,7 +71,7 @@
 
 ### `dbo.Dim_Fund`
 **Grain:** One row per fund scheme / ticker.
-**Rows:** 14,384 (14,368 AMFI schemes + 16 Yahoo ETF/benchmark tickers)
+**Rows:** 14,384 (14,368 AMFI schemes + 11 ETFs + 5 benchmark indices). Of the AMFI schemes, 8,620 are live. See [`metrics.json`](metrics.json).
 **Source:** `scripts/etl/load_dimensions.py`
 
 | Column | Type | PK/FK | Description | Example |
@@ -248,7 +248,7 @@
 
 | Limitation | Impact | Resolution |
 |---|---|---|
-| AMFI data = single daily snapshot | No time-series metrics for 14,368 AMFI schemes | Run `fetch_amfi_nav.py --historical` to load 5Y historical data |
+| AMFI history is outside this schema's app load | The deployed app shows one NAV for most schemes | History is in `data/raw/amfi_nav_history_20260601.parquet`, used by the moderate-risk analysis. Its AMC name sits in the `scheme_type` column, and 140,293 rows have NAV ≤ 0 and are dropped |
 | 5 Yahoo ETF tickers delisted | 5 fewer ETFs in Fact_NAV | Update `FUND_TICKERS` dict in `fetch_yahoo_finance.py` with current tickers |
 | Synthetic investor data | Fact_Transactions/SIP are demo-only | Replace via `clean_transactions.py --input <real_data>` |
 | MON100.NS max_drawdown = -90% | Artifactual — Yahoo Finance unadjusted price discontinuity | Filter using `is_outlier = true` in downstream analytics |
