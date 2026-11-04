@@ -12,6 +12,10 @@ Credentials resolve in this order:
 
 This is why the same code runs locally and on the VPS unchanged.
 
+If the database cannot be reached, every getter serves the committed
+snapshot in utils/snapshot.py, so the app never depends on a hosted
+free-tier database staying awake.
+
 Data-reality note: only 16 funds (11 Yahoo ETFs + 5 benchmarks)
 carry a NAV time series and computed metrics. The other ~14k
 AMFI funds are a single NAV snapshot — query helpers below expose
@@ -31,12 +35,15 @@ from dotenv import load_dotenv
 from sqlalchemy import URL, bindparam, create_engine, text
 from sqlalchemy.engine import Engine
 
+from . import snapshot
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(PROJECT_ROOT / ".env")
 
 logger = logging.getLogger("mf.db")
 
 CACHE_TTL = 3600  # 1 hour, per spec
+CONNECT_TIMEOUT_SECONDS = 5  # Fail fast so the snapshot fallback is not delayed.
 
 # Recognised secrets section names (Streamlit Cloud style first).
 _DB_SECTIONS = ("database", "postgres", "supabase")
@@ -155,7 +162,7 @@ def get_engine() -> Engine:
         url,
         pool_pre_ping=True,
         pool_recycle=1800,
-        connect_args={"sslmode": sslmode},
+        connect_args={"sslmode": sslmode, "connect_timeout": CONNECT_TIMEOUT_SECONDS},
     )
 
 
@@ -175,9 +182,15 @@ def last_connection_error() -> str | None:
         return f"{type(exc).__name__}: {exc}"
 
 
+@st.cache_data(ttl=300, show_spinner=False)
+def using_snapshot() -> bool:
+    """Return True when the database is down and the repo snapshot is in use."""
+    return last_connection_error() is not None and snapshot.is_available()
+
+
 def check_connection() -> bool:
-    """Return True if the database answers a trivial query."""
-    return last_connection_error() is None
+    """Return True if data can be served from the database or the snapshot."""
+    return using_snapshot() or last_connection_error() is None
 
 
 def _read_sql(sql: str, params: dict | None = None) -> pd.DataFrame:
@@ -191,6 +204,9 @@ def _read_sql(sql: str, params: dict | None = None) -> pd.DataFrame:
 @st.cache_data(ttl=CACHE_TTL, show_spinner=False)
 def get_kpis() -> dict[str, object]:
     """Headline numbers for the home dashboard."""
+    if using_snapshot():
+        perf = snapshot.fund_performance()
+        return {"latest_nav_date": perf["as_of_date"].max()}
     sql = """
         SELECT
             (SELECT COUNT(*) FROM dbo.dim_fund WHERE is_active)            AS total_funds,
@@ -209,6 +225,10 @@ def get_kpis() -> dict[str, object]:
 @st.cache_data(ttl=CACHE_TTL, show_spinner=False)
 def get_top_performer() -> dict[str, object] | None:
     """Best fund by 1Y CAGR (from the metric-bearing universe)."""
+    if using_snapshot():
+        perf = snapshot.fund_performance().dropna(subset=["cagr_1y"])
+        perf = perf[~perf["is_benchmark"]]
+        return None if perf.empty else perf.nlargest(1, "cagr_1y").iloc[0].to_dict()
     df = _read_sql("""
         SELECT fund_name, scheme_code, amc_short_name, asset_class, cagr_1y
         FROM dbo.vw_fund_performance
@@ -229,6 +249,8 @@ def get_fund_directory() -> pd.DataFrame:
     `n_obs > 1` flags the 16 funds that have a real time series; everything
     else is a single AMFI snapshot. One pass over Fact_NAV via DISTINCT ON.
     """
+    if using_snapshot():
+        return snapshot.fund_directory()
     sql = """
         SELECT
             df.scheme_code,
@@ -267,18 +289,24 @@ def get_fund_directory() -> pd.DataFrame:
 @st.cache_data(ttl=CACHE_TTL, show_spinner=False)
 def get_fund_performance() -> pd.DataFrame:
     """Full performance + risk metrics for the 16 metric-bearing funds."""
+    if using_snapshot():
+        return snapshot.fund_performance()
     return _read_sql("SELECT * FROM dbo.vw_fund_performance ORDER BY fund_name")
 
 
 @st.cache_data(ttl=CACHE_TTL, show_spinner=False)
 def get_risk_summary() -> pd.DataFrame:
     """Risk metrics + risk_tier for the 16 metric-bearing funds."""
+    if using_snapshot():
+        return snapshot.fund_performance()
     return _read_sql("SELECT * FROM dbo.vw_risk_summary ORDER BY fund_name")
 
 
 @st.cache_data(ttl=CACHE_TTL, show_spinner="Loading NAV history…")
 def get_nav_history(scheme_code: str) -> pd.DataFrame:
     """Daily NAV history for one fund (date, nav). Empty for snapshot-only funds."""
+    if using_snapshot():
+        return snapshot.nav_history(scheme_code)
     sql = """
         SELECT dd.full_date AS date, fn.nav
         FROM dbo.fact_nav fn
@@ -303,8 +331,10 @@ def get_nav_series(scheme_code: str) -> pd.Series:
 
 
 @st.cache_data(ttl=CACHE_TTL, show_spinner=False)
-def get_forecastable_funds() -> pd.DataFrame:
-    """Funds with a usable NAV time series (>= 200 obs), for forecasting."""
+def get_funds_with_history() -> pd.DataFrame:
+    """Funds with a usable NAV time series (>= 200 obs)."""
+    if using_snapshot():
+        return snapshot.funds_with_history()
     sql = """
         SELECT df.scheme_code, df.fund_name, COUNT(*) AS n_obs
         FROM dbo.fact_nav fn
@@ -326,6 +356,8 @@ def get_price_matrix(scheme_codes: tuple[str, ...]) -> pd.DataFrame:
     """
     if not scheme_codes:
         return pd.DataFrame()
+    if using_snapshot():
+        return snapshot.price_matrix(scheme_codes)
     sql = """
         SELECT df.scheme_code, dd.full_date AS date, fn.nav
         FROM dbo.fact_nav fn

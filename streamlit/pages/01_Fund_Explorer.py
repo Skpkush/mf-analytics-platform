@@ -41,7 +41,7 @@ def main() -> None:
     st.markdown(f"<h1 style='color:{NAVY}'>🔎 Fund Explorer</h1>", unsafe_allow_html=True)
 
     if not db.check_connection():
-        st.error("⚠️ Database unreachable — check `.streamlit/secrets.toml` / `.env`.")
+        st.error("⚠️ No data source is available.")
         st.stop()
 
     directory = db.get_fund_directory()
@@ -85,9 +85,9 @@ def main() -> None:
     if not has_history:
         # ---- Graceful degradation (AMFI snapshot) ----
         st.warning(
-            "This fund has a **single NAV snapshot** (AMFI publishes one EOD NAV "
-            "with no historical series in this dataset), so time-series metrics, "
-            "the 5Y chart and peer ranking are unavailable.",
+            "This app stores **one NAV** for this scheme, so time-series metrics, the 5Y "
+            "chart and peer ranking are not shown here. Daily AMFI history is used in the "
+            "Advisor Shortlist analysis.",
             icon="⚠️",
         )
         c1, c2 = st.columns(2)

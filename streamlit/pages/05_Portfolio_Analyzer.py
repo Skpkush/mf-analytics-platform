@@ -30,10 +30,10 @@ def main() -> None:
     st.markdown(f"<h1 style='color:{NAVY}'>📦 Portfolio Analyzer</h1>", unsafe_allow_html=True)
 
     if not db.check_connection():
-        st.error("⚠️ Database unreachable — check `.streamlit/secrets.toml` / `.env`.")
+        st.error("⚠️ No data source is available.")
         st.stop()
 
-    funds = db.get_forecastable_funds()
+    funds = db.get_funds_with_history()
     perf = db.get_fund_performance()
     if funds.empty:
         st.warning("No funds with usable history.")

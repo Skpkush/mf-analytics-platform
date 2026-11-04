@@ -27,7 +27,7 @@ def main() -> None:
     st.markdown(f"<h1 style='color:{NAVY}'>⚠️ Risk Dashboard</h1>", unsafe_allow_html=True)
 
     if not db.check_connection():
-        st.error("⚠️ Database unreachable — check `.streamlit/secrets.toml` / `.env`.")
+        st.error("⚠️ No data source is available.")
         st.stop()
 
     perf = db.get_fund_performance()

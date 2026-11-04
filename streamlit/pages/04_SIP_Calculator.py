@@ -79,12 +79,12 @@ def main() -> None:
     st.markdown("#### Suggested funds by risk profile")
     profile = st.radio("Your risk profile", list(RISK_TIER_MAP.keys()), horizontal=True)
     if not db.check_connection():
-        st.info("Fund suggestions need the database — currently unreachable.")
+        st.info("Fund suggestions need data, which is currently unavailable.")
     else:
         risk = db.get_risk_summary()
         tiers = RISK_TIER_MAP[profile]
         picks = (
-            risk[risk["risk_tier"].isin(tiers)]
+            risk[risk["risk_tier"].isin(tiers) & ~risk["is_benchmark"]]
             .sort_values("sharpe_ratio", ascending=False)
             .head(5)
         )
