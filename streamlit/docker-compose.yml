@@ -1,5 +1,5 @@
 # ============================================================
-# Deploy the NAV Forecasting app on the Hostinger VPS.
+# Deploy the MF Analytics app on the Hostinger VPS.
 #
 #   cd mf-analytics-platform
 #   docker compose -f streamlit/docker-compose.yml up -d --build

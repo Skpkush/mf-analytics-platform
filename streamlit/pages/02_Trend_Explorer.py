@@ -1,11 +1,15 @@
 """
-NAV Forecast — Prophet 30/60/90-day projections with confidence bands.
-Reuses scripts/ml/forecast_nav.generate_forecast (already tested) and
-only feeds it a NAV series loaded via utils/db.
+Trend Explorer — what has a fund's NAV trend been doing?
+
+Uses Prophet to separate trend from noise, then extends that trend as a
+scenario. It is deliberately not presented as a price forecast: the
+walk-forward backtest in docs/analysis/trend_backtest/ shows the model does
+not beat a no-change baseline.
 """
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -20,83 +24,128 @@ for p in (str(PROJECT_ROOT), str(APP_DIR)):
 
 from utils import charts, db  # noqa: E402
 from utils.metrics import NAVY  # noqa: E402
-from scripts.ml.forecast_nav import (  # noqa: E402
-    FORECAST_HORIZONS,
+from scripts.ml.nav_trend import (  # noqa: E402
     MIN_HISTORY_DAYS,
-    generate_forecast,
+    TREND_HORIZONS,
+    TREND_SLOPE_DAYS,
+    TrendResult,
+    explore_trend,
 )
 
-st.set_page_config(page_title="NAV Forecast", page_icon="📈", layout="wide")
-INTERVAL_CHOICES = {"80%": 0.80, "90%": 0.90, "95%": 0.95}
+st.set_page_config(page_title="Trend Explorer", page_icon="📈", layout="wide")
+
+BACKTEST_FILE = PROJECT_ROOT / "docs" / "analysis" / "trend_backtest" / "summary.json"
+FLAT_TREND_LIMIT_PCT = 2.0  # Annualised growth inside this range reads as flat.
 
 
-@st.cache_data(ttl=3600, show_spinner="Fitting Prophet model…")
-def _forecast(scheme_code: str, interval_width: float):
-    """Cache a Prophet fit per (fund, CI). Returns (history, forecast_df)."""
+@st.cache_data(ttl=3600, show_spinner="Fitting the trend…")
+def _trend(scheme_code: str) -> TrendResult | None:
+    """Cache one Prophet fit per fund.
+
+    Args:
+        scheme_code: Ticker to explore.
+
+    Returns:
+        Trend result, or None when the history is too short.
+    """
     series = db.get_nav_series(scheme_code)
-    if len(series) < MIN_HISTORY_DAYS:
-        return None
-    res = generate_forecast(series, interval_width=interval_width)
-    return res.history, res.forecast
+    return None if len(series) < MIN_HISTORY_DAYS else explore_trend(series)
+
+
+def _trend_state(growth_pct: float) -> str:
+    """Label the fitted trend direction.
+
+    Args:
+        growth_pct: Annualised trend growth in percent.
+
+    Returns:
+        Rising, Flat or Falling.
+    """
+    if growth_pct > FLAT_TREND_LIMIT_PCT:
+        return "Rising"
+    return "Falling" if growth_pct < -FLAT_TREND_LIMIT_PCT else "Flat"
+
+
+def _backtest_table(summary: dict[str, object]) -> pd.DataFrame:
+    """Build the model-versus-baseline table from the backtest summary.
+
+    Args:
+        summary: Parsed backtest summary.
+
+    Returns:
+        One row per horizon.
+    """
+    rows = []
+    for label, h in summary["horizons"].items():  # type: ignore[union-attr]
+        rows.append({
+            "Horizon": label,
+            "Prophet error %": h["mape_prophet"],
+            "No-change error %": h["mape_no_change"],
+            "Trailing-growth error %": h["mape_drift"],
+            "80% band actually held %": h["band_coverage_pct"],
+        })
+    return pd.DataFrame(rows)
 
 
 def main() -> None:
-    st.markdown(f"<h1 style='color:{NAVY}'>📈 NAV Forecast</h1>", unsafe_allow_html=True)
-    st.caption("Prophet time-series projections. Forecasts are statistical, **not** advice.")
+    """Render the page."""
+    st.markdown(f"<h1 style='color:{NAVY}'>📈 Trend Explorer</h1>", unsafe_allow_html=True)
+    st.caption("What has this fund's trend been doing? This page describes the past. It does "
+               "not predict a NAV, and it is not advice.")
 
     if not db.check_connection():
-        st.error("⚠️ Database unreachable — check `.streamlit/secrets.toml` / `.env`.")
+        st.error("⚠️ No data source is available.")
         st.stop()
 
-    funds = db.get_forecastable_funds()
+    funds = db.get_funds_with_history()
     if funds.empty:
-        st.warning("No funds have enough NAV history to forecast.")
+        st.warning("No funds have enough NAV history.")
         st.stop()
 
-    codes = funds["scheme_code"].tolist()
     labels = {r.scheme_code: f"{r.fund_name} ({r.scheme_code})" for r in funds.itertuples()}
-
-    c1, c2, c3 = st.columns([2, 1, 1])
-    code = c1.selectbox("Fund", codes, format_func=lambda c: labels[c])
-    horizon = c2.radio("Horizon", FORECAST_HORIZONS, format_func=lambda d: f"{d} days", horizontal=True)
-    ci_label = c3.select_slider("Confidence", list(INTERVAL_CHOICES.keys()), value="80%")
-    interval_width = INTERVAL_CHOICES[ci_label]
-
-    result = _forecast(code, interval_width)
-    if result is None:
-        st.warning(
-            f"⚠️ Insufficient history (< {MIN_HISTORY_DAYS} observations) to forecast "
-            "this fund reliably.",
-            icon="⚠️",
-        )
-        st.stop()
-    history, forecast = result
-
-    last_nav = float(history.iloc[-1])
-    last_date = history.index.max()
-    horizon_date = last_date + pd.Timedelta(days=horizon)
-    window = forecast[forecast["ds"] <= horizon_date]
-    point = window.iloc[-1] if not window.empty else forecast.iloc[-1]
-    yhat, lo, hi = float(point["yhat"]), float(point["yhat_lower"]), float(point["yhat_upper"])
-    change = (yhat / last_nav - 1) * 100
-
-    k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Latest NAV", f"₹{last_nav:,.2f}", help=f"As of {last_date.date()}")
-    k2.metric(f"Forecast (+{horizon}d)", f"₹{yhat:,.2f}", f"{change:+.2f}%")
-    k3.metric(f"{ci_label} interval", f"₹{lo:,.2f} – ₹{hi:,.2f}")
-    k4.metric("Forecast date", str(pd.Timestamp(point["ds"]).date()))
-
-    st.plotly_chart(
-        charts.forecast_chart(history, forecast, interval_width),
-        width="stretch",
+    c1, c2 = st.columns([3, 1])
+    code = c1.selectbox("Fund", funds["scheme_code"].tolist(), format_func=lambda c: labels[c])
+    horizon = c2.radio(
+        "Extend trend by", TREND_HORIZONS, format_func=lambda d: f"{d} days", horizontal=True,
     )
 
-    exp = forecast.copy()
-    exp.insert(0, "scheme_code", code)
+    result = _trend(code)
+    if result is None:
+        st.warning(f"Fewer than {MIN_HISTORY_DAYS} observations, so no trend was fitted.")
+        st.stop()
+
+    growth = result.annualised_trend()
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("Latest NAV", f"₹{float(result.history.iloc[-1]):,.2f}",
+              help=f"As of {result.history.index.max().date()}")
+    k2.metric("Trend direction", _trend_state(growth))
+    k3.metric("Trend growth", f"{growth:+.1f}% a year",
+              help=f"Fitted trend over the last {TREND_SLOPE_DAYS} days, annualised.")
+    k4.metric("NAV vs trend", f"{result.distance_from_trend():+.1f}%",
+              help="Positive means the latest NAV sits above its fitted trend.")
+
+    st.plotly_chart(charts.trend_chart(result, horizon), width="stretch")
+
+    st.subheader("Why this is not called a forecast")
+    if BACKTEST_FILE.exists():
+        summary = json.loads(BACKTEST_FILE.read_text(encoding="utf-8"))
+        st.write(
+            f"We refit the model every quarter on {summary['funds']} ETFs, using only the data "
+            f"available at the time, and scored {summary['scored_points']} outcomes. "
+            "It lost to simply assuming the NAV "
+            "stays where it is, at every horizon. Its 80% band also held far less often than "
+            "80%. The dashed line shows where the past trend points, not where the NAV will go."
+        )
+        st.dataframe(_backtest_table(summary), width="stretch", hide_index=True)
+
+    export = result.forecast.rename(columns={
+        "ds": "date", "yhat": "trend_extended", "yhat_lower": "band_low", "yhat_upper": "band_high",
+    })
+    export.insert(0, "scheme_code", code)
     st.download_button(
-        "⬇️ Download forecast (CSV)",
-        exp.to_csv(index=False).encode("utf-8"),
-        file_name=f"forecast_{code.replace('.', '_')}.csv",
+        "⬇️ Download trend data (CSV)",
+        export.to_csv(index=False).encode("utf-8"),
+        file_name=f"trend_{code.replace('.', '_')}.csv",
         mime="text/csv",
     )
 

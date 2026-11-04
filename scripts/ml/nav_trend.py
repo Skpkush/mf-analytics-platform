@@ -1,24 +1,28 @@
 """
 ================================================================
-ML: NAV Forecasting (Prophet)
+ML: NAV Trend Exploration (Prophet)
 ================================================================
-Fits a Facebook Prophet time-series model on a fund's historical
-NAV (from dbo.Fact_NAV) and projects 30 / 60 / 90-day NAV
-trajectories with confidence (uncertainty) intervals.
+Decomposes a fund's historical NAV into a fitted trend and yearly
+seasonality, then extends that trend 30 / 60 / 90 days as a scenario
+band. The output answers "what has this fund been doing?". It does
+not answer "where will this NAV be?".
 
-Only Yahoo ETF/benchmark funds carry a true daily time series
-(~1,236 trading days each). AMFI schemes hold a single NAV
-snapshot and are therefore not forecastable.
+Why it is not called a forecast: a walk-forward backtest
+(scripts/ml/backtest_nav_trend.py) shows Prophet does not beat a
+no-change baseline on these funds.
 
-Reusable API (imported by streamlit/app.py):
+Only the Yahoo ETF/benchmark tickers in Fact_NAV carry a daily series
+in the deployed database.
+
+Reusable API (imported by the Streamlit app and the backtest):
     get_connection()                 -> psycopg2 connection
-    list_forecastable_funds(conn)    -> list[FundRef]
+    list_trend_funds(conn)           -> list[FundRef]
     load_nav_series(conn, code)      -> pd.Series  (DatetimeIndex)
-    generate_forecast(series, ...)   -> ForecastResult
+    explore_trend(series, ...)       -> TrendResult
 
 Usage:
-    python scripts/ml/forecast_nav.py --fund-code NIFTYBEES.NS
-    python scripts/ml/forecast_nav.py --fund-code GOLDBEES.NS --save
+    python scripts/ml/nav_trend.py --fund-code NIFTYBEES.NS
+    python scripts/ml/nav_trend.py --fund-code GOLDBEES.NS --save
 ================================================================
 """
 
@@ -44,15 +48,18 @@ LOG_DIR = PROJECT_ROOT / "logs"
 LOG_DIR.mkdir(parents=True, exist_ok=True)
 load_dotenv(PROJECT_ROOT / ".env")
 
-# Forecast horizons exposed in the dashboard (calendar days)
-FORECAST_HORIZONS: tuple[int, ...] = (30, 60, 90)
-MAX_HORIZON_DAYS = max(FORECAST_HORIZONS)
+# Scenario horizons shown in the dashboard (calendar days)
+TREND_HORIZONS: tuple[int, ...] = (30, 60, 90)
+MAX_HORIZON_DAYS = max(TREND_HORIZONS)
 
 # Prophet needs a reasonable history to learn trend + yearly seasonality.
 # 200 trading days mirrors the 1-year threshold used in metrics_returns.py.
 MIN_HISTORY_DAYS = 200
 
-# Width of the Prophet uncertainty interval (0.80 = 80% CI band).
+# Calendar days used to read the current slope of the fitted trend.
+TREND_SLOPE_DAYS = 90
+
+# Width of the Prophet uncertainty interval (0.80 = 80% band).
 DEFAULT_INTERVAL_WIDTH = 0.80
 
 # Only these Fact_NAV sources have a genuine daily time series.
@@ -78,11 +85,11 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s | %(levelname)-8s | %(name)s | %(message)s",
     handlers=[
-        logging.FileHandler(LOG_DIR / "forecast_nav.log", encoding="utf-8"),
+        logging.FileHandler(LOG_DIR / "nav_trend.log", encoding="utf-8"),
         _stream_handler,
     ],
 )
-logger = logging.getLogger("forecast_nav")
+logger = logging.getLogger("nav_trend")
 
 
 # ----------------------------------------------------------------
@@ -90,7 +97,7 @@ logger = logging.getLogger("forecast_nav")
 # ----------------------------------------------------------------
 @dataclass(frozen=True)
 class FundRef:
-    """A forecastable fund and the size of its NAV history."""
+    """A fund with enough history for trend exploration."""
 
     fund_key: int
     scheme_code: str
@@ -99,26 +106,46 @@ class FundRef:
 
 
 @dataclass
-class ForecastResult:
+class TrendResult:
     """Output of a single Prophet fit.
 
     Attributes:
-        scheme_code: Fund ticker the forecast belongs to.
+        scheme_code: Fund ticker the result belongs to.
         history: Observed NAV series (DatetimeIndex -> nav).
         forecast: Future-only frame with columns
             ['ds', 'yhat', 'yhat_lower', 'yhat_upper'] for MAX_HORIZON_DAYS.
-        interval_width: Confidence level of the uncertainty band (e.g. 0.80).
+        interval_width: Width of the scenario band (e.g. 0.80).
+        fitted: In-sample frame with columns ['ds', 'trend', 'yhat'].
     """
 
     scheme_code: str
     history: pd.Series
     forecast: pd.DataFrame
     interval_width: float
+    fitted: pd.DataFrame
+
+    def annualised_trend(self, window_days: int = TREND_SLOPE_DAYS) -> float:
+        """Return the fitted trend's recent growth rate, annualised, in percent.
+
+        Args:
+            window_days: Calendar days of trend to measure.
+
+        Returns:
+            Annualised growth of the fitted trend line over the window.
+        """
+        trend = self.fitted.set_index("ds")["trend"]
+        recent = trend[trend.index >= trend.index.max() - pd.Timedelta(days=window_days)]
+        span_years = (recent.index[-1] - recent.index[0]).days / 365.25
+        return float(((recent.iloc[-1] / recent.iloc[0]) ** (1 / span_years) - 1) * 100)
+
+    def distance_from_trend(self) -> float:
+        """Return the percent gap between the latest NAV and the fitted trend."""
+        return float((self.history.iloc[-1] / self.fitted["trend"].iloc[-1] - 1) * 100)
 
     def at_horizon(self, days: int) -> dict[str, float]:
-        """Return the projected NAV + CI bounds `days` ahead of last actual."""
+        """Return the trend scenario and band bounds `days` after the last actual."""
         horizon_date = self.history.index.max() + pd.Timedelta(days=days)
-        # Nearest forecast row on or before the horizon date.
+        # Nearest scenario row on or before the horizon date.
         window = self.forecast[self.forecast["ds"] <= horizon_date]
         row = (window.iloc[-1] if not window.empty else self.forecast.iloc[-1])
         return {
@@ -143,7 +170,7 @@ def get_connection() -> psycopg2.extensions.connection:
     )
 
 
-def list_forecastable_funds(conn: psycopg2.extensions.connection) -> list[FundRef]:
+def list_trend_funds(conn: psycopg2.extensions.connection) -> list[FundRef]:
     """Return Yahoo funds with at least MIN_HISTORY_DAYS of NAV history.
 
     Ordered by fund_name so the Streamlit dropdown reads naturally.
@@ -161,7 +188,7 @@ def list_forecastable_funds(conn: psycopg2.extensions.connection) -> list[FundRe
         cur.execute(query, (YAHOO_SOURCES, MIN_HISTORY_DAYS))
         rows = cur.fetchall()
     funds = [FundRef(fk, code, name, n) for fk, code, name, n in rows]
-    logger.info(f"{len(funds)} forecastable funds (>= {MIN_HISTORY_DAYS} obs)")
+    logger.info(f"{len(funds)} funds with enough history (>= {MIN_HISTORY_DAYS} obs)")
     return funds
 
 
@@ -209,33 +236,33 @@ def load_nav_series(
 
 
 # ----------------------------------------------------------------
-# Forecasting
+# Trend exploration
 # ----------------------------------------------------------------
-def generate_forecast(
+def explore_trend(
     series: pd.Series,
     horizon_days: int = MAX_HORIZON_DAYS,
     interval_width: float = DEFAULT_INTERVAL_WIDTH,
-) -> ForecastResult:
-    """Fit Prophet on `series` and project `horizon_days` into the future.
+) -> TrendResult:
+    """Fit Prophet on `series`, then extend its trend `horizon_days` as a scenario.
 
-    Yearly seasonality is enabled (NAVs show annual cyclicality); weekly and
+    Yearly seasonality is enabled; weekly and
     daily seasonality are disabled because NAV is published on trading days
     only, so an artificial weekday cycle would be misleading.
 
     Args:
         series: NAV series indexed by pd.Timestamp.
-        horizon_days: Number of future calendar days to forecast.
-        interval_width: Width of the uncertainty interval (0.80 = 80% CI).
+        horizon_days: Number of future calendar days in the scenario band.
+        interval_width: Width of the uncertainty interval (0.80 = 80% band).
 
     Returns:
-        A populated ForecastResult.
+        A populated TrendResult.
 
     Raises:
         ValueError: If the series has fewer than MIN_HISTORY_DAYS points.
     """
     if len(series) < MIN_HISTORY_DAYS:
         raise ValueError(
-            f"Need >= {MIN_HISTORY_DAYS} observations to forecast, "
+            f"Need >= {MIN_HISTORY_DAYS} observations to fit a trend, "
             f"got {len(series)} for '{series.name}'"
         )
 
@@ -264,34 +291,38 @@ def generate_forecast(
         ]
         .reset_index(drop=True)
     )
+    fitted = forecast.loc[forecast["ds"] <= last_actual, ["ds", "trend", "yhat"]].reset_index(
+        drop=True
+    )
 
     logger.info(
-        f"{series.name}: forecast {len(future_only)} days "
-        f"({interval_width:.0%} CI), last actual {last_actual.date()}"
+        f"{series.name}: trend scenario {len(future_only)} days "
+        f"({interval_width:.0%} band), last actual {last_actual.date()}"
     )
-    return ForecastResult(
+    return TrendResult(
         scheme_code=str(series.name),
         history=series,
         forecast=future_only,
         interval_width=interval_width,
+        fitted=fitted,
     )
 
 
 # ----------------------------------------------------------------
 # CLI helpers
 # ----------------------------------------------------------------
-def _print_horizon_table(result: ForecastResult) -> None:
-    """Log projected NAV at each standard horizon."""
+def _print_horizon_table(result: TrendResult) -> None:
+    """Log the trend scenario at each standard horizon."""
     last_nav = float(result.history.iloc[-1])
     logger.info("")
     logger.info(
         f"{result.scheme_code} — last actual NAV {last_nav:.4f} "
         f"on {result.history.index.max().date()} "
-        f"({result.interval_width:.0%} CI)"
+        f"({result.interval_width:.0%} band)"
     )
-    logger.info(f"{'Horizon':<9} {'Date':<12} {'Forecast':>12} {'Lower':>12} {'Upper':>12} {'Δ%':>8}")
+    logger.info(f"{'Horizon':<9} {'Date':<12} {'Trend':>12} {'Lower':>12} {'Upper':>12} {'Δ%':>8}")
     logger.info("-" * 68)
-    for days in FORECAST_HORIZONS:
+    for days in TREND_HORIZONS:
         p = result.at_horizon(days)
         change = (p["yhat"] / last_nav - 1) * 100
         logger.info(
@@ -302,15 +333,15 @@ def _print_horizon_table(result: ForecastResult) -> None:
     logger.info("")
 
 
-def _save_forecast(result: ForecastResult) -> Path:
-    """Persist the future-horizon forecast to data/processed as parquet."""
+def _save_trend(result: TrendResult) -> Path:
+    """Persist the trend scenario to data/processed as parquet."""
     DATA_PROCESSED.mkdir(parents=True, exist_ok=True)
-    out = DATA_PROCESSED / f"forecast_{result.scheme_code.replace('.', '_')}.parquet"
+    out = DATA_PROCESSED / f"trend_{result.scheme_code.replace('.', '_')}.parquet"
     df = result.forecast.copy()
     df.insert(0, "scheme_code", result.scheme_code)
     df["interval_width"] = result.interval_width
     df.to_parquet(out, index=False)
-    logger.info(f"Saved forecast -> {out.name}")
+    logger.info(f"Saved trend scenario -> {out.name}")
     return out
 
 
@@ -318,56 +349,56 @@ def _save_forecast(result: ForecastResult) -> Path:
 # Main
 # ----------------------------------------------------------------
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Forecast fund NAV with Prophet")
+    parser = argparse.ArgumentParser(description="Explore a fund's NAV trend with Prophet")
     parser.add_argument(
         "--fund-code", default="NIFTYBEES.NS",
-        help="Fund ticker to forecast (default: NIFTYBEES.NS)",
+        help="Fund ticker to explore (default: NIFTYBEES.NS)",
     )
     parser.add_argument(
         "--horizon", type=int, default=MAX_HORIZON_DAYS,
-        help=f"Days ahead to forecast (default: {MAX_HORIZON_DAYS})",
+        help=f"Scenario days ahead (default: {MAX_HORIZON_DAYS})",
     )
     parser.add_argument(
         "--interval-width", type=float, default=DEFAULT_INTERVAL_WIDTH,
         help=f"Uncertainty interval width 0-1 (default: {DEFAULT_INTERVAL_WIDTH})",
     )
     parser.add_argument(
-        "--list", action="store_true", help="List forecastable funds and exit",
+        "--list", action="store_true", help="List funds with enough history and exit",
     )
     parser.add_argument(
-        "--save", action="store_true", help="Save forecast to data/processed parquet",
+        "--save", action="store_true", help="Save the trend scenario to data/processed parquet",
     )
     args = parser.parse_args()
 
     logger.info("=" * 60)
-    logger.info("FORECAST NAV — START")
+    logger.info("NAV TREND — START")
     logger.info("=" * 60)
 
     conn = get_connection()
     try:
         if args.list:
-            for f in list_forecastable_funds(conn):
+            for f in list_trend_funds(conn):
                 logger.info(f"  {f.scheme_code:<16} {f.fund_name:<40} {f.n_obs:>6,} obs")
             return
 
         series = load_nav_series(conn, args.fund_code)
-        result = generate_forecast(
+        result = explore_trend(
             series,
             horizon_days=args.horizon,
             interval_width=args.interval_width,
         )
         _print_horizon_table(result)
         if args.save:
-            _save_forecast(result)
+            _save_trend(result)
 
     except Exception as e:
-        logger.error(f"Forecast failed: {e}")
+        logger.error(f"Trend fit failed: {e}")
         raise
     finally:
         conn.close()
 
     logger.info("=" * 60)
-    logger.info("FORECAST NAV — COMPLETE")
+    logger.info("NAV TREND — COMPLETE")
     logger.info("=" * 60)
 
 

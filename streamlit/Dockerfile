@@ -1,5 +1,5 @@
 # ============================================================
-# Streamlit NAV Forecasting app — container image
+# Streamlit MF Analytics app — container image
 # Build context MUST be the repo root (needs scripts/ + streamlit/):
 #   docker build -f streamlit/Dockerfile -t mf-nav-app .
 # ============================================================
@@ -17,7 +17,7 @@ WORKDIR /app
 COPY streamlit/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
-# App code (incl. utils/, pages/, .streamlit/) + the forecasting module it imports.
+# App code (incl. utils/, pages/, .streamlit/) + the trend module it imports.
 COPY scripts/ ./scripts/
 COPY streamlit/ ./streamlit/
 

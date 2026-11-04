@@ -1,0 +1,37 @@
+{
+  "funds": 11,
+  "origins": 30,
+  "scored_points": 321,
+  "nominal_band_pct": 80,
+  "first_origin": "2023-06-09",
+  "last_origin": "2026-04-07",
+  "horizons": {
+    "30d": {
+      "n": 113,
+      "mape_prophet": 4.73,
+      "mape_no_change": 3.38,
+      "mape_drift": 3.16,
+      "direction_hit_pct": 56.6,
+      "always_up_hit_pct": 61.9,
+      "band_coverage_pct": 31.0
+    },
+    "60d": {
+      "n": 104,
+      "mape_prophet": 5.97,
+      "mape_no_change": 4.21,
+      "mape_drift": 4.23,
+      "direction_hit_pct": 51.9,
+      "always_up_hit_pct": 53.8,
+      "band_coverage_pct": 26.0
+    },
+    "90d": {
+      "n": 104,
+      "mape_prophet": 7.77,
+      "mape_no_change": 5.8,
+      "mape_drift": 5.49,
+      "direction_hit_pct": 51.9,
+      "always_up_hit_pct": 63.5,
+      "band_coverage_pct": 32.7
+    }
+  }
+}

@@ -14,6 +14,8 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 
+from scripts.ml.nav_trend import TrendResult
+
 from .metrics import AMBER, GREEN, NAVY, RED
 
 CI_FILL = "rgba(27,58,107,0.18)"     # navy @ low alpha for forecast band
@@ -52,14 +54,14 @@ def nav_line_chart(history: pd.DataFrame, title: str = "") -> go.Figure:
     return _base_layout(fig, ytitle="NAV (₹)")
 
 
-def forecast_chart(
-    history: pd.Series,
-    forecast: pd.DataFrame,
-    interval_width: float,
-    history_tail_days: int = 365,
-) -> go.Figure:
-    """Actuals (tail) + Prophet forecast line + confidence band."""
-    recent = history[history.index >= history.index.max() - pd.Timedelta(days=history_tail_days)]
+def trend_chart(result: TrendResult, horizon_days: int, history_tail_days: int = 730) -> go.Figure:
+    """Actual NAV, the fitted trend, and that trend extended as a scenario."""
+    history = result.history
+    start = history.index.max() - pd.Timedelta(days=history_tail_days)
+    recent = history[history.index >= start]
+    fitted = result.fitted[result.fitted["ds"] >= start]
+    cutoff = history.index.max() + pd.Timedelta(days=horizon_days)
+    forecast = result.forecast[result.forecast["ds"] <= cutoff]
     fig = go.Figure()
     fig.add_trace(go.Scatter(
         x=forecast["ds"], y=forecast["yhat_upper"], mode="lines",
@@ -68,15 +70,19 @@ def forecast_chart(
     fig.add_trace(go.Scatter(
         x=forecast["ds"], y=forecast["yhat_lower"], mode="lines",
         line=dict(width=0), fill="tonexty", fillcolor=CI_FILL,
-        name=f"{interval_width:.0%} confidence", hoverinfo="skip",
+        name=f"{result.interval_width:.0%} model band", hoverinfo="skip",
     ))
     fig.add_trace(go.Scatter(
         x=recent.index, y=recent.to_numpy(), mode="lines",
         line=dict(color=NAVY, width=2), name="Actual NAV",
     ))
     fig.add_trace(go.Scatter(
+        x=fitted["ds"], y=fitted["trend"], mode="lines",
+        line=dict(color=GREEN, width=2), name="Fitted trend",
+    ))
+    fig.add_trace(go.Scatter(
         x=forecast["ds"], y=forecast["yhat"], mode="lines",
-        line=dict(color=AMBER, width=2, dash="dash"), name="Forecast",
+        line=dict(color=AMBER, width=2, dash="dash"), name="Trend extended (scenario)",
     ))
     return _base_layout(fig, ytitle="NAV (₹)")
 
