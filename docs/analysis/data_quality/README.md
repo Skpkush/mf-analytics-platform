@@ -1,0 +1,80 @@
+# Large one-day NAV moves: splits, or something else?
+
+**Finding:** unit splits caused the odd gold ETF return, but not the 221.92% top fund. The suspicion that splits explain both (Q1 in the [upgrade plan](../../UPGRADE_PLAN.md)) is half true.
+
+This step only investigates. No NAV or published metric has been changed.
+
+## What was checked
+
+Every one-day NAV move above 20%, up or down, in the AMFI history from 2 June 2021 to 31 May 2026: 9,846,600 rows and 12,986 funds.
+
+| Type of move | Moves | What it usually means |
+|---|---:|---|
+| Split-like | 75 | Ratio within 5% of a common split factor, and the new level lasted 5 NAV dates |
+| IDCW option | 286 | Mostly payouts, often when a fund closed |
+| Segregated portfolio | 194 | Recoveries and payouts from bad debt. 8 also have a split-like ratio of about 2 |
+| Other | 62 | Mostly silver funds, plus debt recoveries |
+| **Total** | **617** | 562 funds: 432 falls and 185 rises |
+
+- **Type is a hint based on the fund's name and the ratio.** The decision for each move is made in task 2.2.
+- **353 moves came within 5 NAV dates of the fund's last NAV.** That fits closing payouts, not splits.
+- **Zero NAVs:** 140,293 rows in 311 funds. They are left out, because a move from zero has no ratio.
+
+## Gold ETF 5Y return of -4.58%
+
+The figure on the old dashboard is an average, and it can be reproduced exactly. It covers 9 AMFI gold ETFs plus the Yahoo row for `GOLDBEES.NS`.
+
+| Fund | Split date | NAV before | NAV after | Factor | 5Y CAGR as stored | Allowing for the split |
+|---|---|---:|---:|---|---:|---:|
+| SBI Gold ETF | 2022-01-10 | 4,227.26 | 42.38 | 1/100 | -50.40% | 24.58% |
+| Aditya Birla Sun Life Gold ETF | 2021-11-29 | 4,406.25 | 43.94 | 1/100 | -50.34% | 24.73% |
+| Invesco India Gold ETF | 2026-04-30 | 12,786.24 | 129.84 | 1/100 | -50.33% | 24.77% |
+| Quantum Gold Fund | 2021-12-20 | 2,107.29 | 41.84 | 1/50 | -42.98% | 24.68% |
+| Kotak Gold ETF | 2021-07-23 | 414.73 | 41.62 | 1/10 | -21.32% | 24.69% |
+
+- **After allowing for splits, all 10 AMFI gold ETFs agree:** 24.5% to 24.8% a year, 24.69% on average. The five that never split already showed this.
+- **Kotak was missing from the old average.** The old outlier rule removed its pre-split NAVs, which left no 5Y starting point. That rule hid the problem and did not fix it.
+- **1Y returns are wrong too.** Ten funds had a split-like break in the last year, including the LIC, Groww and Invesco gold ETFs.
+
+## The 221.92% fund
+
+It is **Nippon India Taiwan Equity Fund, Direct Plan**. Its NAV went from 12.2925 on 29 May 2025 to 39.5724 on 29 May 2026.
+
+- It had no one-day move above 20% in that year. The largest was -6.74%, on 9 March 2026.
+- The Regular Plan shows a similar rise, 217.52%.
+- So the data shows a steady rise, not a split. **The return has not been checked against a source outside AMFI**, so do that in task 2.2.
+
+## Top 50 one-year returns
+
+45 of the top 50 have a move above 20% inside the year, but none is split-like. All 45 are silver funds that fell on 1 or 2 February 2026. Many AMCs' funds fell together, which points to a market move, not a data error.
+
+## Moves by AMC and category
+
+| AMC | Moves | | Category | Moves |
+|---|---:|---|---|---:|
+| UTI | 142 | | Unknown (not in the current AMFI file) | 144 |
+| HDFC | 95 | | Closed-ended income | 140 |
+| Aditya Birla Sun Life | 89 | | Domestic fund of funds | 57 |
+| Franklin Templeton | 65 | | Other ETFs | 55 |
+| Nippon India | 50 | | Credit risk | 41 |
+
+All counts are in [`summary.json`](summary.json).
+
+## How to review the files
+
+- [`nav_breaks.csv`](nav_breaks.csv): one row per move. Start with `looks_like_split`, then sort by `same_amc_breaks_that_day`.
+- [`top_returns.csv`](top_returns.csv): the 50 highest 1Y returns among funds with a NAV in the last 10 days of the file.
+- [`gold_5y.csv`](gold_5y.csv): the gold calculation, fund by fund.
+
+Good to know:
+
+- `ratio`, `return_1y` and the CAGR columns are decimals, so 0.25 means 25%.
+- `returns_to_earlier_level` is meant to catch bad prices. It also marks funds that are simply volatile, such as silver.
+- `category` comes from the current AMFI file, so it is unknown for funds that have closed.
+- A split on the same day as a large market move could fall outside the 5% tolerance.
+
+## Reproduce
+
+```bash
+python scripts/analysis/profile_nav_breaks.py
+```
