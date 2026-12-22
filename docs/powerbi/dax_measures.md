@@ -1,9 +1,9 @@
 # DAX Measures — Mutual Fund Analytics Platform
 
-**Power BI file:** `powerbi/mf_analytics_dashboard.pbix`
-**Data model:** Import mode, refreshed nightly from Azure SQL `mf-analytics-db`
+**Power BI file:** `powerbi/mf_analytics_dashboard_p4.pbix`
+**Data model:** Import mode, loaded from Azure SQL during the 2026 trial. That database no longer exists, so Refresh will fail.
 **Measures table:** `Executive_measures` (single table, all measures)
-**Total measures:** 38
+**Total measures:** 37
 **Last updated:** Day 11 — 2026-06-01
 
 All measures use `vw_fund_performance` as the primary source (self-contained view with all per-fund metrics).
