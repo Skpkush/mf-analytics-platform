@@ -320,7 +320,7 @@ mf-analytics-platform/
 
 ## 📜 License
 
-MIT License — see LICENSE file.
+MIT License — see [LICENSE](LICENSE).
 
 ---
 
