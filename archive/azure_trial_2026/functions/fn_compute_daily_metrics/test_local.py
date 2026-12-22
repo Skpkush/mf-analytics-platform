@@ -3,7 +3,7 @@ Local smoke test for compute.py — runs against local PostgreSQL via psycopg2.
 Used to verify compute logic without needing Azure SQL or azure-functions installed.
 
 Usage:
-    python azure/functions/fn_compute_daily_metrics/test_local.py
+    python archive/azure_trial_2026/functions/fn_compute_daily_metrics/test_local.py
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent.parent.parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent.parent.parent
 sys.path.insert(0, str(ROOT))
 
 from dotenv import load_dotenv

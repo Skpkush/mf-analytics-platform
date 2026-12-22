@@ -48,7 +48,7 @@ mf-analytics-platform/
 │   ├── dml/            # INSERT, UPDATE, MERGE
 │   ├── views/          # Analytical views
 │   └── procs/          # Stored procedures
-├── azure/              # Azure trial files (history, not live)
+├── archive/            # Azure trial files (history, not live)
 ├── powerbi/            # PBIX + DAX docs
 ├── streamlit/          # Streamlit app
 ├── docs/               # Architecture, case study, screenshots

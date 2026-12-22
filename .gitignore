@@ -1,6 +1,7 @@
 # Environment
 .env
-azure/functions/*/local.settings.json
+local.settings.json
+linked_services/
 .venv
 venv/
 env/

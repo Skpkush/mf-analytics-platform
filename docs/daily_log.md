@@ -1,5 +1,7 @@
 # Daily Log — Mutual Fund Analytics Platform
 
+> Paths starting with `azure/` in older entries now live in `archive/azure_trial_2026/`.
+
 ---
 
 ## Day 1 — 2026-05-29

@@ -96,6 +96,8 @@ Mutual fund data comes from several sources, and raw returns alone don't show ho
 | ADF orchestrator, daily trigger, failure alert | Designed, not deployed |
 | Azure Function for daily metrics | Tested locally, not deployed |
 
+The files and a known design problem are in [`archive/azure_trial_2026/`](archive/azure_trial_2026/README.md).
+
 Full diagram: [`docs/architecture/architecture.md`](docs/architecture/architecture.md)
 
 ### Star Schema (5 Dim + 4 Fact)
@@ -250,12 +252,8 @@ python scripts/analytics/build_metrics_manifest.py          # refresh docs/metri
 
 ```
 mf-analytics-platform/
-├── azure/                    # 2026 trial files, kept for reference
-│   ├── alerts/               # Failure alert template (designed, not deployed)
-│   ├── datasets/             # ADF dataset definitions
-│   ├── functions/            # Daily metrics function (tested locally, not deployed)
-│   ├── pipelines/            # Copy pipeline (run) + orchestrator (not deployed)
-│   └── triggers/             # Daily trigger (designed, not deployed)
+├── archive/
+│   └── azure_trial_2026/     # Azure trial files: what ran, what didn't, and why it was retired
 ├── data/
 │   ├── raw/                  # AMFI + Yahoo source parquet
 │   ├── processed/            # Cleaned, transformed data
