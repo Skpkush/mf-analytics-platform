@@ -1,10 +1,20 @@
-# Navy + white theme for the MF Analytics app.
+# Report-style theme: white page, navy text, serif headings. Both fonts ship with Streamlit.
 [theme]
 primaryColor = "#1B3A6B"
 backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F4F6FA"
-textColor = "#1F2733"
-font = "sans serif"
+secondaryBackgroundColor = "#F5F7FA"
+textColor = "#1B2A41"
+borderColor = "#DDE3EB"
+linkColor = "#2458A6"
+font = "sans-serif"
+headingFont = "serif"
+headingFontSizes = ["2.25rem", "1.5rem", "1.2rem"]
+headingFontWeights = [600, 600, 600]
+metricValueFontSize = "1.6rem"
+metricValueFontWeight = 600
+baseRadius = "small"
+showSidebarBorder = true
+dataframeHeaderBackgroundColor = "#F5F7FA"
 
 [server]
 headless = true

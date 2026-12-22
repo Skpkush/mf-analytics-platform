@@ -283,7 +283,7 @@ mf-analytics-platform/
 │       └── procs/            # Stored procedures
 ├── streamlit/
 │   ├── .streamlit/           # Theme + secrets template
-│   ├── pages/                # 6 app pages (Explorer, Trend, Risk, SIP, Portfolio, Advisor)
+│   ├── views/                # 6 app pages (Explorer, Trend, Risk, SIP, Portfolio, Advisor)
 │   ├── utils/                # DB, metrics, charts utilities
 │   ├── app.py                # Home page + KPI cards
 │   ├── Dockerfile            # Container definition

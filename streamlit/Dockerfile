@@ -17,7 +17,7 @@ WORKDIR /app
 COPY streamlit/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
-# App code (incl. utils/, pages/, .streamlit/) + the trend module it imports.
+# App code (incl. utils/, views/, .streamlit/) + the trend module it imports.
 COPY scripts/ ./scripts/
 COPY streamlit/ ./streamlit/
 

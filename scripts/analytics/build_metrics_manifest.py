@@ -37,7 +37,7 @@ YAHOO_FILE = PROJECT_ROOT / "data" / "app" / "nav_series.parquet"
 TRANSACTIONS_FILE = DATA_PROCESSED / "transactions_clean_20260529.parquet"
 DAX_FILE = PROJECT_ROOT / "docs" / "powerbi" / "dax_measures.md"
 DDL_DIR = PROJECT_ROOT / "scripts" / "sql" / "ddl"
-PAGES_DIR = PROJECT_ROOT / "streamlit" / "pages"
+PAGES_DIR = PROJECT_ROOT / "streamlit" / "views"
 
 ETF_SOURCE = "yahoo_etf"
 BENCHMARK_SOURCE = "yahoo_benchmark"
