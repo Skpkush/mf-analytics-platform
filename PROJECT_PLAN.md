@@ -1,3 +1,5 @@
+> Closed. Current work is in docs/UPGRADE_PLAN.md.
+
 # 📅 PROJECT PLAN — Mutual Fund Analytics Platform
 
 **Duration:** 4 weeks
