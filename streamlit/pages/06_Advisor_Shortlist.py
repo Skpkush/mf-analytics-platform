@@ -83,11 +83,11 @@ def main() -> None:
     )
 
     st.subheader("How the list was narrowed")
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("In 7 suitable categories", funnel["direct_growth_schemes"])
-    c2.metric("With 3Y clean history", funnel["full_3y_history"])
-    c3.metric("Passed moderate-risk gate", funnel["passed_risk_gate"])
-    c4.metric("Valid five-fund baskets", f"{funnel['valid_baskets']:,}")
+    row = st.container(horizontal=True, gap="medium")  # Wraps on small screens.
+    row.metric("In 7 suitable categories", funnel["direct_growth_schemes"], width="content")
+    row.metric("With 3Y clean history", funnel["full_3y_history"], width="content")
+    row.metric("Passed moderate-risk gate", funnel["passed_risk_gate"], width="content")
+    row.metric("Valid five-fund baskets", f"{funnel['valid_baskets']:,}", width="content")
     st.caption(
         "Gate: volatility and worst fall at most 60% of the Nifty 50, beta at most 0.60. "
         "Score: consistency 30%, Sortino 30%, worst fall 20%, downside capture 20%. "

@@ -44,11 +44,12 @@ def main() -> None:
     proj = sip_projection(monthly, years, exp_return)
     xirr = sip_xirr(monthly, years, exp_return)
 
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Maturity value", f"₹{proj['maturity']:,.0f}")
-    c2.metric("Total invested", f"₹{proj['invested']:,.0f}")
-    c3.metric("Wealth gained", f"₹{proj['gain']:,.0f}", f"{proj['multiple']:.2f}× invested")
-    c4.metric("XIRR", f"{xirr:.2f}%" if xirr is not None else "—")
+    row = st.container(horizontal=True, gap="medium")  # Wraps on small screens.
+    row.metric("Maturity value", f"₹{proj['maturity']:,.0f}", width="content")
+    row.metric("Total invested", f"₹{proj['invested']:,.0f}", width="content")
+    row.metric("Wealth gained", f"₹{proj['gain']:,.0f}", f"{proj['multiple']:.2f}× invested",
+               width="content")
+    row.metric("XIRR", f"{xirr:.2f}%" if xirr is not None else "—", width="content")
 
     # ---- Growth chart ----
     schedule = sip_growth_schedule(monthly, years, exp_return)

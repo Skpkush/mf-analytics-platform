@@ -80,12 +80,12 @@ def main() -> None:
     wm = metrics.weighted_portfolio_metrics(perf, weights)
     with b:
         st.markdown("#### Weighted portfolio metrics")
-        m = st.columns(5)
-        m[0].metric("CAGR 1Y", _fmt(wm.get("cagr_1y"), "%"))
-        m[1].metric("Sharpe", _fmt(wm.get("sharpe_ratio")))
-        m[2].metric("Beta", _fmt(wm.get("beta")))
-        m[3].metric("Volatility", _fmt(wm.get("std_dev_1y"), "%"))
-        m[4].metric("Max DD", _fmt(wm.get("max_drawdown"), "%"))
+        row = st.container(horizontal=True, gap="medium")  # Wraps on small screens.
+        row.metric("CAGR 1Y", _fmt(wm.get("cagr_1y"), "%"), width="content")
+        row.metric("Sharpe", _fmt(wm.get("sharpe_ratio")), width="content")
+        row.metric("Beta", _fmt(wm.get("beta")), width="content")
+        row.metric("Volatility", _fmt(wm.get("std_dev_1y"), "%"), width="content")
+        row.metric("Max DD", _fmt(wm.get("max_drawdown"), "%"), width="content")
 
     # ---- Frontier + diversification (need >= 2 funds) ----
     if len(chosen) >= 2:
