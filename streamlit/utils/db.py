@@ -2,19 +2,18 @@
 ================================================================
 Database access layer (SQLAlchemy + PostgreSQL)
 ================================================================
-Central data layer for the Streamlit app. All queries are cached
+Central data layer for the Streamlit app. By default every getter
+serves the committed snapshot in utils/snapshot.py, and no database
+is contacted. Set USE_DATABASE=true (environment or Streamlit
+secrets) to read from PostgreSQL instead. Queries are cached
 with st.cache_data (TTL 1h) and read through a single pooled
 SQLAlchemy engine (st.cache_resource).
 
-Credentials resolve in this order:
+With USE_DATABASE=true, credentials resolve in this order:
     1. st.secrets["postgres"]   (deployment — .streamlit/secrets.toml)
     2. .env  LOCAL_DB_*          (local dev — falls back automatically)
 
-This is why the same code runs locally and on the VPS unchanged.
-
-If the database cannot be reached, every getter serves the committed
-snapshot in utils/snapshot.py, so the app never depends on a hosted
-free-tier database staying awake.
+If that database cannot be reached, the app falls back to the snapshot.
 
 Data-reality note: only 16 funds (11 Yahoo ETFs + 5 benchmarks)
 carry a NAV time series and computed metrics. The other ~14k
@@ -49,6 +48,22 @@ CONNECT_TIMEOUT_SECONDS = 5  # Fail fast so the snapshot fallback is not delayed
 _DB_SECTIONS = ("database", "postgres", "supabase")
 # A secrets table is "DB-shaped" if it carries a host under any of these keys.
 _HOST_KEYS = ("host", "hostname")
+USE_DATABASE_KEY = "USE_DATABASE"
+_TRUE_VALUES = ("1", "true", "yes")
+
+
+def database_enabled() -> bool:
+    """Return True only when USE_DATABASE is switched on.
+
+    Streamlit secrets win over the environment. The default is off, so the
+    app starts from the repo snapshot without waiting for a database.
+    """
+    top_keys = _secrets_top_level_keys() or []
+    if USE_DATABASE_KEY in top_keys:
+        value = st.secrets[USE_DATABASE_KEY]
+    else:
+        value = os.getenv(USE_DATABASE_KEY, "")
+    return str(value).strip().lower() in _TRUE_VALUES
 
 
 def _secrets_top_level_keys() -> list[str] | None:
@@ -184,8 +199,11 @@ def last_connection_error() -> str | None:
 
 @st.cache_data(ttl=300, show_spinner=False)
 def using_snapshot() -> bool:
-    """Return True when the database is down and the repo snapshot is in use."""
-    return last_connection_error() is not None
+    """Return True when the repo snapshot is in use.
+
+    That is the default, and also the fallback when the database is down.
+    """
+    return not database_enabled() or last_connection_error() is not None
 
 
 def check_connection() -> bool:

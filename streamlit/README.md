@@ -1,14 +1,14 @@
 # MF Analytics — Streamlit App (multi-page)
 
 Client-facing front-end for the Mutual Fund Analytics Platform. A multi-page
-Streamlit app reading live from the analytics database (PostgreSQL locally /
-Supabase on the VPS), themed navy `#1B3A6B`.
+Streamlit app that reads a data snapshot stored in this repo, themed navy `#1B3A6B`.
+No database is needed.
 
 ## Pages
 
 | Page | What it does | Data scope |
 |---|---|---|
-| **Home** (`app.py`) | KPI cards, top performer, data-freshness | whole DB |
+| **Home** (`app.py`) | KPI cards, top performer, data-freshness | `docs/metrics.json` + snapshot |
 | **🔎 Fund Explorer** | search any fund, metric card, 5Y NAV, peer ranking | **all 14k+ funds** (graceful degrade for AMFI snapshots) |
 | **📈 Trend Explorer** | fitted trend, direction, gap to trend, backtest results | 11 ETFs + 5 indices |
 | **⚠️ Risk Dashboard** | risk-return scatter, Sharpe heatmap, drawdown, beta | 16 funds with metrics |
@@ -17,9 +17,8 @@ Supabase on the VPS), themed navy `#1B3A6B`.
 | **🎯 Advisor Shortlist** | 5 funds for a moderate-risk client, with evidence and limits | 179 Direct-Growth schemes |
 
 > **Data scope:** in the app, 11 ETFs and 5 indices carry a NAV time series and
-> computed metrics, and other schemes show one NAV. If the database is
-> unreachable, the app serves `data/app/` (rebuild with
-> `python scripts/etl/build_app_snapshot.py`). Home KPIs come from `docs/metrics.json`.
+> computed metrics, and other schemes show one NAV. The app serves `data/app/`
+> (rebuild with `python scripts/etl/build_app_snapshot.py`). Home KPIs come from `docs/metrics.json`.
 
 ## Architecture
 
@@ -38,16 +37,17 @@ streamlit/
 
 `pages/02_Trend_Explorer.py` reuses
 [`scripts/ml/nav_trend.explore_trend`](../scripts/ml/nav_trend.py).
-The DB layer resolves credentials from `st.secrets["postgres"]` first, then
-falls back to the repo `.env` (`LOCAL_DB_*`) — so the same code runs locally
-and on the VPS.
+
+**Optional database:** set `USE_DATABASE=true` in `.env` or Streamlit secrets to read
+from PostgreSQL. Credentials come from Streamlit secrets first, then `.env`
+(`LOCAL_DB_*`). If the database can't be reached, the app uses the snapshot.
 
 ---
 
 ## Run locally
 
 ```bash
-# from the repo root, with the venv active and .env configured
+# from the repo root, with the venv active
 streamlit run streamlit/app.py        # → http://localhost:8501
 ```
 
@@ -62,7 +62,9 @@ python scripts/ml/nav_trend.py --fund-code NIFTYBEES.NS
 
 ## Deploy on Hostinger VPS
 
-### Database: Supabase (free PostgreSQL)
+### Optional database: Supabase (free PostgreSQL)
+
+Skip this section to run from the snapshot.
 
 The app uses `psycopg2`, so it needs a network-reachable **PostgreSQL** (your
 local Postgres isn't reachable from the VPS, and Azure SQL is SQL Server — a
@@ -79,14 +81,14 @@ different driver). Use a free **Supabase** Postgres project:
         -f mf_dump.sql
    ```
 3. On the VPS, point the `.env` `LOCAL_DB_*` vars at Supabase (host/port/name/
-   user/password). No code change needed.
+   user/password) and set `USE_DATABASE=true`.
 
 ### Run (current mode: direct port, quick test)
 
 ```bash
 ssh root@srv973497.hstgr.cloud
 cd ~/mf-analytics-platform && git pull origin main
-nano .env                                              # Supabase LOCAL_DB_* creds
+touch .env                                             # must exist, may be empty
 docker compose -f streamlit/docker-compose.yml up -d --build
 ```
 

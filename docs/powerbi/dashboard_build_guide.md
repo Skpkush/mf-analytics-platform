@@ -313,4 +313,4 @@ Colors: Green = #E8F5E9 / #107C10, Amber = #FFF8E1 / #856400, Red = #FFEBEE / #A
 
 ---
 
-*Last updated: 2026-06-01 · All 38 measures deployed via PowerBI MCP*
+*Last updated: 2026-06-01 · All 37 measures deployed via PowerBI MCP*

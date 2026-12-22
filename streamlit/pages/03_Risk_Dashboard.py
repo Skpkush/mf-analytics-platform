@@ -55,6 +55,10 @@ def main() -> None:
         st.plotly_chart(charts.risk_return_scatter(view), width="stretch")
     with c2:
         st.plotly_chart(charts.sharpe_heatmap(view), width="stretch")
+        st.caption(
+            "Liquid funds are left out. They barely move, so dividing by volatility "
+            "gives a meaningless Sharpe ratio."
+        )
 
     c3, c4 = st.columns(2)
     with c3:

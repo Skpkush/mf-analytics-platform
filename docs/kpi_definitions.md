@@ -141,6 +141,8 @@ slope of fund returns on benchmark returns.
   LIQUIDBEES β ≈ 0 (no equity-market correlation).
 
 ### Information Ratio
+> **Not implemented.** Definition only: no script calculates this metric yet.
+
 Active return over a benchmark per unit of **tracking error** (consistency of
 outperformance).
 
@@ -208,7 +210,7 @@ Avg Sharpe = AVERAGE( CLAMP(sharpe_ratio, −10, +10) )
 | **AMFI India** | Daily NAV history + latest snapshot | Counts in [`metrics.json`](metrics.json) |
 | **Yahoo Finance** | ETF + benchmark daily time series | 11 ETFs + 5 benchmarks (~1,236 trading days each) — the metric-bearing universe |
 | **Risk-free rate** | Sharpe / Sortino / Treynor / Alpha | **RBI repo rate = 6.5%** |
-| **Benchmark** | Beta, Alpha, Information Ratio | **Nifty 50 (`^NSEI`)** |
+| **Benchmark** | Beta, Alpha | **Nifty 50 (`^NSEI`)** |
 
 ---
 

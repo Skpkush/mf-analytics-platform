@@ -10,28 +10,37 @@ st.plotly_chart(...) themselves so charts stay reusable/testable.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 
-from scripts.ml.nav_trend import TrendResult
-
 from .metrics import AMBER, GREEN, NAVY, RED
+
+if TYPE_CHECKING:  # Only a type hint: a real import would load database code on every page.
+    from scripts.ml.nav_trend import TrendResult
 
 CI_FILL = "rgba(27,58,107,0.18)"     # navy @ low alpha for forecast band
 GRID = "rgba(0,0,0,0.08)"
+BUBBLE_SIZE = 14
+LEGEND_MARGIN = 80  # Room under the plot for the axis title and legend.
+# Volatility is close to zero for these, so their Sharpe ratio has no useful meaning.
+NO_SHARPE_CLASSES = ("Liquid",)
 
 
 def _base_layout(fig: go.Figure, height: int = 420, ytitle: str | None = None) -> go.Figure:
     """Apply the shared navy/white theme to any figure."""
     fig.update_layout(
         height=height,
-        margin=dict(l=10, r=10, t=36, b=10),
+        margin=dict(l=10, r=10, t=44, b=LEGEND_MARGIN if len(fig.data) > 1 else 10),
         font=dict(family="Segoe UI, Roboto, sans-serif", color="#1f2733"),
         plot_bgcolor="white",
         paper_bgcolor="white",
         colorway=[NAVY, "#3E6DB5", GREEN, AMBER, RED, "#7E57C2"],
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
+        legend=dict(
+            orientation="h", yref="container", yanchor="bottom", y=0, xanchor="left", x=0,
+        ),
         hovermode="x unified",
     )
     fig.update_xaxes(showgrid=True, gridcolor=GRID, zeroline=False)
@@ -107,29 +116,48 @@ def peer_bar(peers: pd.DataFrame, metric: str, highlight: str, label: str) -> go
 # Risk dashboard
 # ----------------------------------------------------------------
 def risk_return_scatter(df: pd.DataFrame) -> go.Figure:
-    """Volatility (x) vs CAGR (y), bubble size by |Sharpe|, colour by asset class."""
+    """Volatility (x) vs CAGR (y), coloured by asset class.
+
+    Only the standout funds are labelled. The rest show their name on hover.
+    """
     d = df.dropna(subset=["std_dev_1y", "cagr_1y"]).copy()
+    standouts = (
+        {d["cagr_1y"].idxmax(), d["cagr_1y"].idxmin(), d["std_dev_1y"].idxmax()}
+        if not d.empty else set()
+    )
+    d["label"] = [code if i in standouts else "" for i, code in d["scheme_code"].items()]
+    d["sharpe_text"] = [
+        "n/a" if pd.isna(v) or ac in NO_SHARPE_CLASSES else f"{v:.2f}"
+        for v, ac in zip(d["sharpe_ratio"], d["asset_class"], strict=True)
+    ]
     fig = go.Figure()
     for ac, grp in d.groupby("asset_class"):
         fig.add_trace(go.Scatter(
             x=grp["std_dev_1y"], y=grp["cagr_1y"], mode="markers+text",
-            text=grp["scheme_code"], textposition="top center",
+            text=grp["label"], textposition="top left",
+            customdata=grp[["fund_name", "sharpe_text"]],
             name=str(ac),
-            marker=dict(size=(grp["sharpe_ratio"].abs().fillna(0.5) * 8 + 8)),
-            hovertemplate="%{text}<br>Vol %{x:.1f}%<br>CAGR %{y:.1f}%<extra></extra>",
+            marker=dict(size=BUBBLE_SIZE),
+            hovertemplate=(
+                "%{customdata[0]}<br>Vol %{x:.1f}%<br>CAGR %{y:.1f}%"
+                "<br>Sharpe %{customdata[1]}<extra></extra>"
+            ),
         ))
     fig.update_layout(title="Risk vs Return")
     fig.update_xaxes(title="Volatility (std dev, %)")
-    return _base_layout(fig, ytitle="CAGR 1Y (%)")
+    _base_layout(fig, ytitle="CAGR 1Y (%)")
+    return fig.update_layout(hovermode="closest")
 
 
 def sharpe_heatmap(df: pd.DataFrame) -> go.Figure:
     """Sharpe heatmap: asset_class (rows) × fund (cols).
 
     AMC dimension is intentionally not used — the metric-bearing funds carry
-    no AMC, so asset_class × fund is the honest cross-tab.
+    no AMC, so asset_class × fund is the honest cross-tab. Liquid funds are
+    left out: one value near -577 would hide every other difference.
     """
     d = df.dropna(subset=["sharpe_ratio"]).copy()
+    d = d[~d["asset_class"].isin(NO_SHARPE_CLASSES)]
     pivot = d.pivot_table(
         index="asset_class", columns="scheme_code",
         values="sharpe_ratio", aggfunc="mean",
@@ -210,10 +238,11 @@ def allocation_pie(weights: dict[str, float]) -> go.Figure:
     """Donut of portfolio allocation."""
     fig = go.Figure(go.Pie(
         labels=list(weights.keys()), values=list(weights.values()),
-        hole=0.5, textinfo="label+percent",
+        hole=0.4, textinfo="label+percent", textposition="inside",
     ))
     fig.update_layout(title="Allocation")
-    return _base_layout(fig, height=360)
+    _base_layout(fig, height=360)
+    return fig.update_layout(showlegend=False)  # The slices are already labelled.
 
 
 def frontier_scatter(

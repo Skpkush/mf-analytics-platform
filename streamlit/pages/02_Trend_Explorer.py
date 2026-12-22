@@ -115,14 +115,14 @@ def main() -> None:
         st.stop()
 
     growth = result.annualised_trend()
-    k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Latest NAV", f"₹{float(result.history.iloc[-1]):,.2f}",
-              help=f"As of {result.history.index.max().date()}")
-    k2.metric("Trend direction", _trend_state(growth))
-    k3.metric("Trend growth", f"{growth:+.1f}% a year",
-              help=f"Fitted trend over the last {TREND_SLOPE_DAYS} days, annualised.")
-    k4.metric("NAV vs trend", f"{result.distance_from_trend():+.1f}%",
-              help="Positive means the latest NAV sits above its fitted trend.")
+    row = st.container(horizontal=True, gap="medium")  # Wraps on small screens.
+    row.metric("Latest NAV", f"₹{float(result.history.iloc[-1]):,.2f}", width="content",
+               help=f"As of {result.history.index.max().date()}")
+    row.metric("Trend direction", _trend_state(growth), width="content")
+    row.metric("Trend growth", f"{growth:+.1f}% a year", width="content",
+               help=f"Fitted trend over the last {TREND_SLOPE_DAYS} days, annualised.")
+    row.metric("NAV vs trend", f"{result.distance_from_trend():+.1f}%", width="content",
+               help="Positive means the latest NAV sits above its fitted trend.")
 
     st.plotly_chart(charts.trend_chart(result, horizon), width="stretch")
 

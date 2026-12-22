@@ -36,8 +36,8 @@ st.set_page_config(
 )
 
 
-def _kpi_card(col, label: str, value: str, help_text: str = "") -> None:
-    col.metric(label, value, help=help_text or None)
+def _kpi_card(row, label: str, value: str, help_text: str = "") -> None:
+    row.metric(label, value, help=help_text or None, width="content")
 
 
 def main() -> None:
@@ -63,21 +63,22 @@ def main() -> None:
         st.stop()
 
     if db.using_snapshot():
-        st.info("Running from the repo's data snapshot, because the hosted database is offline.")
+        as_of = numbers["universe"]["as_of"]
+        st.caption(f"Data as of {as_of}, from a snapshot stored in the repo.")
 
     # ---- KPI row (numbers of record, from docs/metrics.json) ----
     uni, nav = numbers["universe"], numbers["nav"]
     st.subheader("Platform at a glance")
-    c1, c2, c3, c4, c5 = st.columns(5)
-    _kpi_card(c1, "Live schemes", f"{uni['schemes_live']:,}",
+    row = st.container(horizontal=True, gap="medium")  # Wraps on small screens.
+    _kpi_card(row, "Live schemes", f"{uni['schemes_live']:,}",
               f"NAV dated in {uni['as_of'][:7]}. AMFI lists {uni['schemes_listed']:,} in total, "
               "including closed schemes.")
-    _kpi_card(c2, "AMCs", f"{uni['amcs_live']:,}", "AMCs with at least one live scheme.")
-    _kpi_card(c3, "Daily NAV rows", f"{nav['history_rows_usable'] / 1_000_000:.1f}M",
+    _kpi_card(row, "AMCs", f"{uni['amcs_live']:,}", "AMCs with at least one live scheme.")
+    _kpi_card(row, "Daily NAV rows", f"{nav['history_rows_usable'] / 1_000_000:.1f}M",
               f"{nav['history_schemes']:,} schemes, {nav['history_start']} to {nav['history_end']}.")
-    _kpi_card(c4, "ETFs + indices in app", f"{uni['etfs']} + {uni['benchmark_indices']}",
+    _kpi_card(row, "ETFs + indices in app", f"{uni['etfs']} + {uni['benchmark_indices']}",
               "These power the risk, trend and portfolio pages.")
-    _kpi_card(c5, "Funds screened for advisors",
+    _kpi_card(row, "Funds screened for advisors",
               f"{numbers['moderate_risk_shortlist']['funnel']['direct_growth_schemes']}",
               "Direct-Growth schemes behind the Advisor Shortlist page.")
 

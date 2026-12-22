@@ -1,16 +1,34 @@
 # Mutual Fund Analytics Platform
 
-> Production-style, enterprise-grade Mutual Fund Analytics Platform demonstrating end-to-end Data Engineering, Advanced Analytics, Cloud Architecture, and Executive BI Reporting.
+## 💼 Business Question
+
+**Which 5 funds should an advisor suggest to a moderate-risk client?**
+
+Starting from 179 Direct-Growth schemes in seven suitable categories, the screen applies a risk gate relative to the Nifty 50, then picks the best-scoring basket under diversification limits. A walk-forward test shows what the method does and does not deliver:
+
+| Approach | Avg 1Y return | Avg worst fall |
+|---|---:|---:|
+| **This shortlist** | **9.63%** | **−3.62%** |
+| Same-category peers | 9.52% | −4.83% |
+| Top 5 by last year's return | 7.96% | −6.16% |
+
+**The finding:** the edge is smaller falls, not higher returns. Return matched peers, while the worst fall was shallower in all 11 overlapping test windows. The full answer, method and limits are in [`docs/analysis/moderate_risk/`](docs/analysis/moderate_risk/README.md), and in the app's Advisor Shortlist page. This is a historical analysis, not investment advice.
+
+---
+
+## 📌 About the Project
+
+A portfolio project on Indian mutual fund data: Python ingestion, a star schema, risk and return metrics, a Power BI report and a Streamlit app.
 
 **Built by:** Sumit Kumar Prajapat | [GitHub: Skpkush](https://github.com/Skpkush)
 
-**Status:** ✅ Complete. The Azure pipeline ran end to end during the 15-day Azure trial (see screenshot). The app now runs from Supabase or, when that is offline, a data snapshot in this repo.
+**Status:** Data was loaded to Azure SQL with Python during a 15-day trial, and one parameterised ADF copy pipeline was run successfully. The daily orchestrator and trigger were designed but not deployed. The app runs from a data snapshot in this repo and needs no database.
 
 **🔴 Live Demo:** [mf-analytics-platform.streamlit.app](https://mf-analytics-platform-nmndaxxuzmzhckvswpue3h.streamlit.app/)
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit%20Cloud-FF4B4B?logo=streamlit&logoColor=white)](https://mf-analytics-platform-nmndaxxuzmzhckvswpue3h.streamlit.app/)
 ![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
-![Pandas](https://img.shields.io/badge/pandas-2.x-150458?logo=pandas&logoColor=white)
+![Pandas](https://img.shields.io/badge/pandas-3.x-150458?logo=pandas&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15+-4169E1?logo=postgresql&logoColor=white)
 ![Azure](https://img.shields.io/badge/Azure-SQL%20%7C%20ADF%20%7C%20Blob-0078D4?logo=microsoftazure&logoColor=white)
 ![Power BI](https://img.shields.io/badge/Power%20BI-Desktop-F2C811?logo=powerbi&logoColor=black)
@@ -31,63 +49,54 @@
 | **ETFs + benchmark indices** | 11 + 5 | The series behind the app's risk and trend pages |
 | **Star schema** | 5 dimension + 4 fact tables | `Dim_Fund` holds 14,384 rows: listed schemes + ETFs + indices |
 | **Power BI** | 4 pages, 37 DAX measures | Screenshots show 4,961 funds / 52 AMCs, the set with metrics when it was built |
-| **Streamlit app** | 7 pages | Runs from a repo snapshot if the database is down |
+| **Streamlit app** | 7 pages | Runs from a repo snapshot, no database needed |
 | **Moderate-risk shortlist** | 179 → 49 → 5 funds | Average drawdown -3.62% vs -4.83% for peers, 11 test windows |
 | **Trend model check** | 7.77% vs 5.8% error at 90 days | Prophet vs a no-change baseline; 32.7% coverage from its 80% band |
 | **Investor data** | 500 investors, 35,280 transactions | **Synthetic**, used for the Investor Analytics demo page only |
 <!-- metrics:end -->
 
-Every number above is generated from the data into [`docs/metrics.json`](docs/metrics.json), and a test fails if this table drifts from it. Quote project numbers from that file only.
+The numbers above come from [`docs/metrics.json`](docs/metrics.json), which a script builds from the data. The exception is the fund and AMC count in the Power BI screenshots, which is entered by hand. A test fails if this table drifts from it. Quote project numbers from that file only.
 
 ---
 
 ## 🎯 Business Problem
 
-Asset Management Companies, Wealth Advisors, and FinTech firms need a unified analytics platform that ingests multi-source mutual fund data, computes risk-adjusted performance metrics, segments investors, explores NAV trends, and surfaces executive-level insights — all in a scalable cloud architecture.
-
-This platform delivers exactly that.
-
-## 💼 Business Question
-
-**Which 5 funds should an advisor suggest to a moderate-risk client?**
-
-Starting from 179 Direct-Growth schemes in seven suitable categories, the screen applies a risk gate relative to the Nifty 50, then picks the best-scoring basket under diversification limits. A walk-forward test shows what the method does and does not deliver:
-
-| Approach | Avg 1Y return | Avg worst fall |
-|---|---:|---:|
-| **This shortlist** | **9.63%** | **−3.62%** |
-| Same-category peers | 9.52% | −4.83% |
-| Top 5 by last year's return | 7.96% | −6.16% |
-
-**The finding:** the edge is smaller falls, not higher returns. Return matched peers, while the worst fall was shallower in all 11 overlapping test windows. The full answer, method and limits are in [`docs/analysis/moderate_risk/`](docs/analysis/moderate_risk/README.md), and in the app's Advisor Shortlist page. This is a historical analysis, not investment advice.
+Mutual fund data comes from several sources, and raw returns alone don't show how much risk a fund took. This project brings the sources together, calculates risk-adjusted metrics, and uses them to answer the business question above. Investor reporting is shown with synthetic data only.
 
 ---
 
 ## 🏗️ Architecture
 
 ```
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│  Data Sources   │───▶│   Azure Blob    │───▶│  Azure Data     │
-│  Yahoo Finance  │    │   (Raw Layer)   │    │   Factory       │
-│  AMFI India     │    └─────────────────┘    │  (✅ Succeeded) │
-│  Kaggle         │                           └─────────────────┘
-└─────────────────┘                                     │
-                                                        ▼
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│  Streamlit App  │◀───│  Power BI       │◀───│  Azure SQL DB   │
-│(Streamlit Cloud)│    │  4-Page         │    │  Star Schema    │
-└─────────────────┘    │  Dashboard      │    │  5 Dim + 4 Fact │
-        ▲              └─────────────────┘    └─────────────────┘
-        │                                              │
-        │                                              ▼
-        │                                     ┌─────────────────┐
-        └─────────────────────────────────────│  Python ML      │
-                                              │  Prophet NAV    │
-                                              │  Trend          │
-                                              └─────────────────┘
+┌──────────────────┐     ┌──────────────────┐     ┌──────────────────┐
+│  Data Sources    │     │  Python          │     │  Star Schema     │
+│  AMFI India      │────▶│  Ingest, clean,  │────▶│  PostgreSQL and  │
+│  Yahoo Finance   │     │  calculate       │     │  Azure SQL*      │
+│  Synthetic       │     │  metrics         │     │  5 Dim + 4 Fact  │
+│  investor data   │     └──────────────────┘     └──────────────────┘
+│  (generated)     │              │                        │
+└──────────────────┘              ▼                        ▼
+                         ┌──────────────────┐     ┌──────────────────┐
+                         │  Streamlit App   │     │  Power BI        │
+                         │  (repo snapshot) │     │  4-page report   │
+                         │                  │     │                  │
+                         └──────────────────┘     └──────────────────┘
 ```
 
-**Data flow:** Raw multi-source data lands in Azure Blob → Azure Data Factory orchestrates ingestion → transformation/cleaning in Python → load into a **star schema** (5 dimension + 4 fact tables) on Azure SQL Database (PostgreSQL locally) → 37 DAX measures power a 4-page Power BI dashboard → Prophet separates NAV trend from noise → Streamlit surfaces client-facing analytics.
+\* Azure SQL was used during the 2026 trial only.
+
+**Data flow:** Python fetches AMFI and Yahoo Finance data → cleans it → loads a **star schema** (5 dimension + 4 fact tables) → calculates the metrics → Power BI and Streamlit present the results. Prophet is used separately to explore NAV trends.
+
+**What ran on Azure, and what didn't:**
+
+| Part | Status |
+|---|---|
+| Azure SQL Database, Blob Storage | Used during the trial. Azure SQL was loaded with Python |
+| ADF copy pipeline (`pl_raw_to_sql`) | One manual test run succeeded ([screenshot](docs/screenshots/Pipeline%20success.png)) |
+| ADF orchestrator, daily trigger, failure alert | Designed, not deployed |
+| Azure Function for daily metrics | Tested locally, not deployed |
+
+The files and a known design problem are in [`archive/azure_trial_2026/`](archive/azure_trial_2026/README.md).
 
 Full diagram: [`docs/architecture/architecture.md`](docs/architecture/architecture.md)
 
@@ -104,14 +113,13 @@ DDL: [`scripts/sql/ddl/`](scripts/sql/ddl/) · Views: [`scripts/sql/views/`](scr
 
 | Layer | Technology |
 |---|---|
-| **Cloud** | Azure (Blob Storage, SQL Database, Data Factory, Functions, Key Vault) |
-| **Database** | Azure SQL Database (cloud) + PostgreSQL 15 (local/fallback) |
-| **ETL** | Azure Data Factory + Python (pandas 2.x, sqlalchemy) |
-| **Analytics** | Python (numpy, scipy, statsmodels) |
+| **Cloud** | Azure Blob Storage, SQL Database, Data Factory (2026 trial only) |
+| **Database** | PostgreSQL (local) + Azure SQL Database (2026 trial only) |
+| **ETL** | Python (pandas) + one tested Azure Data Factory copy pipeline |
+| **Analytics** | Python (pandas, numpy, scipy) |
 | **ML** | Prophet (NAV trend exploration) |
 | **BI** | Power BI Desktop — 4 pages, 37 DAX measures |
 | **App** | Streamlit (deployed on Streamlit Community Cloud) |
-| **Orchestration** | ADF pipelines + Azure Functions |
 | **Version Control** | Git + GitHub |
 
 ---
@@ -121,10 +129,10 @@ DDL: [`scripts/sql/ddl/`](scripts/sql/ddl/) · Views: [`scripts/sql/views/`](scr
 📥 **Download:** [Power BI Dashboard (.pbix)](powerbi/mf_analytics_dashboard_p4.pbix) (Git LFS) ·
 🖼️ **Screenshots:** [docs/screenshots/](docs/screenshots/)
 
-1. **Executive Overview** — AUM, top funds, market summary, KPIs
-2. **Fund Performance Analytics** — CAGR, rolling returns, benchmark comparison
-3. **Investor Analytics** — SIP trends, segmentation, retention (synthetic demo data: 500 investors)
-4. **Risk & Volatility** — Sharpe heatmaps, drawdown, risk-return scatter
+1. **Executive Overview** — fund counts, top funds, fund mix, risk vs return
+2. **Fund Performance Analytics** — CAGR by asset class, benchmark comparison, Sharpe heatmap
+3. **Investor Analytics** — SIP trends, segmentation, redemption rate (synthetic demo data: 500 investors)
+4. **Risk & Volatility** — volatility heatmap, drawdown, beta by asset class
 
 ---
 
@@ -136,14 +144,14 @@ DDL: [`scripts/sql/ddl/`](scripts/sql/ddl/) · Views: [`scripts/sql/views/`](scr
 **Page 2 — Fund Performance Analytics**
 ![Fund Performance](docs/screenshots/page2_performance.png)
 
-**Page 3 — Investor Analytics**
+**Page 3 — Investor Analytics (synthetic data)**
 ![Investor Analytics](docs/screenshots/page3_investor.png)
 
 **Page 4 — Risk & Volatility**
 ![Risk & Volatility](docs/screenshots/page4_risk.png)
 
-**Azure Data Factory Pipeline — Succeeded**
-![Azure ADF Pipeline — Succeeded](docs/screenshots/Pipeline%20success.png)
+**Azure Data Factory — one test run of the copy pipeline**
+![Azure Data Factory copy pipeline test run](docs/screenshots/Pipeline%20success.png)
 
 ---
 
@@ -155,7 +163,6 @@ DDL: [`scripts/sql/ddl/`](scripts/sql/ddl/) · Views: [`scripts/sql/views/`](scr
 - Sharpe Ratio, Sortino Ratio, Treynor Ratio
 - Standard Deviation, Volatility
 - Maximum Drawdown
-- Information Ratio
 
 ---
 
@@ -189,7 +196,7 @@ pip install -r requirements.txt
 
 # Configure environment variables
 cp .env.example .env            # Windows: copy .env.example .env
-# Edit .env with your Azure / PostgreSQL credentials
+# Edit .env with your PostgreSQL credentials (not needed for the app)
 ```
 
 ### 2. Ingest data
@@ -217,8 +224,8 @@ python scripts/etl/load_facts.py
 ```bash
 python scripts/analytics/metrics_returns.py        # CAGR, rolling returns
 python scripts/analytics/metrics_risk.py           # volatility, drawdown
-python scripts/analytics/metrics_risk_adjusted.py  # Sharpe, Sortino, Treynor, alpha/beta
-python scripts/analytics/metrics_market.py         # market/AUM aggregates
+python scripts/analytics/metrics_market.py         # beta, alpha
+python scripts/analytics/metrics_risk_adjusted.py  # Sharpe, Sortino, Treynor (Treynor needs beta)
 ```
 
 ### 5. Explore trends and run the advisor analysis
@@ -235,9 +242,9 @@ python scripts/analytics/build_metrics_manifest.py          # refresh docs/metri
 ### 6. Explore the dashboard & app
 
 - **Power BI:** open `powerbi/mf_analytics_dashboard_p4.pbix` (apply theme `powerbi/theme_mf_analytics.json`).
-- **Streamlit:** `streamlit run streamlit/app.py` → open `http://localhost:8501` (no database needed, it falls back to the repo snapshot; deploy notes in [`streamlit/README.md`](streamlit/README.md)).
+- **Streamlit:** `streamlit run streamlit/app.py` → open `http://localhost:8501` (no database needed, it reads the repo snapshot; deploy notes in [`streamlit/README.md`](streamlit/README.md)).
 
-> Cloud path: the Azure Data Factory pipeline orchestrates the ingestion → blob → SQL load in the cloud (pipeline run **Succeeded** — see screenshot above). Run the cloud ETL via `scripts/etl/run_azure_etl.py` / `scripts/etl/trigger_adf_pipeline.py`.
+> The Azure scripts (`scripts/etl/run_azure_etl.py`, `scripts/etl/trigger_adf_pipeline.py`) are kept for reference. The trial has ended, so they won't run without a new Azure account.
 
 ---
 
@@ -245,19 +252,12 @@ python scripts/analytics/build_metrics_manifest.py          # refresh docs/metri
 
 ```
 mf-analytics-platform/
-├── azure/
-│   ├── adf_pipelines/        # ADF JSON pipeline definitions
-│   ├── alerts/               # ADF failure alert configurations
-│   ├── arm_templates/        # Infrastructure as code
-│   ├── datasets/             # ADF dataset definitions
-│   ├── functions/
-│   │   └── fn_compute_daily_metrics/  # Azure Function daily refresh
-│   ├── pipelines/            # ADF pipeline JSON definitions
-│   └── triggers/             # ADF schedule triggers
+├── archive/
+│   └── azure_trial_2026/     # Azure trial files: what ran, what didn't, and why it was retired
 ├── data/
 │   ├── raw/                  # AMFI + Yahoo source parquet
 │   ├── processed/            # Cleaned, transformed data
-│   └── app/                  # Offline snapshot the Streamlit app can run from
+│   └── app/                  # Snapshot the Streamlit app runs from
 ├── docs/
 │   ├── analysis/             # Moderate-risk shortlist + trend backtest
 │   ├── architecture/         # Architecture diagrams + Mermaid
@@ -293,6 +293,7 @@ mf-analytics-platform/
 ├── tests/
 │   ├── conftest.py           # Pytest fixtures
 │   ├── test_data_quality.py  # Data quality unit tests
+│   ├── test_streamlit_pages.py  # Opens all 7 app pages without a database
 │   └── test_analysis_and_numbers.py  # Shortlist logic + number checks
 ├── .env.example              # Environment variable template
 ├── .gitignore                # Secrets + venv excluded
@@ -313,13 +314,12 @@ mf-analytics-platform/
 - [Numbers of record](docs/metrics.json)
 - [Moderate-risk shortlist](docs/analysis/moderate_risk/README.md)
 - [Trend backtest](docs/analysis/trend_backtest/README.md)
-- [Case Study PDF](docs/case_study/)
 
 ---
 
 ## 📜 License
 
-MIT License — see LICENSE file.
+MIT License — see [LICENSE](LICENSE).
 
 ---
 
@@ -332,4 +332,4 @@ Data Analyst | Analytics Engineer |
 
 ---
 
-_Last updated: November 2026_
+_Last updated: December 2026_
