@@ -35,7 +35,7 @@ graph TB
     end
 
     subgraph "Deployment"
-        VPS[Streamlit Community Cloud<br/>Repo snapshot when the database is offline]
+        VPS[Streamlit Community Cloud<br/>Reads the repo snapshot]
     end
 
     YF --> PY1
@@ -123,9 +123,9 @@ All fetches were run by hand. Nothing refreshes daily.
 
 ### 11. Application Layer (Streamlit)
 - **Framework:** Streamlit 1.58
-- **Data source:** PostgreSQL when available. The Supabase database has been unreachable since at least November 2026.
+- **Data source:** the snapshot in `data/app/`, by default. No database is contacted.
 - **Pages:** 6 (Fund Explorer, Trend Explorer, Risk Dashboard, SIP Calculator, Portfolio Analyzer, Advisor Shortlist)
-- **Fallback:** serves `data/app/` when the database is unreachable
+- **Optional database:** set `USE_DATABASE=true` to read from PostgreSQL. If it can't be reached, the app uses the snapshot.
 - **Deployment:** Streamlit Community Cloud
 
 ---

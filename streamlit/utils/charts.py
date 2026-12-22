@@ -10,13 +10,16 @@ st.plotly_chart(...) themselves so charts stay reusable/testable.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 
-from scripts.ml.nav_trend import TrendResult
-
 from .metrics import AMBER, GREEN, NAVY, RED
+
+if TYPE_CHECKING:  # Only a type hint: a real import would load database code on every page.
+    from scripts.ml.nav_trend import TrendResult
 
 CI_FILL = "rgba(27,58,107,0.18)"     # navy @ low alpha for forecast band
 GRID = "rgba(0,0,0,0.08)"

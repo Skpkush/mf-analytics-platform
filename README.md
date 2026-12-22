@@ -22,7 +22,7 @@ A portfolio project on Indian mutual fund data: Python ingestion, a star schema,
 
 **Built by:** Sumit Kumar Prajapat | [GitHub: Skpkush](https://github.com/Skpkush)
 
-**Status:** Data was loaded to Azure SQL with Python during a 15-day trial, and one parameterised ADF copy pipeline was run successfully. The daily orchestrator and trigger were designed but not deployed. The app now runs from a data snapshot in this repo when its database is offline.
+**Status:** Data was loaded to Azure SQL with Python during a 15-day trial, and one parameterised ADF copy pipeline was run successfully. The daily orchestrator and trigger were designed but not deployed. The app runs from a data snapshot in this repo and needs no database.
 
 **🔴 Live Demo:** [mf-analytics-platform.streamlit.app](https://mf-analytics-platform-nmndaxxuzmzhckvswpue3h.streamlit.app/)
 
@@ -49,7 +49,7 @@ A portfolio project on Indian mutual fund data: Python ingestion, a star schema,
 | **ETFs + benchmark indices** | 11 + 5 | The series behind the app's risk and trend pages |
 | **Star schema** | 5 dimension + 4 fact tables | `Dim_Fund` holds 14,384 rows: listed schemes + ETFs + indices |
 | **Power BI** | 4 pages, 37 DAX measures | Screenshots show 4,961 funds / 52 AMCs, the set with metrics when it was built |
-| **Streamlit app** | 7 pages | Runs from a repo snapshot if the database is down |
+| **Streamlit app** | 7 pages | Runs from a repo snapshot, no database needed |
 | **Moderate-risk shortlist** | 179 → 49 → 5 funds | Average drawdown -3.62% vs -4.83% for peers, 11 test windows |
 | **Trend model check** | 7.77% vs 5.8% error at 90 days | Prophet vs a no-change baseline; 32.7% coverage from its 80% band |
 | **Investor data** | 500 investors, 35,280 transactions | **Synthetic**, used for the Investor Analytics demo page only |
@@ -78,8 +78,8 @@ Mutual fund data comes from several sources, and raw returns alone don't show ho
 └──────────────────┘              ▼                        ▼
                          ┌──────────────────┐     ┌──────────────────┐
                          │  Streamlit App   │     │  Power BI        │
-                         │  (repo snapshot  │     │  4-page report   │
-                         │  or PostgreSQL)  │     │                  │
+                         │  (repo snapshot) │     │  4-page report   │
+                         │                  │     │                  │
                          └──────────────────┘     └──────────────────┘
 ```
 
@@ -242,7 +242,7 @@ python scripts/analytics/build_metrics_manifest.py          # refresh docs/metri
 ### 6. Explore the dashboard & app
 
 - **Power BI:** open `powerbi/mf_analytics_dashboard_p4.pbix` (apply theme `powerbi/theme_mf_analytics.json`).
-- **Streamlit:** `streamlit run streamlit/app.py` → open `http://localhost:8501` (no database needed, it falls back to the repo snapshot; deploy notes in [`streamlit/README.md`](streamlit/README.md)).
+- **Streamlit:** `streamlit run streamlit/app.py` → open `http://localhost:8501` (no database needed, it reads the repo snapshot; deploy notes in [`streamlit/README.md`](streamlit/README.md)).
 
 > The Azure scripts (`scripts/etl/run_azure_etl.py`, `scripts/etl/trigger_adf_pipeline.py`) are kept for reference. The trial has ended, so they won't run without a new Azure account.
 
@@ -257,7 +257,7 @@ mf-analytics-platform/
 ├── data/
 │   ├── raw/                  # AMFI + Yahoo source parquet
 │   ├── processed/            # Cleaned, transformed data
-│   └── app/                  # Offline snapshot the Streamlit app can run from
+│   └── app/                  # Snapshot the Streamlit app runs from
 ├── docs/
 │   ├── analysis/             # Moderate-risk shortlist + trend backtest
 │   ├── architecture/         # Architecture diagrams + Mermaid
@@ -293,6 +293,7 @@ mf-analytics-platform/
 ├── tests/
 │   ├── conftest.py           # Pytest fixtures
 │   ├── test_data_quality.py  # Data quality unit tests
+│   ├── test_streamlit_pages.py  # Opens all 7 app pages without a database
 │   └── test_analysis_and_numbers.py  # Shortlist logic + number checks
 ├── .env.example              # Environment variable template
 ├── .gitignore                # Secrets + venv excluded

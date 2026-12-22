@@ -63,7 +63,8 @@ def main() -> None:
         st.stop()
 
     if db.using_snapshot():
-        st.info("Running from the repo's data snapshot, because the hosted database is offline.")
+        as_of = numbers["universe"]["as_of"]
+        st.caption(f"Data as of {as_of}, from a snapshot stored in the repo.")
 
     # ---- KPI row (numbers of record, from docs/metrics.json) ----
     uni, nav = numbers["universe"], numbers["nav"]

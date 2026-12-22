@@ -173,7 +173,7 @@ def render_readme_block(m: dict[str, object]) -> str:
          f"`Dim_Fund` holds {uni['dim_fund_rows']:,} rows: listed schemes + ETFs + indices"),
         ("Power BI", f"{build['powerbi_pages']} pages, {build['dax_measures']} DAX measures",
          f"Screenshots show {snap['funds']:,} funds / {snap['amcs']} AMCs, the set with metrics when it was built"),
-        ("Streamlit app", f"{build['streamlit_pages']} pages", "Runs from a repo snapshot if the database is down"),
+        ("Streamlit app", f"{build['streamlit_pages']} pages", "Runs from a repo snapshot, no database needed"),
         ("Moderate-risk shortlist", f"{funnel['direct_growth_schemes']} → {funnel['passed_risk_gate']} → {funnel['shortlisted']} funds",
          f"Average drawdown {wf['shortlist_drawdown_pct']}% vs {wf['peer_drawdown_pct']}% for peers, {wf['windows']} test windows"),
         ("Trend model check", f"{bt['mape_prophet']}% vs {bt['mape_no_change']}% error at 90 days",

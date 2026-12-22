@@ -19,7 +19,7 @@ Follow docs/UPGRADE_PLAN.md, one task at a time.
 ## Stack
 - Python 3.11+, pandas, DuckDB, dbt-duckdb (Phase 5), pytest, ruff
 - Power BI Desktop, saved as PBIP
-- Streamlit Community Cloud, served from repo snapshots (target: until task 1.4 is done, the app tries the database first)
+- Streamlit Community Cloud, served from repo snapshots
 - GitHub Actions
 - Azure was used in a 2026 trial. Its files are history, not live infrastructure.
 
