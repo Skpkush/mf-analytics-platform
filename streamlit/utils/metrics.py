@@ -1,13 +1,12 @@
 """
 ================================================================
-Financial calculations + conditional formatting
+Financial calculations
 ================================================================
 Pure functions (no DB, no Streamlit) so they are unit-testable:
     - SIP maturity / wealth-gain projection
     - XIRR (Newton-Raphson, with bisection fallback)
     - Portfolio weighted metrics + risk/return + diversification
     - Efficient-frontier sampling
-    - RAG (red/amber/green) colour thresholds for the UI
 ================================================================
 """
 
@@ -18,64 +17,9 @@ import pandas as pd
 
 # ---- Brand palette -------------------------------------------------
 NAVY = "#1B3A6B"
-GREEN = "#2E7D32"
-AMBER = "#F9A825"
-RED = "#C62828"
-GREY = "#9E9E9E"
 
 TRADING_DAYS = 252
 RISK_FREE_RATE = 6.5  # % — RBI repo, matches Fact_Returns Sharpe basis
-
-
-# ----------------------------------------------------------------
-# Conditional colour coding
-# ----------------------------------------------------------------
-def rag_color(value: float | None, metric: str) -> str:
-    """Return a hex colour (green/amber/red) for a metric value.
-
-    Thresholds are deliberately simple and documented so the UI legend
-    can explain them. Higher-is-better for most; drawdown/volatility/beta
-    are lower-is-better.
-
-    Args:
-        value: The metric value (None -> grey).
-        metric: One of 'sharpe', 'cagr', 'beta', 'drawdown', 'volatility',
-            'alpha', 'sortino'.
-    """
-    if value is None or (isinstance(value, float) and np.isnan(value)):
-        return GREY
-
-    higher_better = {
-        "sharpe": (1.0, 0.5),
-        "sortino": (1.5, 0.7),
-        "cagr": (12.0, 7.0),
-        "alpha": (2.0, 0.0),
-    }
-    lower_better = {
-        "drawdown": (15.0, 30.0),   # abs(%) — smaller is better
-        "volatility": (12.0, 20.0),
-        "beta": (0.9, 1.1),         # near/below 1 green, well above amber/red
-    }
-
-    if metric in higher_better:
-        good, ok = higher_better[metric]
-        if value >= good:
-            return GREEN
-        return AMBER if value >= ok else RED
-
-    if metric in lower_better:
-        good, ok = lower_better[metric]
-        v = abs(value)
-        if v <= good:
-            return GREEN
-        return AMBER if v <= ok else RED
-
-    return GREY
-
-
-def rag_emoji(value: float | None, metric: str) -> str:
-    """🟢/🟡/🔴/⚪ badge matching rag_color — handy in markdown."""
-    return {GREEN: "🟢", AMBER: "🟡", RED: "🔴", GREY: "⚪"}[rag_color(value, metric)]
 
 
 # ----------------------------------------------------------------

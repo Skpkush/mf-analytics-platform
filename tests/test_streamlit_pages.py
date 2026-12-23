@@ -16,7 +16,7 @@ import streamlit as st
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 APP_DIR = PROJECT_ROOT / "streamlit"
-PAGES = [APP_DIR / "app.py", *sorted((APP_DIR / "pages").glob("*.py"))]
+PAGES = [APP_DIR / "app.py", *sorted((APP_DIR / "views").glob("*.py"))]
 PAGE_TIMEOUT_SECONDS = 60
 EXPECTED_PAGES = 7
 

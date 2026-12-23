@@ -1,10 +1,12 @@
 """
 ================================================================
-Plotly chart builders (navy theme)
+Plotly chart builders
 ================================================================
-Every figure here returns a go.Figure with the shared navy/white
-look applied via _base_layout(). No Streamlit calls — pages do the
-st.plotly_chart(...) themselves so charts stay reusable/testable.
+Every figure here returns a go.Figure with the shared look applied
+via _base_layout(). No Streamlit calls, so charts stay testable.
+
+Colour rules: each asset class keeps one colour on every page, navy
+marks the subject, grey is context, and red is only for falls.
 ================================================================
 """
 
@@ -12,17 +14,28 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
+from plotly.colors import sample_colorscale
 
-from .metrics import AMBER, GREEN, NAVY, RED
+from .metrics import NAVY
 
 if TYPE_CHECKING:  # Only a type hint: a real import would load database code on every page.
     from scripts.ml.nav_trend import TrendResult
 
-CI_FILL = "rgba(27,58,107,0.18)"     # navy @ low alpha for forecast band
-GRID = "rgba(0,0,0,0.08)"
+INK = "#1B2A41"
+MUTED = "#5B6778"
+CONTEXT = "#B4BECC"
+ACCENT = "#D9910A"
+FALL = "#B3423A"
+BAND_FILL = "rgba(91,103,120,0.16)"
+GRID = "rgba(27,42,65,0.08)"
+LAKH = 100_000
+LABEL_ROOM = 0.35  # Share of the bar range kept free for labels left of negative bars.
+# Checked for colour-blind readers with every pair compared. Marker shapes back them up.
+ASSET_COLORS = {"Equity": "#2458A6", "Gold": ACCENT, "Index": "#A0527A", "Liquid": "#1A9E96"}
+ASSET_SYMBOLS = {"Equity": "circle", "Gold": "diamond", "Index": "square", "Liquid": "triangle-up"}
+BLUES = ["#DCE6F4", "#8FB0DC", "#2458A6", "#14305C"]
 BUBBLE_SIZE = 14
 LEGEND_MARGIN = 80  # Room under the plot for the axis title and legend.
 # Volatility is close to zero for these, so their Sharpe ratio has no useful meaning.
@@ -30,22 +43,41 @@ NO_SHARPE_CLASSES = ("Liquid",)
 
 
 def _base_layout(fig: go.Figure, height: int = 420, ytitle: str | None = None) -> go.Figure:
-    """Apply the shared navy/white theme to any figure."""
+    """Apply the shared look to any figure."""
     fig.update_layout(
         height=height,
-        margin=dict(l=10, r=10, t=44, b=LEGEND_MARGIN if len(fig.data) > 1 else 10),
-        font=dict(family="Segoe UI, Roboto, sans-serif", color="#1f2733"),
+        margin=dict(
+            l=10, r=10, t=44 if fig.layout.title.text else 12,
+            b=LEGEND_MARGIN if len(fig.data) > 1 else 10,
+        ),
+        font=dict(color=INK),
         plot_bgcolor="white",
         paper_bgcolor="white",
-        colorway=[NAVY, "#3E6DB5", GREEN, AMBER, RED, "#7E57C2"],
+        colorway=list(ASSET_COLORS.values()),
         legend=dict(
             orientation="h", yref="container", yanchor="bottom", y=0, xanchor="left", x=0,
         ),
         hovermode="x unified",
     )
-    fig.update_xaxes(showgrid=True, gridcolor=GRID, zeroline=False)
-    fig.update_yaxes(showgrid=True, gridcolor=GRID, zeroline=False, title=ytitle)
+    if fig.layout.title.text:  # Styling an empty title makes the browser print "undefined".
+        fig.update_layout(title=dict(x=0, xanchor="left", font=dict(size=16, color=INK)))
+    fig.update_xaxes(showgrid=False, zeroline=False, tickfont=dict(color=MUTED))
+    fig.update_yaxes(
+        showgrid=True, gridcolor=GRID, zeroline=False, title=ytitle, tickfont=dict(color=MUTED)
+    )
     return fig
+
+
+def _bar_layout(fig: go.Figure, rows: int) -> go.Figure:
+    """Style labelled horizontal bars, which need no grid or value axis."""
+    _base_layout(fig, height=max(150, 34 * rows + 60))
+    fig.update_traces(
+        marker_cornerradius=4, textposition="outside", cliponaxis=False,
+        hovertemplate="%{y}: %{text}<extra></extra>",
+    )
+    fig.update_xaxes(visible=False)
+    fig.update_yaxes(showgrid=False, ticksuffix="  ", automargin=True, tickfont=dict(color=INK))
+    return fig.update_layout(hovermode="closest", bargap=0.35, margin=dict(r=48))
 
 
 # ----------------------------------------------------------------
@@ -78,7 +110,7 @@ def trend_chart(result: TrendResult, horizon_days: int, history_tail_days: int =
     ))
     fig.add_trace(go.Scatter(
         x=forecast["ds"], y=forecast["yhat_lower"], mode="lines",
-        line=dict(width=0), fill="tonexty", fillcolor=CI_FILL,
+        line=dict(width=0), fill="tonexty", fillcolor=BAND_FILL,
         name=f"{result.interval_width:.0%} model band", hoverinfo="skip",
     ))
     fig.add_trace(go.Scatter(
@@ -87,11 +119,11 @@ def trend_chart(result: TrendResult, horizon_days: int, history_tail_days: int =
     ))
     fig.add_trace(go.Scatter(
         x=fitted["ds"], y=fitted["trend"], mode="lines",
-        line=dict(color=GREEN, width=2), name="Fitted trend",
+        line=dict(color=ACCENT, width=2), name="Fitted trend",
     ))
     fig.add_trace(go.Scatter(
         x=forecast["ds"], y=forecast["yhat"], mode="lines",
-        line=dict(color=AMBER, width=2, dash="dash"), name="Trend extended (scenario)",
+        line=dict(color=ACCENT, width=2, dash="dot"), name="Trend extended (scenario)",
     ))
     return _base_layout(fig, ytitle="NAV (₹)")
 
@@ -102,14 +134,38 @@ def trend_chart(result: TrendResult, horizon_days: int, history_tail_days: int =
 def peer_bar(peers: pd.DataFrame, metric: str, highlight: str, label: str) -> go.Figure:
     """Horizontal ranked bar of peers on `metric`, highlighting one fund."""
     d = peers.dropna(subset=[metric]).sort_values(metric)
-    colors = [AMBER if c == highlight else "#3E6DB5" for c in d["scheme_code"]]
     fig = go.Figure(go.Bar(
         x=d[metric], y=d["fund_name"], orientation="h",
-        marker_color=colors,
-        text=[f"{v:.2f}" for v in d[metric]], textposition="auto",
+        marker_color=[NAVY if c == highlight else CONTEXT for c in d["scheme_code"]],
+        text=[f"{v:.1f}%" for v in d[metric]],
     ))
-    fig.update_layout(title=f"Peer ranking — {label}")
-    return _base_layout(fig, height=max(260, 40 * len(d)), ytitle=None)
+    fig.update_layout(title=label)
+    _bar_layout(fig, len(d))
+    low, high = min(d[metric].min(), 0), max(d[metric].max(), 0)
+    if low < 0:
+        fig.update_xaxes(range=[low - LABEL_ROOM * (high - low), high])
+    return fig
+
+
+def compare_bar(labels: list[str], values: list[float], title: str) -> go.Figure:
+    """Compare a few percentages, with the first one highlighted.
+
+    Args:
+        labels: Row names, most important first.
+        values: Percentages, in the same order.
+        title: What is being compared.
+
+    Returns:
+        Horizontal bars. Falls grow to the right, so a shorter bar is a smaller fall.
+    """
+    fig = go.Figure(go.Bar(
+        x=[abs(v) for v in values], y=labels, orientation="h",
+        marker_color=[NAVY] + [CONTEXT] * (len(labels) - 1),
+        text=[f"{v:.1f}%" for v in values],
+    ))
+    fig.update_layout(title=title)
+    _bar_layout(fig, len(labels))
+    return fig.update_yaxes(autorange="reversed")
 
 
 # ----------------------------------------------------------------
@@ -137,15 +193,18 @@ def risk_return_scatter(df: pd.DataFrame) -> go.Figure:
             text=grp["label"], textposition="top left",
             customdata=grp[["fund_name", "sharpe_text"]],
             name=str(ac),
-            marker=dict(size=BUBBLE_SIZE),
+            marker=dict(
+                size=BUBBLE_SIZE, color=ASSET_COLORS.get(ac), symbol=ASSET_SYMBOLS.get(ac),
+                line=dict(color="white", width=2),
+            ),
             hovertemplate=(
-                "%{customdata[0]}<br>Vol %{x:.1f}%<br>CAGR %{y:.1f}%"
+                "%{customdata[0]}<br>Volatility %{x:.1f}%<br>1Y return %{y:.1f}%"
                 "<br>Sharpe %{customdata[1]}<extra></extra>"
             ),
         ))
-    fig.update_layout(title="Risk vs Return")
-    fig.update_xaxes(title="Volatility (std dev, %)")
-    _base_layout(fig, ytitle="CAGR 1Y (%)")
+    fig.update_layout(title="Risk and return")
+    fig.update_xaxes(title="Volatility (%)")
+    _base_layout(fig, ytitle="1Y return (%)")
     return fig.update_layout(hovermode="closest")
 
 
@@ -164,40 +223,38 @@ def sharpe_heatmap(df: pd.DataFrame) -> go.Figure:
     )
     fig = go.Figure(go.Heatmap(
         z=pivot.to_numpy(), x=list(pivot.columns), y=list(pivot.index),
-        colorscale=[[0, RED], [0.5, AMBER], [1, GREEN]],
+        colorscale=[[0, FALL], [0.5, "#EEF0F3"], [1, ASSET_COLORS["Equity"]]], zmid=0,
+        xgap=2, ygap=2,
         colorbar=dict(title="Sharpe"),
         hovertemplate="%{y} · %{x}<br>Sharpe %{z:.2f}<extra></extra>",
     ))
-    fig.update_layout(title="Sharpe ratio — asset class × fund")
-    return _base_layout(fig, height=max(300, 70 * max(1, pivot.shape[0])))
+    fig.update_layout(title="Sharpe ratio by fund")
+    fig.update_xaxes(dtick=1)  # Name every fund, even when space is tight.
+    return _base_layout(fig, height=420)
 
 
 def drawdown_bar(df: pd.DataFrame) -> go.Figure:
-    """Max drawdown ranking (most negative first), RAG-coloured."""
-    d = df.dropna(subset=["max_drawdown"]).copy()
-    d["dd"] = d["max_drawdown"].abs()
-    d = d.sort_values("dd", ascending=True)
-    colors = [GREEN if v <= 15 else AMBER if v <= 30 else RED for v in d["dd"]]
+    """Worst fall from a peak, largest first."""
+    d = df.dropna(subset=["max_drawdown"]).sort_values("max_drawdown", ascending=False)
     fig = go.Figure(go.Bar(
-        x=d["dd"], y=d["fund_name"], orientation="h", marker_color=colors,
-        text=[f"-{v:.1f}%" for v in d["dd"]], textposition="auto",
+        x=d["max_drawdown"].abs(), y=d["fund_name"], orientation="h", marker_color=FALL,
+        text=[f"{round(v, 1) + 0.0:.1f}%" for v in d["max_drawdown"]]  # No "-0.0%",
     ))
-    fig.update_layout(title="Maximum drawdown (lower is better)")
-    return _base_layout(fig, height=max(280, 38 * len(d)))
+    fig.update_layout(title="Worst fall from a peak")
+    return _bar_layout(fig, len(d))
 
 
 def beta_ladder(df: pd.DataFrame) -> go.Figure:
-    """Beta vs the market (β=1 reference line)."""
+    """Beta against the Nifty 50, with a reference line at 1."""
     d = df.dropna(subset=["beta"]).sort_values("beta")
-    colors = [GREEN if abs(v - 1) <= 0.1 else AMBER if abs(v - 1) <= 0.3 else RED for v in d["beta"]]
     fig = go.Figure(go.Bar(
-        x=d["beta"], y=d["fund_name"], orientation="h", marker_color=colors,
-        text=[f"{v:.2f}" for v in d["beta"]], textposition="auto",
+        x=d["beta"].round(2) + 0.0, y=d["fund_name"], orientation="h", marker_color=NAVY,
+        text=[f"{round(v, 2) + 0.0:.2f}" for v in d["beta"]],
     ))
-    fig.add_vline(x=1.0, line=dict(color=NAVY, width=2, dash="dot"),
-                  annotation_text="Market β=1", annotation_position="top")
-    fig.update_layout(title="Beta ladder (vs Nifty 50)")
-    return _base_layout(fig, height=max(280, 38 * len(d)))
+    fig.update_layout(title="Beta: sensitivity to the Nifty 50")
+    _bar_layout(fig, len(d))
+    fig.update_traces(textposition="auto")  # Inside, so labels don't cross the line.
+    return fig.add_vline(x=1.0, line=dict(color=ACCENT, width=2, dash="dot"))
 
 
 # ----------------------------------------------------------------
@@ -207,38 +264,47 @@ def sip_growth_chart(schedule: pd.DataFrame) -> go.Figure:
     """Invested vs portfolio value over time (filled area)."""
     fig = go.Figure()
     fig.add_trace(go.Scatter(
-        x=schedule["year"], y=schedule["invested"], mode="lines",
-        line=dict(color="#3E6DB5", width=2), name="Invested",
+        x=schedule["year"], y=schedule["invested"] / LAKH, mode="lines",
+        line=dict(color=MUTED, width=2), name="Invested",
     ))
     fig.add_trace(go.Scatter(
-        x=schedule["year"], y=schedule["value"], mode="lines",
-        line=dict(color=GREEN, width=2.5), fill="tonexty",
-        fillcolor="rgba(46,125,50,0.15)", name="Portfolio value",
+        x=schedule["year"], y=schedule["value"] / LAKH, mode="lines",
+        line=dict(color=NAVY, width=2), fill="tonexty",
+        fillcolor="rgba(27,58,107,0.10)", name="Portfolio value",
     ))
-    fig.update_layout(title="SIP growth over time")
+    fig.update_layout(title="Growth over time")
     fig.update_xaxes(title="Years")
-    return _base_layout(fig, ytitle="₹")
+    fig.update_traces(hovertemplate="₹%{y:,.1f} lakh")
+    return _base_layout(fig, ytitle="₹ lakh")
 
 
 def scenario_compare_chart(scenarios: pd.DataFrame) -> go.Figure:
     """Grouped bars: maturity vs invested across named scenarios."""
     fig = go.Figure()
-    fig.add_trace(go.Bar(x=scenarios["label"], y=scenarios["invested"],
-                         name="Invested", marker_color="#3E6DB5"))
-    fig.add_trace(go.Bar(x=scenarios["label"], y=scenarios["maturity"],
-                         name="Maturity", marker_color=GREEN))
-    fig.update_layout(title="Scenario comparison", barmode="group")
-    return _base_layout(fig, ytitle="₹")
+    fig.add_trace(go.Bar(x=scenarios["label"], y=scenarios["invested"] / LAKH,
+                         name="Invested", marker_color=CONTEXT))
+    fig.add_trace(go.Bar(x=scenarios["label"], y=scenarios["maturity"] / LAKH,
+                         name="Final value", marker_color=NAVY))
+    fig.update_layout(title="Invested and final value", barmode="group", barcornerradius=4)
+    fig.update_traces(hovertemplate="₹%{y:,.1f} lakh")
+    return _base_layout(fig, ytitle="₹ lakh")
 
 
 # ----------------------------------------------------------------
 # Portfolio
 # ----------------------------------------------------------------
 def allocation_pie(weights: dict[str, float]) -> go.Figure:
-    """Donut of portfolio allocation."""
+    """Donut of portfolio allocation.
+
+    Shades of blue only, because the other colours stand for asset classes.
+    """
+    steps = [i / max(len(weights) - 1, 1) for i in range(len(weights))]
     fig = go.Figure(go.Pie(
         labels=list(weights.keys()), values=list(weights.values()),
-        hole=0.4, textinfo="label+percent", textposition="inside",
+        hole=0.45, textinfo="label+percent", textposition="inside",
+        marker=dict(
+            colors=sample_colorscale(BLUES[::-1], steps), line=dict(color="white", width=2),
+        ),
     ))
     fig.update_layout(title="Allocation")
     _base_layout(fig, height=360)
@@ -252,7 +318,7 @@ def frontier_scatter(
     """Efficient-frontier cloud coloured by Sharpe; mark the current portfolio."""
     fig = go.Figure(go.Scatter(
         x=cloud["vol"], y=cloud["ret"], mode="markers",
-        marker=dict(size=5, color=cloud["sharpe"], colorscale="Viridis",
+        marker=dict(size=5, color=cloud["sharpe"], colorscale=BLUES,
                     colorbar=dict(title="Sharpe"), showscale=True),
         name="Random portfolios",
         hovertemplate="Vol %{x:.1f}%<br>Ret %{y:.1f}%<extra></extra>",
@@ -260,9 +326,9 @@ def frontier_scatter(
     if current is not None:
         fig.add_trace(go.Scatter(
             x=[current[1]], y=[current[0]], mode="markers",
-            marker=dict(size=16, color=RED, symbol="star"),
+            marker=dict(size=18, color=ACCENT, symbol="star", line=dict(color="white", width=1)),
             name="Your portfolio",
         ))
-    fig.update_layout(title="Efficient frontier (Monte-Carlo)")
+    fig.update_layout(title="Possible mixes of these funds")
     fig.update_xaxes(title="Volatility (%)")
     return _base_layout(fig, ytitle="Expected return (%)")

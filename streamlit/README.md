@@ -1,41 +1,43 @@
 # MF Analytics — Streamlit App (multi-page)
 
 Client-facing front-end for the Mutual Fund Analytics Platform. A multi-page
-Streamlit app that reads a data snapshot stored in this repo, themed navy `#1B3A6B`.
+Streamlit app that reads a data snapshot stored in this repo, with a plain report-style theme.
 No database is needed.
 
 ## Pages
 
 | Page | What it does | Data scope |
 |---|---|---|
-| **Home** (`app.py`) | KPI cards, top performer, data-freshness | `docs/metrics.json` + snapshot |
-| **🔎 Fund Explorer** | search any fund, metric card, 5Y NAV, peer ranking | **all 14k+ funds** (graceful degrade for AMFI snapshots) |
-| **📈 Trend Explorer** | fitted trend, direction, gap to trend, backtest results | 11 ETFs + 5 indices |
-| **⚠️ Risk Dashboard** | risk-return scatter, Sharpe heatmap, drawdown, beta | 16 funds with metrics |
-| **🧮 SIP Calculator** | maturity, XIRR, 3-scenario compare, fund picks | pure math + 16-fund picks |
-| **📦 Portfolio Analyzer** | weighted metrics, efficient frontier, diversification | 16 funds with history |
-| **🎯 Advisor Shortlist** | 5 funds for a moderate-risk client, with evidence and limits | 179 Direct-Growth schemes |
+| **Overview** (`app.py`) | the main question, the five funds, how the method held up, links | shortlist results + `docs/metrics.json` |
+| **Fund Explorer** | search any fund, return and risk cards, 5Y NAV, peer ranking | **all 14k+ funds** (graceful degrade for AMFI snapshots) |
+| **Trend Explorer** | fitted trend, direction, gap to trend, backtest results | 11 ETFs + 5 indices |
+| **Risk Dashboard** | risk-return scatter, Sharpe heatmap, drawdown, beta | 16 funds with metrics |
+| **SIP Calculator** | maturity, XIRR, 3-scenario compare, fund picks | pure math + 16-fund picks |
+| **Portfolio Analyzer** | weighted metrics, efficient frontier, diversification | 16 funds with history |
+| **Advisor Shortlist** | 5 funds for a moderate-risk client, with evidence and limits | 179 Direct-Growth schemes |
 
 > **Data scope:** in the app, 11 ETFs and 5 indices carry a NAV time series and
 > computed metrics, and other schemes show one NAV. The app serves `data/app/`
-> (rebuild with `python scripts/etl/build_app_snapshot.py`). Home KPIs come from `docs/metrics.json`.
+> (rebuild with `python scripts/etl/build_app_snapshot.py`). Data coverage figures come from `docs/metrics.json`.
 
 ## Architecture
 
 ```
 streamlit/
-├── app.py                  # home / entrypoint
-├── pages/                  # 01_Fund_Explorer … 05_Portfolio_Analyzer
+├── app.py                  # menu + Overview page
+├── views/                  # 01_Fund_Explorer … 06_Advisor_Shortlist
 ├── utils/
 │   ├── db.py               # SQLAlchemy engine + @st.cache_data queries
-│   ├── metrics.py          # SIP/XIRR/portfolio math + RAG colours (pure, testable)
-│   └── charts.py           # Plotly builders (navy theme)
+│   ├── metrics.py          # SIP/XIRR/portfolio math (pure, testable)
+│   ├── snapshot.py         # reads the data files stored in the repo
+│   ├── ui.py               # shared header, cards and table formats
+│   └── charts.py           # Plotly builders, one colour per asset class
 └── .streamlit/
     ├── config.toml         # theme + server
     └── secrets.toml.example # DB creds template
 ```
 
-`pages/02_Trend_Explorer.py` reuses
+`views/02_Trend_Explorer.py` reuses
 [`scripts/ml/nav_trend.explore_trend`](../scripts/ml/nav_trend.py).
 
 **Optional database:** set `USE_DATABASE=true` in `.env` or Streamlit secrets to read
