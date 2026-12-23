@@ -30,14 +30,20 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from scripts.analytics.metrics_market import BENCHMARK_CODE, compute_alpha, compute_beta  # noqa: E402
+from scripts.analytics.fund_metrics import (  # noqa: E402
+    BENCHMARK_TICKER,
+    is_cash_fund,
+    latest_file,
+)
+from scripts.analytics.metrics_market import compute_beta_alpha  # noqa: E402
 from scripts.analytics.metrics_returns import compute_returns_for_fund  # noqa: E402
 from scripts.analytics.metrics_risk import compute_risk_for_fund  # noqa: E402
 from scripts.analytics.metrics_risk_adjusted import compute_risk_adjusted_for_fund  # noqa: E402
 from scripts.transformation.adjust_nav import drop_bad_ticks  # noqa: E402
 
-YAHOO_FILE = PROJECT_ROOT / "data" / "processed" / "nav_yahoo_clean_20260529.parquet"
-AMFI_FILE = PROJECT_ROOT / "data" / "processed" / "nav_amfi_clean_20260529.parquet"
+PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
+YAHOO_PATTERN = "nav_yahoo_clean_*.parquet"
+AMFI_PATTERN = "nav_amfi_clean_*.parquet"
 OUTPUT_DIR = PROJECT_ROOT / "data" / "app"
 
 ETF_ASSET_CLASS = {"GOLDBEES.NS": "Gold", "LIQUIDBEES.NS": "Liquid"}
@@ -117,20 +123,17 @@ def build_performance(yahoo: pd.DataFrame) -> pd.DataFrame:
         for code, grp in yahoo.groupby("ticker")
     }
     names = yahoo.drop_duplicates("ticker").set_index("ticker")
-    bench = series[BENCHMARK_CODE]
-    _, bench_returns = compute_returns_for_fund(bench)
+    bench = series[BENCHMARK_TICKER]
+    cash = is_cash_fund(names["name"], pd.Series("", index=names.index))
 
     rows: list[dict[str, object]] = []
     for code, nav in series.items():
         as_of, returns = compute_returns_for_fund(nav)
         _, risk = compute_risk_for_fund(nav)
-        beta = compute_beta(nav, bench)
-        alpha = compute_alpha(
-            returns["cagr_1y"], returns["cagr_3y"], returns["cagr_5y"],
-            bench_returns["cagr_1y"], bench_returns["cagr_3y"], bench_returns["cagr_5y"],
-            beta,
+        beta, alpha = compute_beta_alpha(nav, bench)
+        adjusted = compute_risk_adjusted_for_fund(
+            nav, returns["cagr_1y"], beta, is_cash=bool(cash[code])
         )
-        adjusted = compute_risk_adjusted_for_fund(nav, returns["cagr_1y"], beta)
         is_benchmark = names.at[code, "source"] == "yahoo_benchmark"
         amc = "NSE/BSE" if is_benchmark else ETF_AMC[code.removesuffix(".NS")]
         rows.append({
@@ -201,8 +204,8 @@ def main() -> None:
         level=logging.INFO, format="%(asctime)s | %(levelname)-8s | %(message)s", force=True
     )
     try:
-        yahoo = pd.read_parquet(YAHOO_FILE)
-        amfi = pd.read_parquet(AMFI_FILE)
+        yahoo = pd.read_parquet(latest_file(PROCESSED_DIR, YAHOO_PATTERN))
+        amfi = pd.read_parquet(latest_file(PROCESSED_DIR, AMFI_PATTERN))
     except OSError as exc:
         logger.error("Could not read clean NAV data: %s", exc)
         raise SystemExit(1) from exc

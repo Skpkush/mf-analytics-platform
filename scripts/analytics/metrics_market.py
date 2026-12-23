@@ -6,10 +6,10 @@ Computes Beta and Jensen's Alpha for all Yahoo ETF/benchmark funds
 relative to the Nifty 50 (^NSEI) benchmark.
 
     Beta  — OLS regression slope of fund daily returns on ^NSEI
-             daily returns, computed over full available history.
+             daily returns over the last 3 years.
     Alpha — Jensen's Alpha (annualised, CAPM-based):
              Alpha = CAGR_fund − [Rf + Beta × (CAGR_bench − Rf)]
-             Uses the longest available CAGR window (5Y > 3Y > 1Y).
+             Fund, Nifty and Rf all cover the same 3 years.
 
 UPSERT targets existing (fund_key, date_key) rows in Fact_Returns
 created by metrics_returns.py — only alpha and beta columns are
@@ -33,24 +33,25 @@ import os
 import sys
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 import psycopg2
 from dotenv import load_dotenv
 from psycopg2.extras import execute_values
-from scipy.stats import linregress
 
 # ----------------------------------------------------------------
 # Configuration
 # ----------------------------------------------------------------
-PROJECT_ROOT = Path(__file__).parent.parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from scripts.analytics.fund_metrics import BENCHMARK_TICKER, metrics_for_fund  # noqa: E402
+
 LOG_DIR = PROJECT_ROOT / "logs"
 LOG_DIR.mkdir(parents=True, exist_ok=True)
 load_dotenv(PROJECT_ROOT / ".env")
 
-RISK_FREE_ANNUAL = 0.065      # 6.5% RBI repo rate
-BENCHMARK_CODE = "^NSEI"      # Nifty 50 index — alpha/beta reference
-MIN_REGRESSION_DAYS = 100     # minimum common trading days for valid Beta
+BENCHMARK_CODE = BENCHMARK_TICKER      # Nifty 50 index — alpha/beta reference
 
 # Validation bounds
 NIFTYBEES_BETA_MIN = 0.85
@@ -174,71 +175,20 @@ def load_existing_metrics(
 # ----------------------------------------------------------------
 # Metric computation
 # ----------------------------------------------------------------
-def compute_beta(
-    fund_series: pd.Series,
-    bench_series: pd.Series,
-) -> float | None:
+def compute_beta_alpha(
+    fund_series: pd.Series, bench_series: pd.Series
+) -> tuple[float | None, float | None]:
+    """Get 3Y beta and alpha from fund_metrics.py.
+
+    Args:
+        fund_series: Adjusted NAVs indexed by date.
+        bench_series: Nifty 50 levels indexed by date.
+
+    Returns:
+        (beta, alpha in percent). None when there is too little history.
     """
-    Compute Beta via OLS regression of fund daily returns on benchmark returns.
-
-    Beta = Cov(R_fund, R_bench) / Var(R_bench)
-
-    Uses all overlapping trading days between fund and benchmark.
-    Returns None if fewer than MIN_REGRESSION_DAYS common days exist.
-    """
-    fund_ret = fund_series.pct_change().dropna()
-    bench_ret = bench_series.pct_change().dropna()
-
-    common = fund_ret.index.intersection(bench_ret.index)
-    if len(common) < MIN_REGRESSION_DAYS:
-        return None
-
-    x = bench_ret.loc[common].values.astype(float)
-    y = fund_ret.loc[common].values.astype(float)
-
-    slope, _, r_value, _, _ = linregress(x, y)
-    logger.debug(
-        f"  Beta={slope:.4f}  R²={r_value**2:.4f}  n={len(common)} days"
-    )
-    return round(float(slope), 4)
-
-
-def compute_alpha(
-    fund_cagr_1y: float | None,
-    fund_cagr_3y: float | None,
-    fund_cagr_5y: float | None,
-    bench_cagr_1y: float | None,
-    bench_cagr_3y: float | None,
-    bench_cagr_5y: float | None,
-    beta: float | None,
-) -> float | None:
-    """
-    Compute Jensen's Alpha using the longest available CAGR window.
-
-    Formula:
-        Alpha = CAGR_fund − [Rf + Beta × (CAGR_bench − Rf)]
-
-    Priority: 5Y CAGR > 3Y CAGR > 1Y CAGR.
-    All CAGR values are percentages (e.g. 10.19 not 0.1019).
-    Result is also returned as a percentage.
-
-    Returns None if Beta is None or no matching CAGR window exists.
-    """
-    if beta is None:
-        return None
-
-    rf = RISK_FREE_ANNUAL * 100  # convert to same % scale as stored CAGRs
-
-    for f_cagr, b_cagr in [
-        (fund_cagr_5y, bench_cagr_5y),
-        (fund_cagr_3y, bench_cagr_3y),
-        (fund_cagr_1y, bench_cagr_1y),
-    ]:
-        if f_cagr is not None and b_cagr is not None:
-            alpha = f_cagr - (rf + beta * (b_cagr - rf))
-            return round(alpha, 4)
-
-    return None
+    _, values = metrics_for_fund(fund_series, bench_series)
+    return values["beta"], values["alpha"]
 
 
 # ----------------------------------------------------------------
@@ -353,14 +303,7 @@ def main() -> None:
                 continue
 
             row = existing[scheme_code]
-            beta = compute_beta(series, bench_series)
-            alpha = compute_alpha(
-                row["cagr_1y"], row["cagr_3y"], row["cagr_5y"],
-                bench_metrics.get("cagr_1y"),
-                bench_metrics.get("cagr_3y"),
-                bench_metrics.get("cagr_5y"),
-                beta,
-            )
+            beta, alpha = compute_beta_alpha(series, bench_series)
             fund_key_results[fund_key] = {
                 "date_key": row["date_key"],
                 "beta": beta,

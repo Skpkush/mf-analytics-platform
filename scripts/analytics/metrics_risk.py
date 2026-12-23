@@ -8,15 +8,15 @@ Fact_NAV, as of each fund's latest available date.
 Metrics written to Fact_Returns (ON CONFLICT updates only these
 columns — leaves return_1y/cagr columns etc. untouched):
     std_dev_1y   — annualised daily volatility, trailing 1 year (%)
-    max_drawdown — maximum peak-to-trough decline since inception (%)
+    max_drawdown — maximum peak-to-trough decline over 3 years (%)
 
 Formulas:
-    std_dev_1y  = σ(daily_returns, trailing 252 days) × √252 × 100
+    std_dev_1y  = σ(daily_returns, trailing 1 year) × √252 × 100
     max_drawdown = min((cum_return_t − peak_t) / peak_t) × 100
 
 NULL rules:
-    std_dev_1y  : requires ≥ 50 trading days in the trailing 1-year window
-    max_drawdown: requires ≥ 2 data points (always available for Yahoo funds)
+    std_dev_1y  : requires ≥ 200 trading days in the trailing 1-year window
+    max_drawdown: requires ≥ 550 trading days in the trailing 3-year window
 
 Validation:
     NIFTYBEES.NS std_dev_1y expected within [8%, 20%] (typical Nifty 50 vol)
@@ -35,7 +35,6 @@ import os
 import sys
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 import psycopg2
 from dotenv import load_dotenv
@@ -44,14 +43,16 @@ from psycopg2.extras import execute_values
 # ----------------------------------------------------------------
 # Configuration
 # ----------------------------------------------------------------
-PROJECT_ROOT = Path(__file__).parent.parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from scripts.analytics.fund_metrics import metrics_for_fund  # noqa: E402
+
 LOG_DIR = PROJECT_ROOT / "logs"
 LOG_DIR.mkdir(parents=True, exist_ok=True)
 load_dotenv(PROJECT_ROOT / ".env")
 
-TRADING_DAYS_PER_YEAR = 252  # NSE/BSE standard
-MIN_DAYS_STD_DEV = 50        # minimum observations in trailing window
-TRAILING_WINDOW_DAYS = 365   # calendar days for trailing 1-year volatility
 
 # Validation bounds
 VALIDATION_FUND = "NIFTYBEES.NS"
@@ -146,85 +147,22 @@ def load_nav_timeseries(
 # ----------------------------------------------------------------
 # Metric computation
 # ----------------------------------------------------------------
-def compute_std_dev_1y(
-    series: pd.Series,
-    as_of: pd.Timestamp,
-) -> float | None:
-    """
-    Annualised standard deviation of daily returns over trailing 1 year.
-
-    Steps:
-        1. Slice to [as_of - 365 days, as_of]
-        2. Compute daily returns: r_t = NAV_t / NAV_{t-1} - 1
-        3. σ_daily = sample std dev of daily returns
-        4. σ_annual = σ_daily × √252  (annualisation factor)
-        5. Return σ_annual × 100 (as percentage)
-
-    Returns None if fewer than MIN_DAYS_STD_DEV observations in window.
-    """
-    cutoff = as_of - pd.Timedelta(days=TRAILING_WINDOW_DAYS)
-    window = series[(series.index >= cutoff) & (series.index <= as_of)]
-
-    daily_returns = window.pct_change().dropna()
-    if len(daily_returns) < MIN_DAYS_STD_DEV:
-        return None
-
-    std_annual = float(daily_returns.std() * np.sqrt(TRADING_DAYS_PER_YEAR))
-    return round(std_annual * 100, 4)
-
-
-def compute_max_drawdown(
-    series: pd.Series,
-    as_of: pd.Timestamp,
-) -> float | None:
-    """
-    Maximum peak-to-trough decline over the full available history up to as_of.
-
-    Steps:
-        1. Compute daily returns over all available history
-        2. Cumulative return series: (1 + r_1)(1 + r_2)...(1 + r_t)
-        3. Rolling peak: max cumulative return seen up to time t
-        4. Drawdown_t = (cum_t - peak_t) / peak_t   (always ≤ 0)
-        5. Max drawdown = min(drawdown_t) × 100
-
-    Stored as a negative percentage (e.g. -16.11 means 16.11% maximum loss).
-    Returns None if series has fewer than 2 data points.
-    """
-    available = series[series.index <= as_of]
-    if len(available) < 2:
-        return None
-
-    daily_returns = available.pct_change().dropna()
-    if daily_returns.empty:
-        return None
-
-    cum_returns = (1 + daily_returns).cumprod()
-    rolling_peak = cum_returns.cummax()
-    drawdown = (cum_returns - rolling_peak) / rolling_peak
-    return round(float(drawdown.min()) * 100, 4)
-
-
 def compute_risk_for_fund(
     series: pd.Series,
     as_of: pd.Timestamp | None = None,
 ) -> tuple[pd.Timestamp, dict[str, float | None]]:
-    """
-    Compute std_dev_1y and max_drawdown for a single fund.
+    """Get 1Y volatility and 3Y max drawdown from fund_metrics.py.
 
     Args:
-        series: NAV time series indexed by pd.Timestamp.
-        as_of:  Compute as of this date. Defaults to series.index.max().
+        series: Adjusted NAVs indexed by date.
+        as_of: Last date to use. Defaults to the fund's last NAV.
 
     Returns:
-        (effective_as_of, {'std_dev_1y': ..., 'max_drawdown': ...})
-        Values are percentages. None when insufficient data.
+        (last Nifty 50 day used, metrics in percent). None when there is too
+        little history.
     """
-    effective_as_of = as_of if as_of is not None else series.index.max()
-
-    std_dev = compute_std_dev_1y(series, effective_as_of)
-    max_dd = compute_max_drawdown(series, effective_as_of)
-
-    return effective_as_of, {"std_dev_1y": std_dev, "max_drawdown": max_dd}
+    used, values = metrics_for_fund(series, as_of=as_of)
+    return used, {"std_dev_1y": values["volatility_1y"], "max_drawdown": values["max_drawdown_3y"]}
 
 
 # ----------------------------------------------------------------

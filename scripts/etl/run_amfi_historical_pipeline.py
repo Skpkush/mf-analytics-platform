@@ -53,7 +53,7 @@ log = logging.getLogger("amfi_hist")
 # Import pure-computation helpers
 from scripts.analytics.metrics_returns import compute_returns_for_fund
 from scripts.analytics.metrics_risk import compute_risk_for_fund
-from scripts.analytics.metrics_market import compute_beta, compute_alpha, BENCHMARK_CODE
+from scripts.analytics.metrics_market import compute_beta_alpha, BENCHMARK_CODE
 from scripts.analytics.metrics_risk_adjusted import compute_risk_adjusted_for_fund
 
 BATCH_INSERT  = 5_000
@@ -318,21 +318,13 @@ def compute_and_insert_metrics(
     if bench_series is None:
         log.warning(f"  {BENCHMARK_CODE} not in NAV data — skipping beta/alpha")
     else:
-        bench_meta = next(
-            (v for v in fund_meta.values() if v["sc"] == BENCHMARK_CODE), {}
-        )
         log.info(f"  Computing beta/alpha for {len(nav_data):,} funds ...")
         beta_records: list[tuple] = []
         for fk, (sc, series) in nav_data.items():
             if fk not in fund_meta:
                 continue
             meta = fund_meta[fk]
-            beta  = compute_beta(series, bench_series)
-            alpha = compute_alpha(
-                meta["cagr_1y"], meta["cagr_3y"], meta["cagr_5y"],
-                bench_meta.get("cagr_1y"), bench_meta.get("cagr_3y"), bench_meta.get("cagr_5y"),
-                beta,
-            )
+            beta, alpha = compute_beta_alpha(series, bench_series)
             fund_meta[fk]["beta"] = _v(beta)
             beta_records.append((_v(beta), _v(alpha), fk, meta["date_key"]))
 

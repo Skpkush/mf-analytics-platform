@@ -22,12 +22,19 @@ from __future__ import annotations
 
 import logging
 import re
+import sys
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from scripts.analytics.risk_free_rate import load_rates, rate_on  # noqa: E402
+
 DATA_RAW = PROJECT_ROOT / "data" / "raw"
 BENCHMARK_PATTERN = "yahoo_benchmark_*.parquet"
 BENCHMARK_TICKER = "^NSEI"
@@ -94,6 +101,54 @@ def load_benchmark(benchmark_file: Path | None = None) -> pd.Series:
     rows = rows[(rows["ticker"] == BENCHMARK_TICKER) & rows["close"].notna()]
     dates = pd.DatetimeIndex(rows["date"]).tz_localize(None).normalize()
     return pd.Series(rows["close"].to_numpy(), index=dates, name=BENCHMARK_TICKER).sort_index()
+
+
+@lru_cache(maxsize=1)
+def _saved_benchmark() -> pd.Series:
+    """Load the benchmark once per run."""
+    return load_benchmark()
+
+
+@lru_cache(maxsize=1)
+def _saved_rates() -> pd.DataFrame:
+    """Load the risk-free rates once per run."""
+    return load_rates()
+
+
+def risk_free_rates(dates: pd.DatetimeIndex) -> pd.Series:
+    """Look up the RBI repo rate in force on each date.
+
+    Args:
+        dates: Dates to look up.
+
+    Returns:
+        Yearly rates as decimals, indexed by `dates`.
+    """
+    return rate_on(pd.Series(dates, index=dates), _saved_rates())
+
+
+def average_risk_free_rate(dates: pd.DatetimeIndex) -> float:
+    """Average the yearly risk-free rate over some trading days.
+
+    Args:
+        dates: Trading days.
+
+    Returns:
+        Yearly rate as a decimal.
+    """
+    return float(risk_free_rates(dates).mean())
+
+
+def yearly_volatility(returns: pd.DataFrame | pd.Series) -> pd.Series | float:
+    """Calculate the standard deviation of daily returns x sqrt(252).
+
+    Args:
+        returns: Daily returns.
+
+    Returns:
+        Yearly volatility as a decimal, per column for a frame.
+    """
+    return returns.std() * np.sqrt(TRADING_DAYS)
 
 
 def max_drawdown(prices: pd.DataFrame | pd.Series) -> pd.Series | float:
@@ -188,9 +243,11 @@ def _window_ends(panel: pd.DataFrame, years: int) -> pd.DataFrame:
 
     def find(rows: pd.DataFrame, last: bool) -> pd.Series:
         has = rows.columns[rows.notna().any()]
+        if has.empty:
+            return empty.copy()
         found = rows[has].notna()
         dates = found[::-1].idxmax() if last else found.idxmax()
-        return empty.copy() if len(has) == 0 else dates.reindex(panel.columns)
+        return dates.reindex(panel.columns)
 
     ends = pd.DataFrame({
         "start_date": find(before, True).fillna(find(after, False)),
@@ -204,8 +261,19 @@ def _window_ends(panel: pd.DataFrame, years: int) -> pd.DataFrame:
     return ends
 
 
-def _yearly_growth(start: pd.Series, end: pd.Series, days: pd.Series) -> pd.Series:
-    """Calculate (end / start) ^ (365.25 / days) - 1."""
+def yearly_growth(
+    start: pd.Series | float, end: pd.Series | float, days: pd.Series | float
+) -> pd.Series | float:
+    """Calculate CAGR as (end / start) ^ (365.25 / days) - 1.
+
+    Args:
+        start: First value.
+        end: Last value.
+        days: Calendar days between them.
+
+    Returns:
+        Yearly growth as a decimal.
+    """
     return (end / start) ** (DAYS_PER_YEAR / days) - 1
 
 
@@ -242,13 +310,14 @@ def calculate_metrics(
             & window["end_nav"].notna()
         )
         days = (window["end_date"] - window["start_date"]).dt.days
-        growth = _yearly_growth(window["start_nav"], window["end_nav"], days)
+        growth = yearly_growth(window["start_nav"], window["end_nav"], days)
+        out[f"return_{years}y"] = (window["end_nav"] / window["start_nav"] - 1).where(enough[years])
         out[f"cagr_{years}y"] = growth.where(enough[years])
 
     risk_days = returns.index > as_of - pd.DateOffset(years=RISK_YEARS)
     risk = returns[risk_days]
     excess = risk.sub(annual_rate[risk_days] / TRADING_DAYS, axis=0)
-    out[f"volatility_{RISK_YEARS}y"] = risk.std() * np.sqrt(TRADING_DAYS)
+    out[f"volatility_{RISK_YEARS}y"] = yearly_volatility(risk)
     out["sharpe"] = sharpe_ratio(excess)
     out["sortino"] = sortino_ratio(excess)
     columns = [f"volatility_{RISK_YEARS}y", "sharpe", "sortino"]
@@ -261,7 +330,7 @@ def calculate_metrics(
     adjacent = returns.where(panel.shift().notna())
     slope = beta(adjacent[market_days], benchmark.pct_change()[market_days])
     days = (market["end_date"] - market["start_date"]).dt.days
-    nifty = _yearly_growth(
+    nifty = yearly_growth(
         pd.Series(benchmark.reindex(market["start_date"]).to_numpy(), index=out.index),
         pd.Series(benchmark.reindex(market["end_date"]).to_numpy(), index=out.index),
         days,
@@ -364,3 +433,36 @@ def build_fund_metrics(
     out["is_metric_eligible"] = out["ineligible_reason"] == ""
     out.insert(0, "as_of_date", as_of)
     return out
+
+
+def metrics_for_fund(
+    nav: pd.Series, benchmark: pd.Series | None = None, as_of: pd.Timestamp | None = None
+) -> tuple[pd.Timestamp, dict[str, float | None]]:
+    """Calculate one fund's metrics in the form the database and app data use.
+
+    Those store returns, volatility, drawdown and alpha as percentages, so this
+    is the only place that converts decimals to percentages.
+
+    Args:
+        nav: Adjusted NAVs indexed by date.
+        benchmark: Nifty 50 levels. Defaults to the latest saved file.
+        as_of: Last date to use. Defaults to the fund's last NAV.
+
+    Returns:
+        (last Nifty 50 day used, metrics by name). Missing values are None.
+        Sharpe and Sortino still need blanking for cash funds.
+    """
+    benchmark = _saved_benchmark() if benchmark is None else benchmark.dropna().sort_index()
+    end = nav.index.max() if as_of is None else as_of
+    benchmark = benchmark[benchmark.index <= end]
+    names = [f"{kind}_{years}y" for years in MIN_RETURNS for kind in ("return", "cagr")]
+    names += [f"volatility_{RISK_YEARS}y", f"max_drawdown_{MARKET_YEARS}y", "alpha"]
+    ratios = ["sharpe", "sortino", "beta"]
+    if benchmark.empty:
+        return end, {name: None for name in names + ratios}
+    panel = nav[nav > 0].reindex(benchmark.index).to_frame("fund")
+    row = calculate_metrics(panel, benchmark, risk_free_rates(benchmark.index)).loc["fund"]
+    values = {name: row[name] * 100 for name in names} | {name: row[name] for name in ratios}
+    return benchmark.index[-1], {
+        name: None if pd.isna(value) else round(float(value), 4) for name, value in values.items()
+    }

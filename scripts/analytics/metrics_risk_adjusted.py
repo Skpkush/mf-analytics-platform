@@ -11,8 +11,8 @@ funds. All metrics use trailing 1-year data for consistency.
 
 Where:
     excess_ret_t = daily_return_t − (Rf / 252)
-    Rf           = 6.5% / year  (RBI repo rate)
-    downside_dev = √(mean(downside_excess_returns²)) × √252
+    Rf           = RBI repo rate in force each day (data/reference/risk_free_rate.csv)
+    downside_dev = √(mean(min(excess, 0)²)) × √252, averaged over all days
     Beta         = from dbo.Fact_Returns (populated by metrics_market.py)
 
 UPSERT targets existing (fund_key, date_key) rows in Fact_Returns.
@@ -21,8 +21,8 @@ Only sharpe_ratio, sortino_ratio, treynor_ratio are written.
 RUN AFTER metrics_market.py — Treynor reads Beta from Fact_Returns.
 
 Validation:
-    GOLDBEES.NS sharpe_ratio expected > 0 (cagr_1y=61% >> Rf=6.5%)
-    NIFTYBEES.NS sharpe_ratio expected < 0 (cagr_1y=-2.43% < Rf=6.5%)
+    GOLDBEES.NS sharpe_ratio expected > 0 (cagr_1y=61% >> Rf)
+    NIFTYBEES.NS sharpe_ratio expected < 0 (cagr_1y=-2.43% < Rf)
 
 Usage:
     python scripts/analytics/metrics_risk_adjusted.py
@@ -36,7 +36,6 @@ import os
 import sys
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 import psycopg2
 from dotenv import load_dotenv
@@ -45,15 +44,16 @@ from psycopg2.extras import execute_values
 # ----------------------------------------------------------------
 # Configuration
 # ----------------------------------------------------------------
-PROJECT_ROOT = Path(__file__).parent.parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from scripts.analytics.fund_metrics import average_risk_free_rate, metrics_for_fund  # noqa: E402
+
 LOG_DIR = PROJECT_ROOT / "logs"
 LOG_DIR.mkdir(parents=True, exist_ok=True)
 load_dotenv(PROJECT_ROOT / ".env")
 
-RISK_FREE_ANNUAL = 0.065       # 6.5% RBI repo rate
-TRADING_DAYS = 252             # NSE/BSE annual trading days
-TRAILING_WINDOW_DAYS = 365     # calendar days for 1-year trailing window
-MIN_OBS_SHARPE = 50            # minimum observations for Sharpe/Sortino
 
 # ----------------------------------------------------------------
 # Logging
@@ -164,85 +164,35 @@ def load_existing_metrics(
 # ----------------------------------------------------------------
 # Metric computation
 # ----------------------------------------------------------------
-def _excess_returns(
-    series: pd.Series,
-    as_of: pd.Timestamp,
-) -> pd.Series | None:
+def is_cash_code(scheme_code: str) -> bool:
+    """Say whether a ticker is a liquid ETF such as LIQUIDBEES.NS.
+
+    Args:
+        scheme_code: Ticker or AMFI scheme code. AMFI codes are numbers, so
+            those funds have to be recognised by category instead.
+
+    Returns:
+        True for liquid ETFs.
     """
-    Compute daily excess returns = daily_return − (Rf/252)
-    over the trailing TRAILING_WINDOW_DAYS calendar days up to as_of.
-
-    Returns None if fewer than MIN_OBS_SHARPE observations.
-    """
-    cutoff = as_of - pd.Timedelta(days=TRAILING_WINDOW_DAYS)
-    window = series[(series.index >= cutoff) & (series.index <= as_of)]
-    daily_ret = window.pct_change().dropna()
-
-    if len(daily_ret) < MIN_OBS_SHARPE:
-        return None
-
-    rf_daily = RISK_FREE_ANNUAL / TRADING_DAYS
-    return daily_ret - rf_daily
-
-
-def compute_sharpe(excess_ret: pd.Series | None) -> float | None:
-    """
-    Annualised Sharpe ratio.
-
-    Sharpe = mean(excess_ret) / σ(excess_ret) × √252
-
-    Returns None if std dev is zero (avoids division by zero for
-    near-cash funds like LIQUIDBEES).
-    """
-    if excess_ret is None or excess_ret.empty:
-        return None
-    std = float(excess_ret.std())
-    if std == 0.0:
-        return None
-    sharpe = float(excess_ret.mean()) / std * np.sqrt(TRADING_DAYS)
-    return round(sharpe, 4)
-
-
-def compute_sortino(excess_ret: pd.Series | None) -> float | None:
-    """
-    Annualised Sortino ratio.
-
-    downside_dev = √(mean(negative_excess_returns²)) × √252
-    Sortino      = mean(excess_ret) × 252 / downside_dev
-
-    Uses semi-deviation (only negative excess returns) in denominator,
-    making it a better measure of downside risk than Sharpe.
-    """
-    if excess_ret is None or excess_ret.empty:
-        return None
-    downside = excess_ret[excess_ret < 0]
-    if downside.empty:
-        return None
-    downside_dev = float(np.sqrt((downside**2).mean()) * np.sqrt(TRADING_DAYS))
-    if downside_dev == 0.0:
-        return None
-    sortino = float(excess_ret.mean()) * TRADING_DAYS / downside_dev
-    return round(sortino, 4)
+    return "LIQUID" in scheme_code.upper()
 
 
 def compute_treynor(
-    cagr_1y: float | None,
-    beta: float | None,
+    cagr_1y: float | None, beta: float | None, risk_free_pct: float
 ) -> float | None:
-    """
-    Treynor ratio = (CAGR_1Y − Rf) / Beta
+    """Calculate (1Y CAGR - risk-free rate) / beta.
 
-    Uses cagr_1y (%) from Fact_Returns — consistent with the 1-year
-    window used by Sharpe and Sortino.
-    Beta must already be populated by metrics_market.py.
+    Args:
+        cagr_1y: 1Y CAGR in percent.
+        beta: Beta from metrics_market.py.
+        risk_free_pct: Average risk-free rate over the same year, in percent.
 
-    Returns None if beta is None, zero, or cagr_1y is None.
+    Returns:
+        Treynor ratio, or None when an input is missing or beta is zero.
     """
-    if cagr_1y is None or beta is None or beta == 0.0:
+    if cagr_1y is None or not beta:
         return None
-    rf_pct = RISK_FREE_ANNUAL * 100  # same % scale as stored cagr_1y
-    treynor = (cagr_1y - rf_pct) / beta
-    return round(treynor, 4)
+    return round((cagr_1y - risk_free_pct) / beta, 4)
 
 
 def compute_risk_adjusted_for_fund(
@@ -250,27 +200,29 @@ def compute_risk_adjusted_for_fund(
     cagr_1y: float | None,
     beta: float | None,
     as_of: pd.Timestamp | None = None,
+    is_cash: bool = False,
 ) -> dict[str, float | None]:
-    """
-    Compute Sharpe, Sortino, and Treynor for a single fund.
+    """Get 1Y Sharpe and Sortino from fund_metrics.py, and calculate Treynor.
 
     Args:
-        series:  NAV time series indexed by pd.Timestamp.
-        cagr_1y: From Fact_Returns (% e.g. -2.43). Used for Treynor.
-        beta:    From Fact_Returns. Required for Treynor; must be
-                 populated by metrics_market.py first.
-        as_of:   Compute as of this date. Defaults to series.index.max().
+        series: Adjusted NAVs indexed by date.
+        cagr_1y: 1Y CAGR in percent.
+        beta: Beta from metrics_market.py.
+        as_of: Last date to use. Defaults to the fund's last NAV.
+        is_cash: True for liquid, overnight and money market funds, which get
+            no ratios because their returns barely vary.
 
     Returns:
-        {'sharpe_ratio': ..., 'sortino_ratio': ..., 'treynor_ratio': ...}
+        sharpe_ratio, sortino_ratio and treynor_ratio.
     """
-    effective_as_of = as_of if as_of is not None else series.index.max()
-    excess_ret = _excess_returns(series, effective_as_of)
-
+    if is_cash:
+        return {"sharpe_ratio": None, "sortino_ratio": None, "treynor_ratio": None}
+    used, values = metrics_for_fund(series, as_of=as_of)
+    year = pd.bdate_range(used - pd.DateOffset(years=1), used)
     return {
-        "sharpe_ratio": compute_sharpe(excess_ret),
-        "sortino_ratio": compute_sortino(excess_ret),
-        "treynor_ratio": compute_treynor(cagr_1y, beta),
+        "sharpe_ratio": values["sharpe"],
+        "sortino_ratio": values["sortino"],
+        "treynor_ratio": compute_treynor(cagr_1y, beta, average_risk_free_rate(year) * 100),
     }
 
 
@@ -280,8 +232,8 @@ def compute_risk_adjusted_for_fund(
 def validate_results(scheme_results: dict[str, dict]) -> None:
     """
     Sanity-check directional correctness of Sharpe ratios.
-    GOLDBEES: cagr_1y=61% >> Rf=6.5% → Sharpe must be positive.
-    NIFTYBEES: cagr_1y=-2.43% < Rf=6.5% → Sharpe must be negative.
+    GOLDBEES: cagr_1y=61% >> Rf → Sharpe must be positive.
+    NIFTYBEES: cagr_1y=-2.43% < Rf → Sharpe must be negative.
     """
     checks = {
         "GOLDBEES.NS":  ("sharpe_ratio", ">", 0),
@@ -402,6 +354,7 @@ def main() -> None:
                 cagr_1y=row["cagr_1y"],
                 beta=row["beta"],
                 as_of=as_of,
+                is_cash=is_cash_code(scheme_code),
             )
             fund_key_results[fund_key] = {"date_key": row["date_key"], **metrics}
             scheme_results[scheme_code] = metrics

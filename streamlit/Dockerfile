@@ -19,6 +19,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # App code (incl. utils/, views/, .streamlit/) + the trend module it imports.
 COPY scripts/ ./scripts/
+COPY data/reference/ ./data/reference/
 COPY streamlit/ ./streamlit/
 
 EXPOSE 8501
