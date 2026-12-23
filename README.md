@@ -8,11 +8,11 @@ Starting from 179 Direct-Growth schemes in seven suitable categories, the screen
 
 | Approach | Avg 1Y return | Avg worst fall |
 |---|---:|---:|
-| **This shortlist** | **9.63%** | **−3.62%** |
-| Same-category peers | 9.52% | −4.83% |
+| **This shortlist** | **9.47%** | **−3.60%** |
+| Same-category peers | 9.45% | −4.70% |
 | Top 5 by last year's return | 7.96% | −6.16% |
 
-**The finding:** the edge is smaller falls, not higher returns. Return matched peers, while the worst fall was shallower in all 11 overlapping test windows. The full answer, method and limits are in [`docs/analysis/moderate_risk/`](docs/analysis/moderate_risk/README.md), and in the app's Advisor Shortlist page. This is a historical analysis, not investment advice.
+**The finding:** the edge is smaller falls, not higher returns. Its return was almost the same as peers, 0.02 percentage points higher, while the worst fall was shallower in all 11 overlapping test windows. The full answer, method and limits are in [`docs/analysis/moderate_risk/`](docs/analysis/moderate_risk/README.md), and in the app's Advisor Shortlist page. This is a historical analysis, not investment advice.
 
 ---
 
@@ -50,8 +50,8 @@ A portfolio project on Indian mutual fund data: Python ingestion, a star schema,
 | **Star schema** | 5 dimension + 4 fact tables | `Dim_Fund` holds 14,384 rows: listed schemes + ETFs + indices |
 | **Power BI** | 4 pages, 37 DAX measures | Screenshots show 4,961 funds / 52 AMCs, the set with metrics when it was built |
 | **Streamlit app** | 7 pages | Runs from a repo snapshot, no database needed |
-| **Moderate-risk shortlist** | 179 → 49 → 5 funds | Average drawdown -3.62% vs -4.83% for peers, 11 test windows |
-| **Trend model check** | 7.77% vs 5.8% error at 90 days | Prophet vs a no-change baseline; 32.7% coverage from its 80% band |
+| **Moderate-risk shortlist** | 179 → 49 → 5 funds | Average drawdown -3.6% vs -4.7% for peers, 11 test windows |
+| **Trend model check** | 7.77% vs 5.8% error at 90 days | Prophet vs a no-change baseline; 33.7% coverage from its 80% band |
 | **Investor data** | 500 investors, 35,280 transactions | **Synthetic**, used for the Investor Analytics demo page only |
 <!-- metrics:end -->
 

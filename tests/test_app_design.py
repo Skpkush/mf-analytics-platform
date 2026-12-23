@@ -52,7 +52,7 @@ def test_overview_numbers_match_the_saved_results() -> None:
     text = " ".join(block.value for block in app.markdown)
     assert str(summary["funnel"]["direct_growth_schemes"]) in text
     assert f"{summary['walk_forward']['shortlist_drawdown_pct']:.1f}%" in text
-    assert f"{summary['walk_forward']['peer_return_pct']:.1f}%" in text
+    assert f"{summary['walk_forward']['peer_return_pct']:.2f}%" in text
     assert app.metric[0].value == f"{uni['schemes_live']:,}"
     table = app.dataframe[0].value
     assert list(table["3Y return"]) == pytest.approx(list(snapshot.shortlist()["cagr"] * 100))

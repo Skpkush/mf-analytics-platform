@@ -1,21 +1,21 @@
 {
-  "as_of": "2026-05-28",
+  "as_of": "2026-05-27",
   "lookback_trading_days": 756,
   "funnel": {
     "categories": 7,
     "direct_growth_schemes": 179,
     "full_3y_history": 139,
     "passed_risk_gate": 49,
-    "valid_baskets": 1064,
+    "valid_baskets": 1036,
     "shortlisted": 5
   },
   "nifty": {
-    "volatility_pct": 12.97,
+    "volatility_pct": 12.98,
     "max_drawdown_pct": -15.77
   },
   "basket_3y": {
     "avg_beta": 0.313,
-    "cagr_pct": 13.02,
+    "cagr_pct": 12.97,
     "max_drawdown_pct": -5.21,
     "max_pair_correlation": 0.835,
     "avg_pair_correlation": 0.728
@@ -24,16 +24,16 @@
     "windows": 11,
     "first_formation": "2024-06-28",
     "last_formation": "2025-04-30",
-    "shortlist_return_pct": 9.63,
-    "peer_return_pct": 9.52,
+    "shortlist_return_pct": 9.47,
+    "peer_return_pct": 9.45,
     "chaser_return_pct": 7.96,
-    "shortlist_drawdown_pct": -3.62,
-    "peer_drawdown_pct": -4.83,
+    "shortlist_drawdown_pct": -3.6,
+    "peer_drawdown_pct": -4.7,
     "chaser_drawdown_pct": -6.16,
-    "random_return_pct": 8.43,
+    "random_return_pct": 8.44,
     "random_drawdown_pct": -3.73,
-    "avg_return_percentile": 76.7,
-    "avg_drawdown_percentile": 58.0,
+    "avg_return_percentile": 72.0,
+    "avg_drawdown_percentile": 60.0,
     "beat_peers_return_pct": 45.5,
     "shallower_than_peers_pct": 100.0,
     "beat_chasers_return_pct": 81.8,
@@ -41,13 +41,13 @@
   },
   "weight_sensitivity": {
     "trials": 500,
-    "mean_overlap_of_5": 3.26,
+    "mean_overlap_of_5": 3.27,
     "appearance_rate": {
-      "148958": 0.732,
-      "118994": 0.43,
-      "151745": 0.724,
-      "150481": 0.41,
-      "119843": 0.964
+      "148958": 0.754,
+      "118994": 0.434,
+      "151745": 0.742,
+      "150481": 0.386,
+      "119843": 0.954
     }
   },
   "gate_sensitivity": {
@@ -56,7 +56,7 @@
       "overlap_of_5": 0
     },
     "looser": {
-      "valid_baskets": 9035,
+      "valid_baskets": 9028,
       "overlap_of_5": 3
     }
   },

@@ -1,16 +1,16 @@
 # Which 5 funds should an advisor suggest to a moderate-risk client?
 
-**Data to 28 May 2026.** Historical screen for a portfolio project, not investment advice.
+**Data to 27 May 2026.** Historical screen for a portfolio project, not investment advice.
 
 ## Answer
 
 | # | Fund (Direct Growth) | Category | Role | 3Y CAGR | Volatility | Worst fall | Beta | Kept in weight tests |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Parag Parikh Conservative Hybrid | Conservative Hybrid | Stabiliser | 10.3% | 2.8% | −2.2% | 0.13 | 73% |
+| 1 | Parag Parikh Conservative Hybrid | Conservative Hybrid | Stabiliser | 10.3% | 2.8% | −2.2% | 0.13 | 75% |
 | 2 | DSP Regular Savings | Conservative Hybrid | Stabiliser | 9.7% | 3.2% | −3.2% | 0.20 | 43% |
-| 3 | WhiteOak Capital Multi Asset Allocation | Multi Asset | Diversifier | 16.8% | 5.6% | −6.1% | 0.32 | 72% |
-| 4 | Franklin India Balanced Advantage | Balanced Advantage | Equity flex | 13.1% | 6.9% | −8.1% | 0.49 | 41% |
-| 5 | SBI Multi Asset Allocation | Multi Asset | Diversifier | 18.6% | 7.7% | −8.6% | 0.42 | 96% |
+| 3 | WhiteOak Capital Multi Asset Allocation | Multi Asset | Diversifier | 16.8% | 5.6% | −6.1% | 0.32 | 74% |
+| 4 | Franklin India Balanced Advantage | Balanced Advantage | Equity flex | 12.9% | 7.0% | −8.1% | 0.49 | 39% |
+| 5 | SBI Multi Asset Allocation | Multi Asset | Diversifier | 18.5% | 7.7% | −8.6% | 0.42 | 95% |
 
 The equal-weight basket returned 13.0% a year over about three years, with a worst fall of −5.2%. The Nifty 50's worst fall in the same window was −15.8%. Average beta is 0.31, near the cautious end of the moderate band.
 
@@ -23,7 +23,7 @@ The equal-weight basket returned 13.0% a year over about three years, with a wor
 | Universe | Open-ended Direct-Growth schemes in 7 categories: Balanced Advantage, Equity Savings, Multi Asset, Conservative Hybrid, Corporate Bond, Banking & PSU, Short Duration | 179 |
 | History | At least 95% of daily NAVs over about 3 years, and still live | 139 |
 | Risk gate | Volatility and worst fall at most 60% of the Nifty 50, beta at most 0.60, volatility at least 1.5%, no one-day move over 10% | 49 |
-| Basket rules | 5 different AMCs, at most 2 funds per category, pair correlation at most 0.85, average beta from 0.30 to 0.50 | 1,064 valid baskets |
+| Basket rules | 5 different AMCs, at most 2 funds per category, pair correlation at most 0.85, average beta from 0.30 to 0.50 | 1,036 valid baskets |
 | Score | Best total score: consistency against category peers 30%, Sortino 30%, worst fall 20%, downside capture 20% | 5 |
 
 Raw return is deliberately not a direct score input, so the list does not simply chase last year's winners.
@@ -36,14 +36,14 @@ Each month from June 2024 to April 2025, the method used only earlier data to pi
 
 | Approach | Avg 1Y return | Avg worst fall |
 |---|---:|---:|
-| This shortlist | 9.63% | −3.62% |
-| Same-category peers | 9.52% | −4.83% |
+| This shortlist | 9.47% | −3.60% |
+| Same-category peers | 9.45% | −4.70% |
 | Top 5 by last year's return | 7.96% | −6.16% |
-| Random valid baskets | 8.43% | −3.73% |
+| Random valid baskets | 8.44% | −3.73% |
 
-- **Against peers:** a shallower fall in 11 of 11 windows, but higher return in only 5 of 11. Return is effectively a tie.
+- **Against peers:** a shallower fall in 11 of 11 windows, but higher return in only 5 of 11. The average gap is 0.02 percentage points, so return is a tie.
 - **Against return-chasing:** a shallower fall in 11 of 11 windows and a higher return in 9 of 11.
-- **Against random valid baskets:** 77th percentile on return, 58th on drawdown. The rules deliver most of the drawdown benefit. The score adds a modest return edge and little drawdown protection.
+- **Against random valid baskets:** 72nd percentile on return, 60th on drawdown. The rules deliver most of the drawdown benefit. The score adds a modest return edge and little drawdown protection.
 
 The 11 windows overlap, so this is about two years of evidence. It is not 11 independent tests.
 
@@ -63,6 +63,10 @@ The 11 windows overlap, so this is about two years of evidence. It is not 11 ind
 - **Riskometer:** "moderate" here is measured from NAV behaviour. Check each fund's current SEBI riskometer and scheme documents.
 - **Suitability:** the client's goals, horizon and tax position come before any screen.
 
+## What changed in December 2026
+
+The numbers were rebuilt with one metrics module and dated RBI repo rates. The five funds and their order stayed the same. Old and new values are in [`before_after.md`](../../upgrade/before_after.md).
+
 ## Known limits
 
 - Categories come from the May 2026 AMFI file, so a fund that changed category is labelled by its current one.
@@ -72,6 +76,7 @@ The 11 windows overlap, so this is about two years of evidence. It is not 11 ind
 ## Reproduce
 
 ```bash
+python scripts/transformation/adjust_nav.py
 python scripts/analytics/moderate_risk_shortlist.py
 ```
 

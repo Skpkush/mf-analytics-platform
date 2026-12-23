@@ -211,13 +211,13 @@
 | `cagr_1y` | `NUMERIC(10,4)` | | 1Y CAGR (%) | `-2.43` |
 | `cagr_3y` | `NUMERIC(10,4)` | | 3Y CAGR (%) | `10.13` |
 | `cagr_5y` | `NUMERIC(10,4)` | | 5Y CAGR (%) | `10.19` |
-| `std_dev_1y` | `NUMERIC(10,4)` | | Annualised daily vol, trailing 1Y (%) | `12.09` |
-| `max_drawdown` | `NUMERIC(10,4)` | | Max peak-to-trough decline since inception (%, negative) | `-16.11` |
-| `sharpe_ratio` | `NUMERIC(10,4)` | | `(CAGR_1Y - Rf) / σ × √252`, Rf=6.5% | `-0.6845` |
-| `sortino_ratio` | `NUMERIC(10,4)` | | Sharpe variant using downside deviation only | `-0.6673` |
-| `treynor_ratio` | `NUMERIC(10,4)` | | `(CAGR_1Y - Rf) / Beta` | `-9.99` |
-| `alpha` | `NUMERIC(10,4)` | | Jensen's Alpha vs Nifty 50 (%) | `1.51` |
-| `beta` | `NUMERIC(10,4)` | | OLS slope vs ^NSEI daily returns | `0.8938` |
+| `std_dev_1y` | `NUMERIC(10,4)` | | Annualised daily vol, trailing 1Y (%) | `12.14` |
+| `max_drawdown` | `NUMERIC(10,4)` | | Max peak-to-trough decline over 3Y (%, negative) | `-15.23` |
+| `sharpe_ratio` | `NUMERIC(10,4)` | | Mean daily excess return / its σ × √252, Rf = RBI repo rate on each day | `-0.6090` |
+| `sortino_ratio` | `NUMERIC(10,4)` | | Sharpe variant using downside deviation over all days | `-0.8330` |
+| `treynor_ratio` | `NUMERIC(10,4)` | | `(CAGR_1Y - average Rf) / Beta` | `-9.15` |
+| `alpha` | `NUMERIC(10,4)` | | Jensen's Alpha vs Nifty 50, 3Y (%) | `1.55` |
+| `beta` | `NUMERIC(10,4)` | | OLS slope vs ^NSEI daily returns, 3Y | `0.8768` |
 | `loaded_at` | `TIMESTAMPTZ` | | | |
 
 **NULL rules:**

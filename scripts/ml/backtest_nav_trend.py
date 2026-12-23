@@ -42,6 +42,7 @@ MIN_TRAIN_DAYS = 504  # Two years of trading days before the first origin.
 ORIGIN_STEP_DAYS = 63  # One quarter of trading days between refits.
 DRIFT_LOOKBACK_DAYS = 365
 DAYS_PER_YEAR = 365.25
+RANDOM_SEED = 42  # Prophet samples its band at random, so a fixed seed keeps it repeatable.
 
 logger = logging.getLogger("backtest_nav_trend")
 
@@ -100,6 +101,7 @@ def backtest_fund(series: pd.Series) -> list[dict[str, object]]:
     Returns:
         One record per origin and horizon.
     """
+    np.random.seed(RANDOM_SEED)
     rows: list[dict[str, object]] = []
     for pos in range(MIN_TRAIN_DAYS, len(series), ORIGIN_STEP_DAYS):
         train = series.iloc[: pos + 1]
