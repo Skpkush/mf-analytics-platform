@@ -128,8 +128,8 @@ def overview() -> None:
             f"Across {test['windows']} past start dates, the shortlist's average worst fall was "
             f"**{test['shortlist_drawdown_pct']:.1f}%**, against "
             f"{test['peer_drawdown_pct']:.1f}% for similar funds.\n\n"
-            f"Average returns were almost the same: {test['shortlist_return_pct']:.1f}% and "
-            f"{test['peer_return_pct']:.1f}%."
+            f"Average returns were almost the same: {test['shortlist_return_pct']:.2f}% and "
+            f"{test['peer_return_pct']:.2f}%."
         )
         st.markdown(
             "**Main limitation:** the test windows overlap, so this is about two years of "

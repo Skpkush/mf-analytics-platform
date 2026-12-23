@@ -25,15 +25,21 @@ from __future__ import annotations
 
 import json
 import logging
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from scripts.analytics.fund_metrics import latest_file  # noqa: E402
+
 RAW_DIR = PROJECT_ROOT / "data" / "raw"
-HISTORY_FILE = RAW_DIR / "amfi_nav_history_20260601.parquet"
-CURRENT_FILE = RAW_DIR / "amfi_nav_current_20260529.parquet"
+HISTORY_FILE = latest_file(RAW_DIR, "amfi_nav_history_*.parquet")
+CURRENT_FILE = latest_file(RAW_DIR, "amfi_nav_current_*.parquet")
 PERFORMANCE_FILE = PROJECT_ROOT / "data" / "app" / "fund_performance.parquet"
 OUTPUT_DIR = PROJECT_ROOT / "docs" / "analysis" / "data_quality"
 
@@ -42,8 +48,8 @@ SPLIT_SIZES = (2, 5, 10, 20, 50, 100, 1000)
 SPLIT_TOLERANCE = 0.05  # Largest relative distance that still looks like a split.
 HOLD_DAYS = 5  # NAV dates after the move that must stay at the new level.
 TOP_RETURNS = 50
-MIN_NAV_DATES = {1: 200, 5: 1_000}  # Same limits as metrics_returns.py.
-MAX_DATE_GAP_DAYS = 30  # Same limit as metrics_returns.py.
+MIN_NAV_DATES = {1: 200, 5: 1_000}  # Same limits as fund_metrics.py.
+MAX_DATE_GAP_DAYS = 30  # Same limit as fund_metrics.py.
 LIVE_WITHIN_DAYS = 10  # A live fund has a NAV this close to the end of the file.
 UNKNOWN_CATEGORY = "Unknown (not in current AMFI file)"
 GOLD_CATEGORY = "Gold ETF"
@@ -184,7 +190,7 @@ def find_breaks(history: pd.DataFrame) -> pd.DataFrame:
 def growth(history: pd.DataFrame, years: int) -> pd.DataFrame:
     """Compute each fund's total growth over a window ending at its last NAV.
 
-    Follows metrics_returns.py: the last NAV on or before the start date is
+    Follows fund_metrics.py: the last NAV on or before the start date is
     used, or else the first one after it, both within MAX_DATE_GAP_DAYS.
 
     Args:

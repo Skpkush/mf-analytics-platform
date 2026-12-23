@@ -37,7 +37,6 @@ import os
 import sys
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 import psycopg2
 from dotenv import load_dotenv
@@ -46,18 +45,15 @@ from psycopg2.extras import execute_values
 # ----------------------------------------------------------------
 # Configuration
 # ----------------------------------------------------------------
-PROJECT_ROOT = Path(__file__).parent.parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from scripts.analytics.fund_metrics import metrics_for_fund  # noqa: E402
+
 LOG_DIR = PROJECT_ROOT / "logs"
 LOG_DIR.mkdir(parents=True, exist_ok=True)
 load_dotenv(PROJECT_ROOT / ".env")
-
-# Minimum trading days of history required per window
-MIN_TRADING_DAYS: dict[int, int] = {1: 200, 3: 550, 5: 1_000}
-
-# Allow up to 30 calendar days of gap between target date and nearest
-# available NAV before treating the window as "insufficient history".
-# Handles weekends, public holidays, and minor data gaps gracefully.
-MAX_DATE_GAP_DAYS = 30
 
 # Validation bounds for NIFTYBEES.NS 5Y CAGR (%)
 VALIDATION_FUND = "NIFTYBEES.NS"
@@ -156,95 +152,23 @@ def load_nav_timeseries(
 # ----------------------------------------------------------------
 # Metric computation
 # ----------------------------------------------------------------
-def _find_nav_n_years_ago(
-    series: pd.Series,
-    as_of: pd.Timestamp,
-    years: int,
-) -> float | None:
-    """
-    Return the NAV on the trading day closest to (as_of - N years).
-
-    Looks backward first (standard: use last available day before target),
-    then forward within MAX_DATE_GAP_DAYS (handles the common case where
-    our data window starts a few days after the target date — e.g.
-    NIFTYBEES.NS data starts 2021-05-31 but the 5Y target is 2021-05-28).
-
-    Returns None when no data exists within MAX_DATE_GAP_DAYS of the target
-    in either direction (fund genuinely didn't exist for that window).
-    """
-    target = as_of - pd.DateOffset(years=years)
-
-    # Backward: last available trading day on or before target
-    before = series[series.index <= target]
-    if not before.empty:
-        gap = int((target - before.index[-1]).days)
-        if gap <= MAX_DATE_GAP_DAYS:
-            return float(before.iloc[-1])
-
-    # Forward: first available trading day within gap limit after target
-    # (covers data-window-start falling just after the target date)
-    after = series[
-        (series.index > target)
-        & (series.index <= target + pd.Timedelta(days=MAX_DATE_GAP_DAYS))
-    ]
-    if not after.empty:
-        return float(after.iloc[0])
-
-    return None
-
-
 def compute_returns_for_fund(
     series: pd.Series,
     as_of: pd.Timestamp | None = None,
 ) -> tuple[pd.Timestamp, dict[str, float | None]]:
-    """
-    Compute all return and CAGR metrics for a single fund.
+    """Get return and CAGR for 1, 3 and 5 years from fund_metrics.py.
 
     Args:
-        series: NAV time series indexed by pd.Timestamp.
-        as_of:  Compute as of this date. Defaults to series.index.max().
+        series: Adjusted NAVs indexed by date.
+        as_of: Last date to use. Defaults to the fund's last NAV.
 
     Returns:
-        (effective_as_of, metrics_dict)
-        Metrics dict keys: return_1y, return_3y, return_5y,
-                           cagr_1y, cagr_3y, cagr_5y
-        Values are percentages (10.18, not 0.1018). None when insufficient.
+        (last Nifty 50 day used, metrics in percent). None when there is too
+        little history.
     """
-    effective_as_of = as_of if as_of is not None else series.index.max()
-
-    # Slice to as-of date
-    available = series[series.index <= effective_as_of]
-    if available.empty:
-        return effective_as_of, {k: None for k in (
-            "return_1y", "return_3y", "return_5y", "cagr_1y", "cagr_3y", "cagr_5y"
-        )}
-
-    n_days = len(available)
-    nav_latest = float(available.iloc[-1])
-    metrics: dict[str, float | None] = {}
-
-    for years in (1, 3, 5):
-        ret_col = f"return_{years}y"
-        cagr_col = f"cagr_{years}y"
-
-        if n_days < MIN_TRADING_DAYS[years]:
-            metrics[ret_col] = None
-            metrics[cagr_col] = None
-            continue
-
-        nav_start = _find_nav_n_years_ago(series, effective_as_of, years)
-        if nav_start is None or nav_start <= 0:
-            metrics[ret_col] = None
-            metrics[cagr_col] = None
-            continue
-
-        total_return = (nav_latest / nav_start - 1) * 100
-        cagr = ((nav_latest / nav_start) ** (1.0 / years) - 1) * 100
-
-        metrics[ret_col] = round(total_return, 4)
-        metrics[cagr_col] = round(cagr, 4)
-
-    return effective_as_of, metrics
+    used, values = metrics_for_fund(series, as_of=as_of)
+    return used, {f"{kind}_{years}y": values[f"{kind}_{years}y"]
+                  for years in (1, 3, 5) for kind in ("return", "cagr")}
 
 
 # ----------------------------------------------------------------

@@ -8,16 +8,16 @@ Each ETF was refit every quarter from June 2023, using only the data available o
 
 | Horizon | Prophet error | No change | Trailing 1Y growth | 80% band actually held | Direction right | "Always up" right |
 |---|---:|---:|---:|---:|---:|---:|
-| 30 days | 4.73% | 3.38% | 3.16% | 31.0% | 56.6% | 61.9% |
+| 30 days | 4.73% | 3.38% | 3.16% | 29.2% | 56.6% | 61.9% |
 | 60 days | 5.97% | 4.21% | 4.23% | 26.0% | 51.9% | 53.8% |
-| 90 days | 7.77% | 5.80% | 5.49% | 32.7% | 51.9% | 63.5% |
+| 90 days | 7.77% | 5.80% | 5.49% | 33.7% | 51.9% | 63.5% |
 
 Error is mean absolute percentage error.
 
 ## What this means
 
 - **Accuracy:** Prophet's error was higher than both simple baselines at every horizon.
-- **Uncertainty:** its 80% band held about a third of the time, so the model was far too confident.
+- **Uncertainty:** its 80% band held only 26% to 34% of the time, so the model was far too confident. Prophet draws the band from random samples, so the script uses a fixed seed to make reruns match.
 - **Direction:** it was never better than assuming prices always rise.
 
 ## What changed

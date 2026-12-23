@@ -60,6 +60,23 @@ It is **Nippon India Taiwan Equity Fund, Direct Plan**. Its NAV went from 12.292
 
 All counts are in [`summary.json`](summary.json).
 
+## Returns above 50%
+
+115 funds that can be compared had a 1Y return above 50% on 27 May 2026. [`high_returns.csv`](high_returns.csv) lists each one for a decision.
+
+| Group | Funds | 1Y return | Look closer |
+|---|---:|---|---:|
+| Silver | 37 | 154% to 167% | 0 |
+| Gold and silver | 2 | 110% to 111% | 0 |
+| Gold | 52 | 59% to 63% | 0 |
+| Nasdaq and US | 14 | 56% to 85% | 2 |
+| Other overseas and thematic | 10 | 55% to 106% | 10 |
+
+- **Decisions so far:** the 103 funds that match their group are recorded as `real`, approved in bulk. The 12 marked "look closer" are still open.
+- **"Look closer"** means the fund is more than 10 points from its group's median, or its group holds unrelated funds.
+- **Motilal Oswal Nasdaq 100 Fund of Fund** returned 85%, against 57% for the NAV of the Nasdaq 100 ETF from the same AMC. That ETF's market price rose 86% on Yahoo. A likely reason is that the fund values its ETF units at market price, but this has not been checked with the AMC.
+- **23 more growth funds** passed 50% but had a NAV on fewer than 95% of Nifty trading days, so they are not compared. Most hold overseas shares, including Nippon India Taiwan Equity.
+
 ## How to review the files
 
 - [`nav_breaks.csv`](nav_breaks.csv): one row per move. Start with `looks_like_split`, then sort by `same_amc_breaks_that_day`.
@@ -92,6 +109,8 @@ No move fits `bad_tick`, a jump that goes back.
 2. Fill in `decision` for each row. Rows with the same `group` share an AMC, a date and a suggestion, so they can usually be decided together.
 3. Research the 10 low-confidence rows.
 4. Check at least 5 splits against the AMC's own notice, and paste each link in `source_url`.
+
+Possible sources for the hard rows and five splits are in [`source_notes.md`](source_notes.md).
 
 `row_id` identifies each row even if Excel changes the date format. `split_factor` is a decimal, because Excel reads `1/10` as a date.
 

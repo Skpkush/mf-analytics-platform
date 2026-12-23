@@ -57,7 +57,7 @@ from scripts.analytics.metrics_risk import (                          # noqa: E4
     print_summary as prt_risk,
 )
 from scripts.analytics.metrics_market import (                        # noqa: E402
-    compute_beta, compute_alpha,
+    compute_beta_alpha,
     validate_results as val_market,
     print_summary as prt_market,
     BENCHMARK_CODE,
@@ -466,12 +466,7 @@ def _run_metrics_market(conn: pyodbc.Connection) -> None:
         if sc not in existing:
             continue
         row  = existing[sc]
-        beta = compute_beta(series, bench_series)
-        alpha = compute_alpha(
-            row["cagr_1y"], row["cagr_3y"], row["cagr_5y"],
-            bench.get("cagr_1y"), bench.get("cagr_3y"), bench.get("cagr_5y"),
-            beta,
-        )
+        beta, alpha = compute_beta_alpha(series, bench_series)
         fk_res[fk] = {"date_key": row["date_key"], "beta": beta, "alpha": alpha}
         sc_res[sc]  = {"beta": beta, "alpha": alpha}
     prt_market(sc_res)

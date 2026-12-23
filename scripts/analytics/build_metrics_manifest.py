@@ -20,21 +20,27 @@ from __future__ import annotations
 import json
 import logging
 import re
+import sys
 from pathlib import Path
 
 import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from scripts.analytics.fund_metrics import latest_file  # noqa: E402
+
 DATA_RAW = PROJECT_ROOT / "data" / "raw"
 DATA_PROCESSED = PROJECT_ROOT / "data" / "processed"
 ANALYSIS_DIR = PROJECT_ROOT / "docs" / "analysis"
 MANIFEST_FILE = PROJECT_ROOT / "docs" / "metrics.json"
 README_FILE = PROJECT_ROOT / "README.md"
 
-SNAPSHOT_FILE = DATA_RAW / "amfi_nav_current_20260529.parquet"
-HISTORY_FILE = DATA_RAW / "amfi_nav_history_20260601.parquet"
+SNAPSHOT_FILE = latest_file(DATA_RAW, "amfi_nav_current_*.parquet")
+HISTORY_FILE = latest_file(DATA_RAW, "amfi_nav_history_*.parquet")
 YAHOO_FILE = PROJECT_ROOT / "data" / "app" / "nav_series.parquet"
-TRANSACTIONS_FILE = DATA_PROCESSED / "transactions_clean_20260529.parquet"
+TRANSACTIONS_FILE = latest_file(DATA_PROCESSED, "transactions_clean_*.parquet")
 DAX_FILE = PROJECT_ROOT / "docs" / "powerbi" / "dax_measures.md"
 DDL_DIR = PROJECT_ROOT / "scripts" / "sql" / "ddl"
 PAGES_DIR = PROJECT_ROOT / "streamlit" / "views"

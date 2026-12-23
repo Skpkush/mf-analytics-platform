@@ -7,6 +7,35 @@
 
 ---
 
+## Published marts (`data/marts/`)
+
+The final tables for Power BI, dbt and the app, built by `scripts/etl/build_marts.py`. The Streamlit app reads its metrics, fund list and shortlist from here.
+
+| File | One row per | Rows | Columns |
+|---|---|---:|---|
+| `dim_date` | day, 2015 to 2030 | 5,844 | date_key, full_date, month_start, month_label, year, financial_year, financial_quarter |
+| `dim_fund` | scheme, ETF or index | 14,384 | fund_key, scheme_code, fund_name, base_fund_name, amc_name, amc_short_name, asset_class, sub_category, plan_type, option_type, source, is_benchmark, is_live |
+| `fct_fund_metrics` | fund, latest date | 14,384 | fund_key, as_of_date_key, return and cagr for 1y/3y/5y, volatility_1y, sharpe, sortino, treynor, beta, alpha, max_drawdown_1y/3y, risk_tier, is_metric_eligible, ineligible_reason, latest_nav, latest_nav_date |
+| `fct_nav_monthly` | fund and month | 430,418 | fund_key, date_key, month_end_date, nav_date, nav_adj |
+| `fct_shortlist` | shortlisted fund | 5 | fund_key, as_of_date_key, rank, category, role, score, five `_756d` metrics, downside_capture, consistency, weight_test_rate |
+| `fct_walk_forward` | test window and approach | 44 | window_start, date_key, approach, return_1y, max_drawdown |
+| `dim_investor_demo` | **synthetic** investor | 500 | investor_key, investor_id, segment, age_group, state, risk_profile, is_synthetic |
+| `fct_transactions_demo` | **synthetic** transaction | 35,280 | transaction_key, investor_key, fund_key, date_key, type, amount, units, is_synthetic |
+| `fct_holdings_demo` | **synthetic** investor and fund | 980 | investor_key, fund_key, units_held, aum_inr, is_synthetic |
+
+**Good to know**
+
+- **Units:** returns, volatility, drawdown, alpha and Treynor are decimals, so 0.1489 is 14.89%. The app converts them to percentages for display.
+- **`fund_key`** is the AMFI code. For a Yahoo ticker it is a fixed number made from the ticker's text, always above 1,000,000,000.
+- **Averages:** filter on `is_metric_eligible`. It leaves out closed funds, IDCW plans, funds with too few NAVs, and Yahoo prices. `ineligible_reason` says which.
+- **ETFs that appear twice:** some, such as Gold BeES, have an AMFI NAV (`source` = amfi) and a Yahoo market price (`source` = yahoo_etf). Only the AMFI row can be eligible.
+- **Shortlist metrics end in `_756d`** because the screen looks back 756 trading days. `fct_fund_metrics` uses 3 calendar years, so the two differ a little: 16.80% and 17.12% a year for WhiteOak Multi Asset.
+- **Monthly NAVs** are the last adjusted NAV of each month, up to the last Nifty 50 close. `date_key` is the calendar month end, and `nav_date` is the day of the NAV.
+- **Closed funds are missing from the monthly NAVs.** 2,255 funds in the AMFI history are not in AMFI's current list, so averages over time only cover funds that survived.
+- **Demo tables are made up.** Amounts and units are positive for redemptions too, so use `type` to subtract them.
+
+---
+
 ## Dimension Tables
 
 ### `dbo.Dim_Date`
@@ -211,13 +240,13 @@
 | `cagr_1y` | `NUMERIC(10,4)` | | 1Y CAGR (%) | `-2.43` |
 | `cagr_3y` | `NUMERIC(10,4)` | | 3Y CAGR (%) | `10.13` |
 | `cagr_5y` | `NUMERIC(10,4)` | | 5Y CAGR (%) | `10.19` |
-| `std_dev_1y` | `NUMERIC(10,4)` | | Annualised daily vol, trailing 1Y (%) | `12.09` |
-| `max_drawdown` | `NUMERIC(10,4)` | | Max peak-to-trough decline since inception (%, negative) | `-16.11` |
-| `sharpe_ratio` | `NUMERIC(10,4)` | | `(CAGR_1Y - Rf) / σ × √252`, Rf=6.5% | `-0.6845` |
-| `sortino_ratio` | `NUMERIC(10,4)` | | Sharpe variant using downside deviation only | `-0.6673` |
-| `treynor_ratio` | `NUMERIC(10,4)` | | `(CAGR_1Y - Rf) / Beta` | `-9.99` |
-| `alpha` | `NUMERIC(10,4)` | | Jensen's Alpha vs Nifty 50 (%) | `1.51` |
-| `beta` | `NUMERIC(10,4)` | | OLS slope vs ^NSEI daily returns | `0.8938` |
+| `std_dev_1y` | `NUMERIC(10,4)` | | Annualised daily vol, trailing 1Y (%) | `12.14` |
+| `max_drawdown` | `NUMERIC(10,4)` | | Max peak-to-trough decline over 3Y (%, negative) | `-15.23` |
+| `sharpe_ratio` | `NUMERIC(10,4)` | | Mean daily excess return / its σ × √252, Rf = RBI repo rate on each day | `-0.6090` |
+| `sortino_ratio` | `NUMERIC(10,4)` | | Sharpe variant using downside deviation over all days | `-0.8330` |
+| `treynor_ratio` | `NUMERIC(10,4)` | | `(CAGR_1Y - average Rf) / Beta` | `-9.15` |
+| `alpha` | `NUMERIC(10,4)` | | Jensen's Alpha vs Nifty 50, 3Y (%) | `1.55` |
+| `beta` | `NUMERIC(10,4)` | | OLS slope vs ^NSEI daily returns, 3Y | `0.8768` |
 | `loaded_at` | `TIMESTAMPTZ` | | | |
 
 **NULL rules:**

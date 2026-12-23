@@ -17,8 +17,8 @@ No database is needed.
 | **Advisor Shortlist** | 5 funds for a moderate-risk client, with evidence and limits | 179 Direct-Growth schemes |
 
 > **Data scope:** in the app, 11 ETFs and 5 indices carry a NAV time series and
-> computed metrics, and other schemes show one NAV. The app serves `data/app/`
-> (rebuild with `python scripts/etl/build_app_snapshot.py`). Data coverage figures come from `docs/metrics.json`.
+> computed metrics, and other schemes show one NAV. The app reads `data/marts/` and `data/app/`
+> (rebuild with `build_marts.py` and `build_app_snapshot.py` in `scripts/etl/`). Data coverage figures come from `docs/metrics.json`.
 
 ## Architecture
 

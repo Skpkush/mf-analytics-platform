@@ -69,3 +69,5 @@ models/*.pkl
 .streamlit/secrets.toml
 **/secrets.toml
 !**/secrets.toml.example
+# Rebuilt by scripts/transformation/adjust_nav.py, too large for git
+data/processed/nav_adjusted.parquet

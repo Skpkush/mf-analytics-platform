@@ -12,14 +12,20 @@ Pure functions (no DB, no Streamlit) so they are unit-testable:
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from scripts.analytics.fund_metrics import TRADING_DAYS, average_risk_free_rate  # noqa: E402
+
 # ---- Brand palette -------------------------------------------------
 NAVY = "#1B3A6B"
-
-TRADING_DAYS = 252
-RISK_FREE_RATE = 6.5  # % — RBI repo, matches Fact_Returns Sharpe basis
 
 
 # ----------------------------------------------------------------
@@ -192,11 +198,13 @@ def efficient_frontier(
 ) -> pd.DataFrame:
     """Monte-Carlo random portfolios → (return, volatility, sharpe) cloud.
 
-    Needs >= 2 funds with aligned price history. Sharpe uses RISK_FREE_RATE.
+    Needs >= 2 funds with aligned price history. Sharpe uses the average
+    RBI repo rate over that history.
     """
     if prices.shape[1] < 2 or prices.empty:
         return pd.DataFrame()
     mean, cov = annualised_stats(prices)
+    risk_free = average_risk_free_rate(prices.index[1:]) * 100
     rng = np.random.default_rng(seed)
     n_assets = prices.shape[1]
     out = []
@@ -204,7 +212,7 @@ def efficient_frontier(
         w = rng.random(n_assets)
         w /= w.sum()
         ret, vol = portfolio_risk_return(w, mean, cov)
-        sharpe = (ret - RISK_FREE_RATE) / vol if vol else 0.0
+        sharpe = (ret - risk_free) / vol if vol else 0.0
         out.append({"ret": ret, "vol": vol, "sharpe": round(sharpe, 3)})
     return pd.DataFrame(out)
 

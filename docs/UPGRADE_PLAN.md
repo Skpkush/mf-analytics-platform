@@ -635,6 +635,32 @@ Power BI still refreshes manually in free Desktop. Say so honestly.
 
 👤 Settings → Pages → source: GitHub Actions. Then clone into a new folder and follow only the README. Fix whatever confuses you.
 
+### 5.6 🤝 Optional: Microsoft Fabric copy
+
+Start only after 5.1 to 5.5 are finished. Skip it if you can't get a trial. It must not delay applications or block the Phase 5 gate.
+
+👤
+
+1. Check that you can get a Fabric trial. It needs a work or school Microsoft account. Don't enter card details or start paid capacity.
+2. Create one workspace and one Lakehouse.
+3. Upload the nine files from `data/marts/` and load each one as a table.
+4. Build a small semantic model and one report page on those tables.
+5. Save screenshots of the tables, the lineage view and the report, with the date visible.
+
+🤖
+
+- Write a notebook that loads the tables, and SQL checks that compare row counts and key figures with `data/marts/`.
+- Write `docs/fabric.md`: what ran, on which date, and what it doesn't cover.
+
+Rules:
+
+- `data/marts/` stays the source of truth. The live app and the main Power BI report must not depend on Fabric.
+- Call it a trial run, not a production system, and say when the trial ended.
+- The three investor tables stay labelled synthetic.
+- Don't add Databricks or Snowflake as well. One cloud platform is enough for this data size.
+
+Done when: every table's row count and the shortlist figures match `data/marts/`, with screenshots saved.
+
 ### Phase 5 gate
 
 - [ ] A fresh clone builds with one command
@@ -681,5 +707,5 @@ Power BI still refreshes manually in free Desktop. Say so honestly.
 - [ ] 3.1 👤  - [ ] 3.2 👤  - [ ] 3.3 🤝  - [ ] 3.4 👤  - [ ] 3.5 👤  - [ ] 3.6 🤝  - [ ] 3.7 👤  - [ ] 3.8 🤝
 - [ ] **Project in live applications**
 - [ ] 4.1 👤  - [ ] 4.2 🤖  - [ ] 4.3 🤝  - [ ] 4.4 🤖
-- [ ] 5.1 🤖  - [ ] 5.2 🤖  - [ ] 5.3 🤝  - [ ] 5.4 🤝  - [ ] 5.5 🤝
+- [ ] 5.1 🤖  - [ ] 5.2 🤖  - [ ] 5.3 🤝  - [ ] 5.4 🤝  - [ ] 5.5 🤝  - [ ] 5.6 🤝 (optional)
 - [ ] 6.1 🤝  - [ ] 6.2 👤  - [ ] 6.3 👤

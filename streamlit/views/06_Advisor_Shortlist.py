@@ -32,7 +32,7 @@ def _backtest_table(test: dict[str, float]) -> None:
     """
     kinds = {"shortlist": "This shortlist", "peer": "Similar funds",
              "chaser": "Top 5 by last year's return", "random": "Random valid baskets"}
-    percent = st.column_config.NumberColumn(format="%.1f%%")
+    percent = st.column_config.NumberColumn(format="%.2f%%")
     st.dataframe(
         pd.DataFrame({
             "Approach": list(kinds.values()),

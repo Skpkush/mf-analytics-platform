@@ -45,13 +45,27 @@ import numpy as np
 import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from scripts.analytics.fund_metrics import (  # noqa: E402
+    TRADING_DAYS,
+    beta,
+    daily_returns,
+    latest_file,
+    load_benchmark,
+    max_drawdown,
+    risk_free_rates,
+    sortino_ratio,
+    yearly_growth,
+    yearly_volatility,
+)
+
 DATA_RAW = PROJECT_ROOT / "data" / "raw"
 OUTPUT_DIR = PROJECT_ROOT / "docs" / "analysis" / "moderate_risk"
 
-NAV_HISTORY_FILE = DATA_RAW / "amfi_nav_history_20260601.parquet"
-SNAPSHOT_FILE = DATA_RAW / "amfi_nav_current_20260529.parquet"
-BENCHMARK_FILE = DATA_RAW / "yahoo_benchmark_20260529.parquet"
-BENCHMARK_TICKER = "^NSEI"
+ADJUSTED_NAV_FILE = PROJECT_ROOT / "data" / "processed" / "nav_adjusted.parquet"
+SNAPSHOT_PATTERN = "amfi_nav_current_*.parquet"
 
 # Categories that can plausibly sit in a moderate mandate.
 ELIGIBLE_CATEGORIES: dict[str, str] = {
@@ -64,14 +78,11 @@ ELIGIBLE_CATEGORIES: dict[str, str] = {
     "Debt Scheme - Short Duration Fund": "Short Duration",
 }
 
-TRADING_DAYS = 252
-DAYS_PER_YEAR = 365.25
 LOOKBACK_DAYS = 3 * TRADING_DAYS
 FORWARD_DAYS = TRADING_DAYS
 ROLLING_WINDOW = TRADING_DAYS
 MIN_COVERAGE = 0.95
 FFILL_LIMIT = 5
-RISK_FREE_RATE = 0.065  # RBI repo basis, matches Fact_Returns
 
 # Moderate-risk gate, relative to the Nifty 50 over the same window.
 MAX_VOL_RATIO = 0.60
@@ -165,29 +176,20 @@ def load_universe(plan: str = "direct") -> pd.DataFrame:
     Returns:
         Frame indexed by scheme_code with name, amc and category columns.
     """
-    snap = pd.read_parquet(SNAPSHOT_FILE, columns=["scheme_code", "scheme_name", "amc", "scheme_type"])
+    snap = pd.read_parquet(
+        latest_file(DATA_RAW, SNAPSHOT_PATTERN),
+        columns=["scheme_code", "scheme_name", "amc", "scheme_type"],
+    )
     snap["category"] = snap["scheme_type"].map(extract_category)
     snap = snap[snap["category"].notna()]
     snap = snap[snap["scheme_name"].map(lambda n: is_plan_growth(n, plan))]
     return snap.drop(columns="scheme_type").set_index("scheme_code").sort_index()
 
 
-def load_benchmark() -> pd.Series:
-    """Load the Nifty 50 close on its own trading calendar.
-
-    Returns:
-        Benchmark level indexed by naive normalized dates.
-    """
-    bench = pd.read_parquet(BENCHMARK_FILE, columns=["date", "close", "ticker"])
-    bench = bench[bench["ticker"] == BENCHMARK_TICKER].copy()
-    bench["date"] = pd.to_datetime(bench["date"]).dt.tz_localize(None).dt.normalize()
-    return bench.drop_duplicates("date").set_index("date")["close"].sort_index()
-
-
 def load_nav_panel(codes: list[str], calendar: pd.DatetimeIndex) -> pd.DataFrame:
     """Build a dates-by-scheme NAV panel on the benchmark trading calendar.
 
-    Non-positive NAVs are dropped because they are placeholder rows.
+    NAVs are adjusted for splits. Rows without an adjusted NAV are dropped.
 
     Args:
         codes: Scheme codes to load.
@@ -195,14 +197,22 @@ def load_nav_panel(codes: list[str], calendar: pd.DatetimeIndex) -> pd.DataFrame
 
     Returns:
         Wide NAV frame, forward-filled across short gaps only.
+
+    Raises:
+        FileNotFoundError: If adjust_nav.py has not been run yet.
     """
+    if not ADJUSTED_NAV_FILE.exists():
+        raise FileNotFoundError(
+            f"{ADJUSTED_NAV_FILE.name} is missing. "
+            "Run python scripts/transformation/adjust_nav.py first."
+        )
     hist = pd.read_parquet(
-        NAV_HISTORY_FILE,
-        columns=["scheme_code", "nav", "date"],
+        ADJUSTED_NAV_FILE,
+        columns=["scheme_code", "nav_adj", "date"],
         filters=[("scheme_code", "in", codes)],
     )
-    hist = hist[hist["nav"] > 0]
-    wide = hist.pivot_table(index="date", columns="scheme_code", values="nav", aggfunc="last")
+    hist = hist[hist["nav_adj"].notna()]
+    wide = hist.pivot_table(index="date", columns="scheme_code", values="nav_adj", aggfunc="last")
     wide = wide.reindex(wide.index.union(calendar)).sort_index().ffill(limit=FFILL_LIMIT)
     return wide.reindex(calendar)
 
@@ -210,18 +220,6 @@ def load_nav_panel(codes: list[str], calendar: pd.DatetimeIndex) -> pd.DataFrame
 # ----------------------------------------------------------------
 # Metrics
 # ----------------------------------------------------------------
-def max_drawdown(prices: pd.DataFrame | pd.Series) -> pd.Series | float:
-    """Return the worst peak-to-trough decline.
-
-    Args:
-        prices: Price series or frame.
-
-    Returns:
-        Max drawdown as a negative fraction, per column for a frame.
-    """
-    return (prices / prices.cummax() - 1).min()
-
-
 def fund_metrics(
     window: pd.DataFrame,
     bench: pd.Series,
@@ -240,24 +238,20 @@ def fund_metrics(
         One row per fund with volatility, drawdown, beta, CAGR, Sortino,
         downside capture, consistency and the largest one-day move.
     """
-    rets = window.pct_change(fill_method=None)
+    rets = daily_returns(window)
     bench_rets = bench.pct_change()
-    years = (window.index[-1] - window.index[0]).days / DAYS_PER_YEAR
+    days = (window.index[-1] - window.index[0]).days
 
     out = pd.DataFrame(index=window.columns)
     first = window.apply(lambda col: col.dropna().iloc[0])
     last = window.apply(lambda col: col.dropna().iloc[-1])
-    out["cagr"] = (last / first) ** (1 / years) - 1
-    out["volatility"] = rets.std() * np.sqrt(TRADING_DAYS)
+    out["cagr"] = yearly_growth(first, last, days)
+    out["volatility"] = yearly_volatility(rets)
     out["max_drawdown"] = max_drawdown(window)
     out["max_daily_move"] = rets.abs().max()
-
-    bench_var = bench_rets.var()
-    out["beta"] = rets.apply(lambda col: col.cov(bench_rets)) / bench_var
-
-    downside = rets.where(rets < 0, 0.0)
-    downside_dev = np.sqrt((downside**2).mean()) * np.sqrt(TRADING_DAYS)
-    out["sortino"] = (out["cagr"] - RISK_FREE_RATE) / downside_dev.replace(0, np.nan)
+    out["beta"] = beta(rets, bench_rets)
+    daily_rate = risk_free_rates(window.index) / TRADING_DAYS
+    out["sortino"] = sortino_ratio(rets.sub(daily_rate, axis=0))
 
     down_days = bench_rets < 0
     out["downside_capture"] = rets[down_days].mean() / bench_rets[down_days].mean()
@@ -281,7 +275,7 @@ def apply_gate(metrics: pd.DataFrame, bench: pd.Series, gate: GateConfig) -> pd.
     Returns:
         Boolean mask indexed like `metrics`.
     """
-    bench_vol = bench.pct_change().std() * np.sqrt(TRADING_DAYS)
+    bench_vol = yearly_volatility(bench.pct_change())
     bench_dd = float(max_drawdown(bench))
     return (
         metrics["volatility"].between(MIN_VOL_ANNUAL, gate.max_vol_ratio * bench_vol)
@@ -683,7 +677,7 @@ def main() -> None:
     pick_corr = returns[picks].corr()
     off_diagonal = pick_corr.values[np.triu_indices(len(picks), k=1)]
     basket_return, basket_dd = basket_outcome(panel, picks, len(panel) - LOOKBACK_DAYS, len(panel) - 1)
-    basket_years = (window.index[-1] - window.index[0]).days / DAYS_PER_YEAR
+    basket_days = (window.index[-1] - window.index[0]).days
 
     summary = {
         "as_of": as_of.date().isoformat(),
@@ -697,12 +691,12 @@ def main() -> None:
             "shortlisted": len(picks),
         },
         "nifty": {
-            "volatility_pct": round(float(bench_window.pct_change().std() * np.sqrt(TRADING_DAYS)) * 100, 2),
+            "volatility_pct": round(float(yearly_volatility(bench_window.pct_change())) * 100, 2),
             "max_drawdown_pct": round(float(max_drawdown(bench_window)) * 100, 2),
         },
         "basket_3y": {
             "avg_beta": round(float(metrics.loc[picks, "beta"].mean()), 3),
-            "cagr_pct": round(((1 + basket_return) ** (1 / basket_years) - 1) * 100, 2),
+            "cagr_pct": round(yearly_growth(1, 1 + basket_return, basket_days) * 100, 2),
             "max_drawdown_pct": round(basket_dd * 100, 2),
             "max_pair_correlation": round(float(off_diagonal.max()), 3),
             "avg_pair_correlation": round(float(off_diagonal.mean()), 3),
@@ -714,8 +708,8 @@ def main() -> None:
     }
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    shortlist.round(4).to_csv(OUTPUT_DIR / "shortlist.csv", index_label="scheme_code")
-    wf.round(4).to_csv(OUTPUT_DIR / "walk_forward.csv", index=False)
+    shortlist.round(6).to_csv(OUTPUT_DIR / "shortlist.csv", index_label="scheme_code")
+    wf.round(6).to_csv(OUTPUT_DIR / "walk_forward.csv", index=False)
     (OUTPUT_DIR / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
     logger.info("Funnel: %s", summary["funnel"])

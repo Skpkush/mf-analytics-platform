@@ -5,7 +5,8 @@ Offline data layer
 Serves the same shapes as utils/db.py from files committed to the
 repo, so the app still works when the hosted database is down.
 
-Rebuild with:  python scripts/etl/build_app_snapshot.py
+Rebuild with:  python scripts/etl/build_marts.py
+               python scripts/etl/build_app_snapshot.py  (daily prices)
 ================================================================
 """
 
@@ -17,11 +18,40 @@ from pathlib import Path
 import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-APP_DATA = PROJECT_ROOT / "data" / "app"
-NAV_FILE = APP_DATA / "nav_series.parquet"
+MARTS = PROJECT_ROOT / "data" / "marts"
+NAV_FILE = PROJECT_ROOT / "data" / "app" / "nav_series.parquet"
 MANIFEST_FILE = PROJECT_ROOT / "docs" / "metrics.json"
 SHORTLIST_DIR = PROJECT_ROOT / "docs" / "analysis" / "moderate_risk"
 MIN_HISTORY_ROWS = 200
+AMFI_SOURCE = "amfi"
+METRIC_DECIMALS = 4
+# Column name in the marts -> name used by the database views and the pages.
+METRIC_NAMES = {
+    "volatility_1y": "std_dev_1y", "max_drawdown_3y": "max_drawdown", "sharpe": "sharpe_ratio",
+    "sortino": "sortino_ratio", "treynor": "treynor_ratio",
+}
+PERCENT_COLUMNS = [
+    "return_1y", "cagr_1y", "return_3y", "cagr_3y", "return_5y", "cagr_5y",
+    "std_dev_1y", "max_drawdown", "alpha", "treynor_ratio",
+]
+RATIO_COLUMNS = ["sharpe_ratio", "sortino_ratio", "beta"]
+# The pages and the CSV downloads show only these columns.
+PERFORMANCE_COLUMNS = [
+    "scheme_code", "fund_name", "base_fund_name", "source", "is_benchmark", "amc_name",
+    "amc_short_name", "asset_class", "sub_category", "as_of_date", "return_1y", "cagr_1y",
+    "return_3y", "cagr_3y", "return_5y", "cagr_5y", "std_dev_1y", "max_drawdown",
+    "sharpe_ratio", "sortino_ratio", "treynor_ratio", "alpha", "beta", "risk_tier",
+]
+DIRECTORY_COLUMNS = [
+    "scheme_code", "fund_name", "base_fund_name", "plan_type", "option_type", "source",
+    "is_benchmark", "amc", "asset_class", "sub_category", "latest_nav", "latest_nav_date",
+    "n_obs",
+]
+SHORTLIST_NAMES = {
+    "fund_name": "scheme_name", "amc_name": "amc", "cagr_756d": "cagr",
+    "volatility_756d": "volatility", "max_drawdown_756d": "max_drawdown", "beta_756d": "beta",
+    "sortino_756d": "sortino",
+}
 
 
 def manifest() -> dict[str, object]:
@@ -29,14 +59,36 @@ def manifest() -> dict[str, object]:
     return json.loads(MANIFEST_FILE.read_text(encoding="utf-8"))
 
 
+def _mart(name: str) -> pd.DataFrame:
+    """Read one table from data/marts."""
+    return pd.read_parquet(MARTS / f"{name}.parquet")
+
+
 def fund_performance() -> pd.DataFrame:
-    """Return metrics and risk tier for the 16 tickers."""
-    return pd.read_parquet(APP_DATA / "fund_performance.parquet")
+    """Return metrics and risk tier for the 16 tickers.
+
+    The marts store decimals. The database views and the app's tables use
+    percentages, so this converts them.
+    """
+    funds = _mart("dim_fund")
+    tickers = funds[funds["source"] != AMFI_SOURCE]
+    out = tickers.merge(_mart("fct_fund_metrics"), on="fund_key", validate="one_to_one")
+    out = out.rename(columns=METRIC_NAMES)
+    out[PERCENT_COLUMNS] = (out[PERCENT_COLUMNS] * 100).round(METRIC_DECIMALS)
+    out[RATIO_COLUMNS] = out[RATIO_COLUMNS].round(METRIC_DECIMALS)
+    out["as_of_date"] = pd.to_datetime(out["as_of_date_key"].astype(str)).dt.date
+    return out.sort_values("fund_name").reset_index(drop=True)[PERFORMANCE_COLUMNS]
 
 
 def fund_directory() -> pd.DataFrame:
-    """Return every listed scheme and ticker."""
-    return pd.read_parquet(APP_DATA / "fund_directory.parquet")
+    """Return every listed scheme and ticker, with its latest NAV."""
+    latest = _mart("fct_fund_metrics")[["fund_key", "latest_nav", "latest_nav_date"]]
+    out = _mart("dim_fund").merge(latest, on="fund_key", validate="one_to_one")
+    out["amc"] = out["amc_short_name"]
+    out["latest_nav_date"] = out["latest_nav_date"].dt.date
+    daily = pd.read_parquet(NAV_FILE, columns=["ticker"])["ticker"].value_counts()
+    out["n_obs"] = out["scheme_code"].map(daily).fillna(1).astype(int)
+    return out[DIRECTORY_COLUMNS]
 
 
 def nav_history(scheme_code: str) -> pd.DataFrame:
@@ -80,7 +132,9 @@ def price_matrix(scheme_codes: tuple[str, ...]) -> pd.DataFrame:
 
 def shortlist() -> pd.DataFrame:
     """Return the five shortlisted funds. Returns and falls are decimals."""
-    return pd.read_csv(SHORTLIST_DIR / "shortlist.csv", dtype={"scheme_code": str})
+    funds = _mart("dim_fund")[["fund_key", "scheme_code", "fund_name", "amc_name"]]
+    out = _mart("fct_shortlist").merge(funds, on="fund_key", validate="one_to_one")
+    return out.rename(columns=SHORTLIST_NAMES).sort_values("rank").reset_index(drop=True)
 
 
 def shortlist_summary() -> dict[str, object]:
