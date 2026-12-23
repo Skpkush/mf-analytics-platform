@@ -73,8 +73,31 @@ Good to know:
 - `category` comes from the current AMFI file, so it is unknown for funds that have closed.
 - A split on the same day as a large market move could fall outside the 5% tolerance.
 
+## Task 2.2: make the decisions
+
+[`nav_break_review.csv`](nav_break_review.csv) has every move, plus the 5 top returns that no large move explains. Each row has a **suggested** decision and a reason. The suggestions come from rules, not from a person or an outside source.
+
+| Suggested | Confidence | Rows | Groups | Why |
+|---|---|---:|---:|---|
+| `split` | high | 72 | 21 | Within 2% of a split factor, and the new level lasted |
+| `split` | medium | 3 | 3 | Within 5%, so check these more carefully |
+| `real` | high | 73 | 24 | Silver funds of at least 5 AMCs moved the same way |
+| `real` | low | 10 | 5 | Needs research: no rule explains it |
+| `exclude` | high | 194 | 8 | Segregated portfolios |
+| `exclude` | medium | 270 | 95 | Closing payouts, IDCW payouts and long gaps between NAVs |
+
+No move fits `bad_tick`, a jump that goes back.
+
+1. Open the file in Excel and save a copy as `data/reference/nav_break_decisions.csv`.
+2. Fill in `decision` for each row. Rows with the same `group` share an AMC, a date and a suggestion, so they can usually be decided together.
+3. Research the 10 low-confidence rows.
+4. Check at least 5 splits against the AMC's own notice, and paste each link in `source_url`.
+
+`row_id` identifies each row even if Excel changes the date format. `split_factor` is a decimal, because Excel reads `1/10` as a date.
+
 ## Reproduce
 
 ```bash
 python scripts/analysis/profile_nav_breaks.py
+python scripts/analysis/suggest_nav_decisions.py
 ```
