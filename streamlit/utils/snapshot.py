@@ -20,6 +20,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 APP_DATA = PROJECT_ROOT / "data" / "app"
 NAV_FILE = APP_DATA / "nav_series.parquet"
 MANIFEST_FILE = PROJECT_ROOT / "docs" / "metrics.json"
+SHORTLIST_DIR = PROJECT_ROOT / "docs" / "analysis" / "moderate_risk"
 MIN_HISTORY_ROWS = 200
 
 
@@ -75,3 +76,13 @@ def price_matrix(scheme_codes: tuple[str, ...]) -> pd.DataFrame:
     df = pd.read_parquet(NAV_FILE, columns=["ticker", "date", "nav"])
     df = df[df["ticker"].isin(scheme_codes)]
     return df.pivot(index="date", columns="ticker", values="nav").astype(float).dropna()
+
+
+def shortlist() -> pd.DataFrame:
+    """Return the five shortlisted funds. Returns and falls are decimals."""
+    return pd.read_csv(SHORTLIST_DIR / "shortlist.csv", dtype={"scheme_code": str})
+
+
+def shortlist_summary() -> dict[str, object]:
+    """Return the shortlist funnel, backtest and sensitivity results."""
+    return json.loads((SHORTLIST_DIR / "summary.json").read_text(encoding="utf-8"))
