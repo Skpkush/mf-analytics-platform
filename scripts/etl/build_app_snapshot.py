@@ -34,6 +34,7 @@ from scripts.analytics.metrics_market import BENCHMARK_CODE, compute_alpha, comp
 from scripts.analytics.metrics_returns import compute_returns_for_fund  # noqa: E402
 from scripts.analytics.metrics_risk import compute_risk_for_fund  # noqa: E402
 from scripts.analytics.metrics_risk_adjusted import compute_risk_adjusted_for_fund  # noqa: E402
+from scripts.transformation.adjust_nav import drop_bad_ticks  # noqa: E402
 
 YAHOO_FILE = PROJECT_ROOT / "data" / "processed" / "nav_yahoo_clean_20260529.parquet"
 AMFI_FILE = PROJECT_ROOT / "data" / "processed" / "nav_amfi_clean_20260529.parquet"
@@ -47,38 +48,11 @@ ETF_AMC = {
     "ICICIB22": "ICICI Prudential", "MON100": "Motilal Oswal", "MONIFTY500": "Motilal Oswal",
     "SETFNIF50": "SBI", "SETFNIFBK": "SBI",
 }
-BAD_TICK_MOVE = 0.50  # A one-day move this large is a candidate bad print.
-MAX_BAD_RUN = 5  # Trading days a bad print may last before it counts as a real move.
 RISK_TIER_LIMITS: tuple[tuple[float, str], ...] = (
     (5, "Very Low"), (10, "Low"), (18, "Medium"), (30, "High"),
 )
 
 logger = logging.getLogger("build_app_snapshot")
-
-
-def drop_bad_ticks(nav: pd.DataFrame) -> pd.DataFrame:
-    """Remove short price runs that a jump opens and an opposite jump closes.
-
-    Example: MON100.NS printed near 10 on 2021-06-17 and 18 between closes near
-    100, which created a false -90% drawdown. Lasting moves are kept.
-
-    Args:
-        nav: Rows with ticker, date and nav columns.
-
-    Returns:
-        The same rows without bad ticks, sorted by ticker and date.
-    """
-    df = nav.sort_values(["ticker", "date"]).reset_index(drop=True)
-    drop: list[int] = []
-    for _, grp in df.groupby("ticker"):
-        move = grp["nav"].pct_change()
-        jumps = grp.index[move.abs() > BAD_TICK_MOVE].tolist()
-        for first, second in zip(jumps, jumps[1:]):
-            if move[first] * move[second] < 0 and second - first <= MAX_BAD_RUN:
-                drop.extend(range(first, second))
-    for row in df.loc[drop].itertuples():
-        logger.info("Dropped bad tick: %s on %s (nav %s)", row.ticker, row.date.date(), row.nav)
-    return df.drop(index=drop).reset_index(drop=True)
 
 
 def risk_tier(volatility: float | None) -> str | None:
