@@ -93,6 +93,8 @@ No move fits `bad_tick`, a jump that goes back.
 3. Research the 10 low-confidence rows.
 4. Check at least 5 splits against the AMC's own notice, and paste each link in `source_url`.
 
+Possible sources for the hard rows and five splits are in [`source_notes.md`](source_notes.md).
+
 `row_id` identifies each row even if Excel changes the date format. `split_factor` is a decimal, because Excel reads `1/10` as a date.
 
 ## Reproduce
