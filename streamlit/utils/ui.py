@@ -31,16 +31,6 @@ LIQUID_NOTE = (
 )
 DISCLAIMER = "Portfolio project using past data. Not investment advice."
 
-ROLES = {
-    "Conservative Hybrid": "Stabiliser",
-    "Multi Asset": "Diversifier",
-    "Balanced Advantage": "Equity flex",
-    "Equity Savings": "Stabiliser",
-    "Corporate Bond": "Debt anchor",
-    "Banking & PSU": "Debt anchor",
-    "Short Duration": "Debt anchor",
-}
-
 FUND_COLUMN_PX = 270
 _PERCENT = "%.1f%%"
 # Column name in the data -> (heading, number format or None for text, help text).
@@ -197,13 +187,13 @@ def shortlist_table(shortlist: pd.DataFrame, appearance: dict[str, float] | None
     """Show the five shortlisted funds.
 
     Args:
-        shortlist: Contents of shortlist.csv, stored as decimals.
+        shortlist: Output of `snapshot.shortlist`, stored as decimals.
         appearance: Share of weight tests each fund survived. Left out when None.
     """
     table = pd.DataFrame({
         "Fund": shortlist["scheme_name"].map(short_fund_name),
         "Category": shortlist["category"],
-        "Role": shortlist["category"].map(ROLES),
+        "Role": shortlist["role"],
         "3Y return": shortlist["cagr"] * 100,
         "Volatility": shortlist["volatility"] * 100,
         "Worst fall": shortlist["max_drawdown"] * 100,

@@ -123,9 +123,9 @@ All fetches were run by hand. Nothing refreshes daily.
 
 ### 11. Application Layer (Streamlit)
 - **Framework:** Streamlit 1.58
-- **Data source:** the snapshot in `data/app/`, by default. No database is contacted.
+- **Data source:** `data/marts/`, plus daily prices in `data/app/`. No database is contacted by default.
 - **Pages:** 6 (Fund Explorer, Trend Explorer, Risk Dashboard, SIP Calculator, Portfolio Analyzer, Advisor Shortlist)
-- **Optional database:** set `USE_DATABASE=true` to read from PostgreSQL. If it can't be reached, the app uses the snapshot.
+- **Optional database:** set `USE_DATABASE=true` to read from PostgreSQL. If it can't be reached, the app uses these files.
 - **Deployment:** Streamlit Community Cloud
 
 ---

@@ -233,9 +233,11 @@ python scripts/analytics/metrics_risk_adjusted.py  # Sharpe, Sortino, Treynor (T
 ```bash
 python scripts/ml/nav_trend.py --list                       # funds with enough history
 python scripts/ml/nav_trend.py --fund-code NIFTYBEES.NS     # trend plus 30/60/90-day scenario
-python scripts/etl/build_app_snapshot.py                    # offline data for the app
+python scripts/transformation/adjust_nav.py                 # fix unit splits and bad prices
+python scripts/etl/build_app_snapshot.py                    # daily prices for the app's charts
 python scripts/ml/backtest_nav_trend.py                     # is the trend a usable prediction?
 python scripts/analytics/moderate_risk_shortlist.py         # the 5-fund business question
+python scripts/etl/build_marts.py                           # final tables in data/marts/
 python scripts/analytics/build_metrics_manifest.py          # refresh docs/metrics.json + README table
 ```
 

@@ -92,7 +92,7 @@ One value means no change at two decimals. Blank means too little history for th
 | Nifty Bank | -0.90% | 7.61% → 7.60% | 9.08% → 9.10% | 15.86% | -6.87 → -5.95 |
 | Nifty IT | -22.92% → -22.93% | -0.51% | 1.29% | 21.85% | -30.88 → -32.40 |
 | Nippon India ETF Bank BeES | -0.15% → -0.16% | 8.34% → 8.33% | 9.76% → 9.78% | 15.36% → 15.42% | -6.84 → -6.00 |
-| Nippon India ETF Gold BeES | 61.18% → 62.25% | 35.97% → 35.92% | 24.82% → 24.88% | 31.24% → 31.37% | 672.56 → 263.80 |
+| Nippon India ETF Gold BeES | 61.18% → 62.25% | 35.97% → 35.92% | 24.82% → 24.88% | 31.24% → 31.37% | 672.56 → 263.79 |
 | Nippon India ETF Junior BeES | 8.27% → 8.02% | 20.72% → 20.69% | 14.52% → 14.55% | 15.71% → 15.78% | 1.95 → 2.82 |
 | Nippon India ETF Liquid BeES | 0.00% | -0.00% | 0.00% | 0.01% | 65,000.00 → blank |
 | Nippon India ETF Nifty BeES | -2.43% → -2.63% | 10.13% → 10.12% | 10.19% → 10.21% | 12.09% → 12.14% | -9.99 → -9.15 |
@@ -127,4 +127,5 @@ python scripts/etl/build_app_snapshot.py
 python scripts/analytics/moderate_risk_shortlist.py
 python scripts/ml/backtest_nav_trend.py
 python scripts/analytics/build_metrics_manifest.py
+python scripts/etl/build_marts.py
 ```

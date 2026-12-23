@@ -36,6 +36,11 @@ from psycopg2.extras import execute_values
 # Configuration
 # ----------------------------------------------------------------
 PROJECT_ROOT = Path(__file__).parent.parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from scripts.etl.fund_labels import base_fund_name  # noqa: E402
+from scripts.etl.synthetic_investors import synthetic_investors  # noqa: E402
 DATA_PROCESSED = PROJECT_ROOT / "data" / "processed"
 DATA_RAW = PROJECT_ROOT / "data" / "raw"
 LOG_DIR = PROJECT_ROOT / "logs"
@@ -47,29 +52,6 @@ DATE_SPINE_START = "2015-01-01"
 DATE_SPINE_END = "2026-12-31"
 FIN_YEAR_MONTH_START = 4  # Indian FY starts April
 BATCH_SIZE = 1_000
-INVESTOR_SEED = 42  # matches clean_transactions.py seed
-
-# Synthetic investor demographics (realistic Indian distribution)
-CITIES_STATES: dict[str, str] = {
-    "Mumbai": "Maharashtra", "Pune": "Maharashtra",
-    "Nagpur": "Maharashtra", "Thane": "Maharashtra",
-    "Delhi": "Delhi",
-    "Bangalore": "Karnataka",
-    "Chennai": "Tamil Nadu",
-    "Hyderabad": "Telangana",
-    "Kolkata": "West Bengal",
-    "Ahmedabad": "Gujarat", "Surat": "Gujarat",
-    "Jaipur": "Rajasthan",
-    "Lucknow": "Uttar Pradesh", "Kanpur": "Uttar Pradesh",
-    "Indore": "Madhya Pradesh",
-}
-CITIES = list(CITIES_STATES.keys())
-AGE_GROUPS = ["18-25", "26-35", "36-45", "46-55", "55+"]
-AGE_WEIGHTS = [0.12, 0.35, 0.28, 0.18, 0.07]
-RISK_PROFILES = ["Conservative", "Moderate", "Aggressive"]
-RISK_WEIGHTS = [0.35, 0.45, 0.20]
-SEGMENTS = ["Retail", "HNI", "Institutional"]
-SEGMENT_WEIGHTS = [0.80, 0.18, 0.02]
 
 # Category parsing — matches 'Open Ended Schemes(Equity Scheme - Large Cap Fund)'
 _CAT_PRIMARY_RE = re.compile(r"^(.+?)\((.+?)\s+-\s+(.+?)\)\s*$")
@@ -96,10 +78,6 @@ _OPTION_MAP: dict[str, str] = {
     "DIVIDEND": "IDCW",  # old name, normalised
     "BONUS": "Bonus",
 }
-_PLAN_SPLIT_RE = re.compile(
-    r"\s*[-–]\s*(Direct|Regular|Retail|Institutional|Growth|IDCW|Dividend|Bonus)\b.*$",
-    re.IGNORECASE,
-)
 
 # ----------------------------------------------------------------
 # Logging
@@ -204,8 +182,7 @@ def parse_plan_option(name: str) -> tuple[str, str | None, str | None]:
     upper = name.upper()
     plan = next((v for k, v in _PLAN_MAP.items() if k in upper), None)
     option = next((v for k, v in _OPTION_MAP.items() if k in upper), None)
-    base = _PLAN_SPLIT_RE.split(name, maxsplit=1)[0].strip().rstrip("-– ").strip()
-    return base, plan, option
+    return base_fund_name(name), plan, option
 
 
 # ----------------------------------------------------------------
@@ -530,29 +507,11 @@ def load_dim_investor(
 
     Returns {investor_id: investor_key} map.
     """
-    rng = np.random.default_rng(INVESTOR_SEED)
-    n = len(investor_ids)
-
-    cities_arr = rng.choice(CITIES, size=n)
-    states_arr = np.array([CITIES_STATES[c] for c in cities_arr])
-    age_arr = rng.choice(AGE_GROUPS, size=n, p=AGE_WEIGHTS)
-    risk_arr = rng.choice(RISK_PROFILES, size=n, p=RISK_WEIGHTS)
-    seg_arr = rng.choice(SEGMENTS, size=n, p=SEGMENT_WEIGHTS)
-    # 95% KYC-compliant for realistic Indian MF universe
-    kyc_arr = rng.random(size=n) < 0.95
-
-    records = [
-        (
-            investor_ids[i],
-            age_arr[i],
-            cities_arr[i],
-            states_arr[i],
-            risk_arr[i],
-            seg_arr[i],
-            bool(kyc_arr[i]),
-        )
-        for i in range(n)
+    people = synthetic_investors(investor_ids)
+    columns = [
+        "investor_id", "age_group", "city", "state", "risk_profile", "investor_segment", "kyc_status",
     ]
+    records = df_to_records(people[columns])
 
     with conn.cursor() as cur:
         execute_values(cur, _UPSERT_DIM_INVESTOR, records, page_size=BATCH_SIZE)

@@ -120,7 +120,7 @@ Do not bring up this pattern more than once per session. The user has acknowledg
 
 - **OS:** Windows 11
 - **Python:** 3.11+ in venv at `./venv/`
-- **DB:** Not required for the app, which can run from `data/app/`. Older ETL scripts expect PostgreSQL (`mf_analytics`).
+- **DB:** Not required for the app, which reads `data/marts/` and `data/app/`. Older ETL scripts expect PostgreSQL (`mf_analytics`).
 - **Secrets:** `.env` file (gitignored). Template in `.env.example`.
 
 ---

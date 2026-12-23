@@ -709,7 +709,7 @@ def main() -> None:
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     shortlist.round(6).to_csv(OUTPUT_DIR / "shortlist.csv", index_label="scheme_code")
-    wf.round(4).to_csv(OUTPUT_DIR / "walk_forward.csv", index=False)
+    wf.round(6).to_csv(OUTPUT_DIR / "walk_forward.csv", index=False)
     (OUTPUT_DIR / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
     logger.info("Funnel: %s", summary["funnel"])

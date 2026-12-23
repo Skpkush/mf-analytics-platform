@@ -15,7 +15,8 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 from scripts.analytics import build_metrics_manifest as manifest_builder  # noqa: E402
 from scripts.analytics import moderate_risk_shortlist as shortlist  # noqa: E402
-from scripts.etl.build_app_snapshot import drop_bad_ticks, risk_tier  # noqa: E402
+from scripts.etl.fund_labels import risk_tier  # noqa: E402
+from scripts.transformation.adjust_nav import drop_bad_ticks  # noqa: E402
 
 
 @pytest.mark.parametrize(

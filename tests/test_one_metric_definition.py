@@ -15,7 +15,7 @@ from scripts.analytics.metrics_market import compute_beta_alpha
 from scripts.analytics.metrics_returns import compute_returns_for_fund
 from scripts.analytics.metrics_risk import compute_risk_for_fund
 from scripts.analytics.metrics_risk_adjusted import compute_risk_adjusted_for_fund
-from scripts.etl.build_app_snapshot import build_performance
+from scripts.etl.build_marts import build_fct_fund_metrics, combine_navs, fund_key
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "streamlit"))
@@ -110,11 +110,18 @@ def test_app_data_has_no_ratios_for_the_liquid_etf() -> None:
         })
         for code, nav in series.items()
     ])
-    perf = build_performance(yahoo).set_index("scheme_code")
-    ratios = ["sharpe_ratio", "sortino_ratio", "treynor_ratio"]
+    amfi = pd.DataFrame(columns=["scheme_code", "date", "nav_adj", "quality_flag"])
+    funds = pd.DataFrame({"scheme_name": pd.Series(names), "category": ""})
+    latest = pd.DataFrame(index=funds.index)
+    navs = combine_navs(amfi, yahoo)
+    navs = navs.astype({"date": "datetime64[us]", "nav_adj": float})
+    perf = build_fct_fund_metrics(navs, funds, latest, series["^NSEI"])
+    perf.index = perf["fund_key"].map({fund_key(code): code for code in names})
+    ratios = ["sharpe", "sortino", "treynor"]
     assert perf.loc["LIQUIDBEES.NS", ratios].isna().all()
     assert perf.loc["NIFTYBEES.NS", ratios].notna().all()
-    assert perf.loc["^NSEI", "beta"] == 1
+    assert perf.loc["^NSEI", "beta"] == pytest.approx(1)
+    assert not perf["is_metric_eligible"].any()
 
 
 def test_app_mix_chart_uses_the_average_rbi_rate() -> None:
