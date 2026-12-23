@@ -39,34 +39,30 @@ log = logging.getLogger("azure_etl")
 
 # Import pure-computation helpers (no DB calls in these functions).
 # Their module-level load_dotenv / basicConfig are no-ops here.
-from scripts.etl.load_dimensions import (          # noqa: E402
-    build_date_spine, parse_category,
-    _make_short_name, _build_amfi_fund_records, _build_yahoo_fund_records,
-    CITIES_STATES, CITIES, AGE_GROUPS, AGE_WEIGHTS,
-    RISK_PROFILES, RISK_WEIGHTS, SEGMENTS, SEGMENT_WEIGHTS, INVESTOR_SEED,
-)
-from scripts.etl.load_facts import make_txn_hash, derive_fact_sip   # noqa: E402
-from scripts.analytics.metrics_returns import (                       # noqa: E402
-    compute_returns_for_fund,
-    validate_results as val_returns,
-    print_summary as prt_returns,
-)
-from scripts.analytics.metrics_risk import (                          # noqa: E402
-    compute_risk_for_fund,
-    validate_results as val_risk,
-    print_summary as prt_risk,
-)
-from scripts.analytics.metrics_market import (                        # noqa: E402
-    compute_beta_alpha,
-    validate_results as val_market,
-    print_summary as prt_market,
+from scripts.analytics.metrics_market import (  # noqa: E402
     BENCHMARK_CODE,
+    compute_beta_alpha,
 )
-from scripts.analytics.metrics_risk_adjusted import (                 # noqa: E402
-    compute_risk_adjusted_for_fund,
-    validate_results as val_risk_adj,
-    print_summary as prt_risk_adj,
+from scripts.analytics.metrics_market import print_summary as prt_market  # noqa: E402
+from scripts.analytics.metrics_market import validate_results as val_market  # noqa: E402
+from scripts.analytics.metrics_returns import compute_returns_for_fund  # noqa: E402
+from scripts.analytics.metrics_returns import print_summary as prt_returns  # noqa: E402
+from scripts.analytics.metrics_returns import validate_results as val_returns  # noqa: E402
+from scripts.analytics.metrics_risk import compute_risk_for_fund  # noqa: E402
+from scripts.analytics.metrics_risk import print_summary as prt_risk  # noqa: E402
+from scripts.analytics.metrics_risk import validate_results as val_risk  # noqa: E402
+from scripts.analytics.metrics_risk_adjusted import compute_risk_adjusted_for_fund  # noqa: E402
+from scripts.analytics.metrics_risk_adjusted import print_summary as prt_risk_adj  # noqa: E402
+from scripts.analytics.metrics_risk_adjusted import validate_results as val_risk_adj  # noqa: E402
+from scripts.etl.load_dimensions import (  # noqa: E402
+    _build_amfi_fund_records,
+    _build_yahoo_fund_records,
+    _make_short_name,
+    build_date_spine,
+    parse_category,
 )
+from scripts.etl.load_facts import derive_fact_sip, make_txn_hash  # noqa: E402
+from scripts.etl.synthetic_investors import synthetic_investors  # noqa: E402
 
 BATCH = 2_000
 
@@ -213,18 +209,11 @@ def _load_dim_investor(
     conn: pyodbc.Connection,
     investor_ids: list[str],
 ) -> dict[str, int]:
-    rng = np.random.default_rng(INVESTOR_SEED)
-    n   = len(investor_ids)
-    cities = rng.choice(CITIES, size=n)
-    states = [CITIES_STATES[c] for c in cities]
-    ages   = rng.choice(AGE_GROUPS,   size=n, p=AGE_WEIGHTS)
-    risks  = rng.choice(RISK_PROFILES, size=n, p=RISK_WEIGHTS)
-    segs   = rng.choice(SEGMENTS,      size=n, p=SEGMENT_WEIGHTS)
-    kycs   = (rng.random(size=n) < 0.95).astype(int)
+    people = synthetic_investors(investor_ids)
     records = [
-        (investor_ids[i], str(ages[i]), str(cities[i]), str(states[i]),
-         str(risks[i]), str(segs[i]), int(kycs[i]))
-        for i in range(n)
+        (row.investor_id, str(row.age_group), str(row.city), str(row.state),
+         str(row.risk_profile), str(row.investor_segment), int(row.kyc_status))
+        for row in people.itertuples()
     ]
     sql = """INSERT INTO dbo.Dim_Investor
         (investor_id, age_group, city, state, risk_profile, investor_segment, kyc_status)

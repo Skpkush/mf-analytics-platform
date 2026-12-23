@@ -78,7 +78,7 @@ def main() -> None:
         print(f"\n-- Deploying dbo.{view_name} ...")
         try:
             cursor.execute(ddl)
-            print(f"   OK")
+            print("   OK")
         except Exception as exc:
             print(f"   FAILED: {exc}", file=sys.stderr)
             conn.close()
@@ -91,7 +91,7 @@ def main() -> None:
         if dupes:
             print(f"   WARNING -- duplicate columns: {set(dupes)}", file=sys.stderr)
         else:
-            print(f"   No duplicate columns. View is clean.")
+            print("   No duplicate columns. View is clean.")
 
     conn.close()
     print("\nDone.")

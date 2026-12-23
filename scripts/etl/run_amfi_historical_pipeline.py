@@ -22,7 +22,6 @@ import argparse
 import logging
 import os
 import sys
-import time
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -51,10 +50,10 @@ logging.basicConfig(
 log = logging.getLogger("amfi_hist")
 
 # Import pure-computation helpers
-from scripts.analytics.metrics_returns import compute_returns_for_fund
-from scripts.analytics.metrics_risk import compute_risk_for_fund
-from scripts.analytics.metrics_market import compute_beta_alpha, BENCHMARK_CODE
-from scripts.analytics.metrics_risk_adjusted import compute_risk_adjusted_for_fund
+from scripts.analytics.metrics_market import BENCHMARK_CODE, compute_beta_alpha  # noqa: E402
+from scripts.analytics.metrics_returns import compute_returns_for_fund  # noqa: E402
+from scripts.analytics.metrics_risk import compute_risk_for_fund  # noqa: E402
+from scripts.analytics.metrics_risk_adjusted import compute_risk_adjusted_for_fund  # noqa: E402
 
 BATCH_INSERT  = 5_000
 BATCH_METRICS = 500   # funds to load NAV series for at once
@@ -134,10 +133,8 @@ def check_db_size(conn: pyodbc.Connection) -> float:
 # ── Step 2: fetch AMFI historical ─────────────────────────────────────────────
 def fetch_amfi_historical(start_date: datetime, end_date: datetime) -> pd.DataFrame:
     """Chunk requests to AMFI historical endpoint (90-day chunks, 2s sleep)."""
-    from scripts.ingestion.fetch_amfi_nav import (
-        fetch_amfi_historical as _fetch,
-        save_parquet,
-    )
+    from scripts.ingestion.fetch_amfi_nav import fetch_amfi_historical as _fetch
+    from scripts.ingestion.fetch_amfi_nav import save_parquet
     df = _fetch(start_date, end_date, chunk_days=90)
     if df is None or df.empty:
         raise RuntimeError("AMFI historical fetch returned no data")
@@ -335,7 +332,7 @@ def compute_and_insert_metrics(
         log.info(f"  Updated {len(beta_records):,} rows (beta/alpha)")
 
     # -- pass 3: risk-adjusted (sharpe, sortino, treynor) --
-    log.info(f"  Computing risk-adjusted metrics ...")
+    log.info("  Computing risk-adjusted metrics ...")
     ra_records: list[tuple] = []
     for fk, (sc, series) in nav_data.items():
         if fk not in fund_meta:
@@ -426,7 +423,7 @@ def main() -> None:
 
     # ── Step 7: Compute + insert metrics ─────────────────────────────────
     log.info("\nSTEP 7 — COMPUTE METRICS")
-    n_returns = compute_and_insert_metrics(conn, nav_data, date_map)
+    compute_and_insert_metrics(conn, nav_data, date_map)
 
     # ── Final summary ─────────────────────────────────────────────────────
     elapsed = (datetime.now() - t0).total_seconds()

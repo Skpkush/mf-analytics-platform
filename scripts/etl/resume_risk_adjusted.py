@@ -37,7 +37,7 @@ logging.basicConfig(
 )
 log = logging.getLogger("resume_ra")
 
-from scripts.analytics.metrics_risk_adjusted import compute_risk_adjusted_for_fund
+from scripts.analytics.metrics_risk_adjusted import compute_risk_adjusted_for_fund  # noqa: E402
 
 BATCH = 2_000
 _MAX = 99999.9999   # NUMERIC(10,4) safe cap
