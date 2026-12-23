@@ -72,3 +72,9 @@ def test_missing_column_is_refused(tmp_path: Path) -> None:
 
 def test_project_file_has_the_right_columns() -> None:
     assert list(pd.read_csv(rf.RATE_FILE).columns) == rf.COLUMNS
+
+
+def test_project_rates_load_and_cover_the_nav_history() -> None:
+    rates = rf.load_rates()
+    assert rates["effective_date"].iloc[0] <= pd.Timestamp("2021-05-31")
+    assert rates["source_url"].str.startswith("https://www.rbi.org.in/").all()
