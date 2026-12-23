@@ -1,72 +1,72 @@
 scheme_code,group,as_of_date,scheme_name,return_1y,group_median,gap_to_group,split_adjusted,suggestion,decision,decision_note
-150714,Gold,2026-05-27,UTI Gold ETF Fund of Fund - Direct Plan - Growth Option,0.6261,0.6155,0.0106,False,real: matches its group,,
-115132,Gold,2026-05-27,Quantum Gold Savings Fund - Direct Plan Growth Option,0.6257,0.6155,0.0102,False,real: matches its group,,
-120546,Gold,2026-05-27,Aditya Birla Sun Life Gold Fund - Growth - Direct Plan,0.6253,0.6155,0.0098,False,real: matches its group,,
-120685,Gold,2026-05-27,ICICI Prudential Gold ETF FOF - Direct Plan - Growth,0.6244,0.6155,0.0089,False,real: matches its group,,
-119788,Gold,2026-05-27,SBI GOLD FUND- DIRECT PLAN - GROWTH,0.624,0.6155,0.0085,False,real: matches its group,,
-153011,Gold,2026-05-27,Zerodha Gold ETF FoF-Direct Plan - Growth Option,0.6228,0.6155,0.0073,False,real: matches its group,,
-152183,Gold,2026-05-27,DSP Gold ETF Fund of Fund - Direct - Growth,0.6215,0.6155,0.0059,False,real: matches its group,,
-112368,Gold,2026-05-27,Invesco India Gold Exchange Traded Fund,0.621,0.6155,0.0055,True,real: matches its group,,
-115676,Gold,2026-05-27,SBI GOLD FUND REGULAR PLAN - GROWTH,0.6208,0.6155,0.0053,False,real: matches its group,,
-119781,Gold,2026-05-27,Kotak Gold Fund Growth - Direct,0.6206,0.6155,0.0051,False,real: matches its group,,
-116796,Gold,2026-05-27,Aditya Birla Sun Life Gold Fund-Growth,0.6202,0.6155,0.0047,False,real: matches its group,,
-150715,Gold,2026-05-27,UTI Gold ETF Fund of Fund - Regular Plan - Growth Opton,0.62,0.6155,0.0044,False,real: matches its group,,
-151961,Gold,2026-05-27,LIC MF Gold Exchange Traded Fund,0.6194,0.6155,0.0039,True,real: matches its group,,
-118663,Gold,2026-05-27,Nippon India Gold Savings Fund - Direct Plan Growth Plan - Growth Option,0.619,0.6155,0.0035,False,real: matches its group,,
-141064,Gold,2026-05-27,Quantum Gold Savings Fund - Regular Plan Growth Option,0.6189,0.6155,0.0033,False,real: matches its group,,
-115833,Gold,2026-05-27,ICICI Prudential Gold ETF FOF - Growth,0.6185,0.6155,0.003,False,real: matches its group,,
-115127,Gold,2026-05-27,Aditya Birla Sun Life Gold ETF,0.6183,0.6155,0.0027,True,real: matches its group,,
-120473,Gold,2026-05-27,Axis Gold Fund - Direct Plan - Growth option,0.618,0.6155,0.0025,False,real: matches its group,,
-115934,Gold,2026-05-27,HDFC Gold ETF Fund of Fund - Growth Option,0.6178,0.6155,0.0022,False,real: matches its group,,
-113076,Gold,2026-05-27,ICICI Prudential Gold ETF,0.6175,0.6155,0.002,False,real: matches its group,,
-152476,Gold,2026-05-27,Zerodha Gold ETF,0.617,0.6155,0.0015,False,real: matches its group,,
-106193,Gold,2026-05-27,KOTAK GOLD ETF,0.6162,0.6155,0.0007,True,real: matches its group,,
-105463,Gold,2026-05-27,UTI GOLD Exchange Traded Fund,0.6158,0.6155,0.0003,False,real: matches its group,,
-113049,Gold,2026-05-27,HDFC Gold ETF - Growth Option,0.6157,0.6155,0.0002,False,real: matches its group,,
-151737,Gold,2026-05-27,DSP Gold ETF,0.6156,0.6155,0.0001,False,real: matches its group,,
-152182,Gold,2026-05-27,DSP Gold ETF Fund of Fund - Regular - Growth,0.6155,0.6155,0.0,False,real: matches its group,,
-153007,Gold,2026-05-27,Mirae Asset Gold ETF Fund of Fund - Direct Plan - Growth,0.6155,0.6155,-0.0,False,real: matches its group,,
-114616,Gold,2026-05-27,Nippon India Gold Savings Fund-Growth plan- Growth Option,0.6155,0.6155,-0.0,False,real: matches its group,,
-114758,Gold,2026-05-27,Kotak Gold Fund Growth,0.6152,0.6155,-0.0004,False,real: matches its group,,
-107693,Gold,2026-05-27,Quantum Gold Fund,0.6146,0.6155,-0.0009,True,real: matches its group,,
-113434,Gold,2026-05-27,Axis Gold ETF,0.6144,0.6155,-0.0011,False,real: matches its group,,
-151416,Gold,2026-05-27,Mirae Asset Gold ETF,0.6144,0.6155,-0.0012,False,real: matches its group,,
-111954,Gold,2026-05-27,SBI Gold ETF,0.614,0.6155,-0.0015,True,real: matches its group,,
-152284,Gold,2026-05-27,Tata Gold Exchange Traded Fund,0.6134,0.6155,-0.0021,False,real: matches its group,,
-140088,Gold,2026-05-27,Nippon India ETF Gold BeES,0.6129,0.6155,-0.0026,False,real: matches its group,,
-115897,Gold,2026-05-27,Axis Gold Fund - Regular Plan - Growth Option,0.6129,0.6155,-0.0026,False,real: matches its group,,
-151974,Gold,2026-05-27,LIC MF Gold ETF Fund of Fund-Direct Plan-Growth,0.6108,0.6155,-0.0048,False,real: matches its group,,
-152193,Gold,2026-05-27,Edelweiss Gold ETF,0.6107,0.6155,-0.0049,False,real: matches its group,,
-152231,Gold,2026-05-27,Baroda BNP Paribas Gold ETF,0.6099,0.6155,-0.0056,False,real: matches its group,,
-153337,Gold,2026-05-27,Union Gold ETF,0.6088,0.6155,-0.0067,False,real: matches its group,,
-152957,Gold,2026-05-27,Groww Gold ETF,0.6083,0.6155,-0.0072,True,real: matches its group,,
-153009,Gold,2026-05-27,Mirae Asset Gold ETF Fund of Fund - Regular Plan - Growth,0.6063,0.6155,-0.0092,False,real: matches its group,,
-151973,Gold,2026-05-27,LIC MF Gold ETF Fund of Fund-Regular Plan-Growth,0.6054,0.6155,-0.0101,False,real: matches its group,,
-120531,Gold,2026-05-27,Invesco India Gold ETF Fund of Fund - Direct Plan - Growth,0.6053,0.6155,-0.0102,False,real: matches its group,,
-153357,Gold,2026-05-27,360 ONE Gold ETF,0.6042,0.6155,-0.0114,False,real: matches its group,,
-152287,Gold,2026-05-27,Tata Gold ETF Fund of Fund Direct Plan Growth Option,0.6019,0.6155,-0.0136,False,real: matches its group,,
-152980,Gold,2026-05-27,Groww Gold ETF FOF - DIRECT - GROWTH,0.5999,0.6155,-0.0157,False,real: matches its group,,
-116077,Gold,2026-05-27,Invesco India Gold ETF Fund of Fund - Regular Plan - Growth,0.5996,0.6155,-0.0159,False,real: matches its group,,
-152290,Gold,2026-05-27,Tata Gold ETF Fund of Fund Regular Plan Growth Option,0.5961,0.6155,-0.0194,False,real: matches its group,,
-153340,Gold,2026-05-27,Union Gold ETF Fund of Fund - Direct Plan - Growth Option,0.5952,0.6155,-0.0203,False,real: matches its group,,
-153006,Gold,2026-05-27,Groww Gold ETF FOF - REGULAR - GROWTH,0.5948,0.6155,-0.0207,False,real: matches its group,,
-153338,Gold,2026-05-27,Union Gold ETF Fund of Fund - Regular Plan - Growth Option,0.591,0.6155,-0.0246,False,real: matches its group,,
-150581,Gold and silver,2026-05-27,Edelweiss Gold and Silver ETF FOF - Direct Plan - Growth,1.1123,1.1083,0.004,False,real: matches its group,,
-150579,Gold and silver,2026-05-27,Edelweiss Gold and Silver ETF FOF - Regular Plan - Growth,1.1043,1.1083,-0.004,False,real: matches its group,,
+150714,Gold,2026-05-27,UTI Gold ETF Fund of Fund - Direct Plan - Growth Option,0.6261,0.6155,0.0106,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+115132,Gold,2026-05-27,Quantum Gold Savings Fund - Direct Plan Growth Option,0.6257,0.6155,0.0102,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+120546,Gold,2026-05-27,Aditya Birla Sun Life Gold Fund - Growth - Direct Plan,0.6253,0.6155,0.0098,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+120685,Gold,2026-05-27,ICICI Prudential Gold ETF FOF - Direct Plan - Growth,0.6244,0.6155,0.0089,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+119788,Gold,2026-05-27,SBI GOLD FUND- DIRECT PLAN - GROWTH,0.624,0.6155,0.0085,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+153011,Gold,2026-05-27,Zerodha Gold ETF FoF-Direct Plan - Growth Option,0.6228,0.6155,0.0073,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+152183,Gold,2026-05-27,DSP Gold ETF Fund of Fund - Direct - Growth,0.6215,0.6155,0.0059,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+112368,Gold,2026-05-27,Invesco India Gold Exchange Traded Fund,0.621,0.6155,0.0055,True,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+115676,Gold,2026-05-27,SBI GOLD FUND REGULAR PLAN - GROWTH,0.6208,0.6155,0.0053,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+119781,Gold,2026-05-27,Kotak Gold Fund Growth - Direct,0.6206,0.6155,0.0051,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+116796,Gold,2026-05-27,Aditya Birla Sun Life Gold Fund-Growth,0.6202,0.6155,0.0047,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+150715,Gold,2026-05-27,UTI Gold ETF Fund of Fund - Regular Plan - Growth Opton,0.62,0.6155,0.0044,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+151961,Gold,2026-05-27,LIC MF Gold Exchange Traded Fund,0.6194,0.6155,0.0039,True,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+118663,Gold,2026-05-27,Nippon India Gold Savings Fund - Direct Plan Growth Plan - Growth Option,0.619,0.6155,0.0035,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+141064,Gold,2026-05-27,Quantum Gold Savings Fund - Regular Plan Growth Option,0.6189,0.6155,0.0033,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+115833,Gold,2026-05-27,ICICI Prudential Gold ETF FOF - Growth,0.6185,0.6155,0.003,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+115127,Gold,2026-05-27,Aditya Birla Sun Life Gold ETF,0.6183,0.6155,0.0027,True,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+120473,Gold,2026-05-27,Axis Gold Fund - Direct Plan - Growth option,0.618,0.6155,0.0025,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+115934,Gold,2026-05-27,HDFC Gold ETF Fund of Fund - Growth Option,0.6178,0.6155,0.0022,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+113076,Gold,2026-05-27,ICICI Prudential Gold ETF,0.6175,0.6155,0.002,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+152476,Gold,2026-05-27,Zerodha Gold ETF,0.617,0.6155,0.0015,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+106193,Gold,2026-05-27,KOTAK GOLD ETF,0.6162,0.6155,0.0007,True,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+105463,Gold,2026-05-27,UTI GOLD Exchange Traded Fund,0.6158,0.6155,0.0003,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+113049,Gold,2026-05-27,HDFC Gold ETF - Growth Option,0.6157,0.6155,0.0002,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+151737,Gold,2026-05-27,DSP Gold ETF,0.6156,0.6155,0.0001,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+152182,Gold,2026-05-27,DSP Gold ETF Fund of Fund - Regular - Growth,0.6155,0.6155,0.0,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+153007,Gold,2026-05-27,Mirae Asset Gold ETF Fund of Fund - Direct Plan - Growth,0.6155,0.6155,-0.0,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+114616,Gold,2026-05-27,Nippon India Gold Savings Fund-Growth plan- Growth Option,0.6155,0.6155,-0.0,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+114758,Gold,2026-05-27,Kotak Gold Fund Growth,0.6152,0.6155,-0.0004,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+107693,Gold,2026-05-27,Quantum Gold Fund,0.6146,0.6155,-0.0009,True,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+113434,Gold,2026-05-27,Axis Gold ETF,0.6144,0.6155,-0.0011,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+151416,Gold,2026-05-27,Mirae Asset Gold ETF,0.6144,0.6155,-0.0012,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+111954,Gold,2026-05-27,SBI Gold ETF,0.614,0.6155,-0.0015,True,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+152284,Gold,2026-05-27,Tata Gold Exchange Traded Fund,0.6134,0.6155,-0.0021,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+140088,Gold,2026-05-27,Nippon India ETF Gold BeES,0.6129,0.6155,-0.0026,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+115897,Gold,2026-05-27,Axis Gold Fund - Regular Plan - Growth Option,0.6129,0.6155,-0.0026,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+151974,Gold,2026-05-27,LIC MF Gold ETF Fund of Fund-Direct Plan-Growth,0.6108,0.6155,-0.0048,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+152193,Gold,2026-05-27,Edelweiss Gold ETF,0.6107,0.6155,-0.0049,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+152231,Gold,2026-05-27,Baroda BNP Paribas Gold ETF,0.6099,0.6155,-0.0056,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+153337,Gold,2026-05-27,Union Gold ETF,0.6088,0.6155,-0.0067,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+152957,Gold,2026-05-27,Groww Gold ETF,0.6083,0.6155,-0.0072,True,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+153009,Gold,2026-05-27,Mirae Asset Gold ETF Fund of Fund - Regular Plan - Growth,0.6063,0.6155,-0.0092,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+151973,Gold,2026-05-27,LIC MF Gold ETF Fund of Fund-Regular Plan-Growth,0.6054,0.6155,-0.0101,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+120531,Gold,2026-05-27,Invesco India Gold ETF Fund of Fund - Direct Plan - Growth,0.6053,0.6155,-0.0102,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+153357,Gold,2026-05-27,360 ONE Gold ETF,0.6042,0.6155,-0.0114,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+152287,Gold,2026-05-27,Tata Gold ETF Fund of Fund Direct Plan Growth Option,0.6019,0.6155,-0.0136,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+152980,Gold,2026-05-27,Groww Gold ETF FOF - DIRECT - GROWTH,0.5999,0.6155,-0.0157,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+116077,Gold,2026-05-27,Invesco India Gold ETF Fund of Fund - Regular Plan - Growth,0.5996,0.6155,-0.0159,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+152290,Gold,2026-05-27,Tata Gold ETF Fund of Fund Regular Plan Growth Option,0.5961,0.6155,-0.0194,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+153340,Gold,2026-05-27,Union Gold ETF Fund of Fund - Direct Plan - Growth Option,0.5952,0.6155,-0.0203,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+153006,Gold,2026-05-27,Groww Gold ETF FOF - REGULAR - GROWTH,0.5948,0.6155,-0.0207,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+153338,Gold,2026-05-27,Union Gold ETF Fund of Fund - Regular Plan - Growth Option,0.591,0.6155,-0.0246,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+150581,Gold and silver,2026-05-27,Edelweiss Gold and Silver ETF FOF - Direct Plan - Growth,1.1123,1.1083,0.004,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+150579,Gold and silver,2026-05-27,Edelweiss Gold and Silver ETF FOF - Regular Plan - Growth,1.1043,1.1083,-0.004,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
 145552,Nasdaq and US,2026-05-27,Motilal Oswal Nasdaq 100 Fund of Fund- Direct Plan Growth,0.8549,0.568,0.2868,False,look closer,,
 145551,Nasdaq and US,2026-05-27,Motilal Oswal Nasdaq 100 Fund of Fund- Regular Plan Growth,0.8478,0.568,0.2798,False,look closer,,
-149438,Nasdaq and US,2026-05-27,Motilal Oswal Nasdaq Q50 ETF,0.6588,0.568,0.0907,False,real: matches its group,,
-148662,Nasdaq and US,2026-05-27,Kotak US Specific Equity Passive FOF- Direct Plan - Growth,0.5739,0.568,0.0059,False,real: matches its group,,
-149910,Nasdaq and US,2026-05-27,Navi NASDAQ100 US Specific Equity Passive FOF- Direct- Growth,0.5703,0.568,0.0022,False,real: matches its group,,
-149219,Nasdaq and US,2026-05-27,ICICI Prudential NASDAQ 100 Index Fund - Direct Plan - Growth,0.5684,0.568,0.0004,False,real: matches its group,,
-148661,Nasdaq and US,2026-05-27,Kotak US Specific Equity Passive FOF - Regular Plan - Growth,0.5681,0.568,0.0,False,real: matches its group,,
-149911,Nasdaq and US,2026-05-27,Navi NASDAQ100 US Specific Equity Passive FOF- Regular- Growth,0.568,0.568,-0.0,False,real: matches its group,,
-149291,Nasdaq and US,2026-05-27,Aditya Birla Sun Life US Equity Passive FOF-Direct-Growth,0.5675,0.568,-0.0006,False,real: matches its group,,
-114984,Nasdaq and US,2026-05-27,Motilal Oswal Nasdaq 100 ETF (MOFN100),0.5671,0.568,-0.0009,True,real: matches its group,,
-150751,Nasdaq and US,2026-05-27,Axis NASDAQ 100 US Specific Equity Passive FOF - Direct Plan - Growth,0.5634,0.568,-0.0046,False,real: matches its group,,
-149290,Nasdaq and US,2026-05-27,Aditya Birla Sun Life US Equity Passive FOF-Regular Growth,0.5622,0.568,-0.0059,False,real: matches its group,,
-149218,Nasdaq and US,2026-05-27,ICICI Prudential NASDAQ 100 Index Fund - Growth,0.5608,0.568,-0.0072,False,real: matches its group,,
-150750,Nasdaq and US,2026-05-27,Axis NASDAQ 100 US Specific Equity Passive FOF - Regular Plan - Growth,0.5581,0.568,-0.01,False,real: matches its group,,
+149438,Nasdaq and US,2026-05-27,Motilal Oswal Nasdaq Q50 ETF,0.6588,0.568,0.0907,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+148662,Nasdaq and US,2026-05-27,Kotak US Specific Equity Passive FOF- Direct Plan - Growth,0.5739,0.568,0.0059,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+149910,Nasdaq and US,2026-05-27,Navi NASDAQ100 US Specific Equity Passive FOF- Direct- Growth,0.5703,0.568,0.0022,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+149219,Nasdaq and US,2026-05-27,ICICI Prudential NASDAQ 100 Index Fund - Direct Plan - Growth,0.5684,0.568,0.0004,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+148661,Nasdaq and US,2026-05-27,Kotak US Specific Equity Passive FOF - Regular Plan - Growth,0.5681,0.568,0.0,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+149911,Nasdaq and US,2026-05-27,Navi NASDAQ100 US Specific Equity Passive FOF- Regular- Growth,0.568,0.568,-0.0,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+149291,Nasdaq and US,2026-05-27,Aditya Birla Sun Life US Equity Passive FOF-Direct-Growth,0.5675,0.568,-0.0006,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+114984,Nasdaq and US,2026-05-27,Motilal Oswal Nasdaq 100 ETF (MOFN100),0.5671,0.568,-0.0009,True,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+150751,Nasdaq and US,2026-05-27,Axis NASDAQ 100 US Specific Equity Passive FOF - Direct Plan - Growth,0.5634,0.568,-0.0046,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+149290,Nasdaq and US,2026-05-27,Aditya Birla Sun Life US Equity Passive FOF-Regular Growth,0.5622,0.568,-0.0059,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+149218,Nasdaq and US,2026-05-27,ICICI Prudential NASDAQ 100 Index Fund - Growth,0.5608,0.568,-0.0072,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+150750,Nasdaq and US,2026-05-27,Axis NASDAQ 100 US Specific Equity Passive FOF - Regular Plan - Growth,0.5581,0.568,-0.01,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
 150595,Other overseas and thematic,2026-05-27,Mirae Asset Global Electric & Autonomous Vehicles Equity Passive FOF - Direct Plan - Growth,1.0574,0.7869,0.2704,False,look closer,,
 150594,Other overseas and thematic,2026-05-27,Mirae Asset Global Electric & Autonomous Vehicles Equity Passive FOF - Regular Plan - Growth,1.0519,0.7869,0.265,False,look closer,,
 140327,Other overseas and thematic,2026-05-27,Edelweiss Emerging Markets Opportunities Equity Offshore Fund - Direct Plan - Growth Option,0.8126,0.7869,0.0256,False,look closer,,
@@ -77,40 +77,40 @@ scheme_code,group,as_of_date,scheme_name,return_1y,group_median,gap_to_group,spl
 106441,Other overseas and thematic,2026-05-27,Kotak Global Emerging Market Overseas Equity Omni FOF- Growth,0.729,0.7869,-0.0579,False,look closer,,
 118559,Other overseas and thematic,2026-05-27,Franklin Asian Equity Fund - Direct - Growth,0.5593,0.7869,-0.2277,False,look closer,,
 106979,Other overseas and thematic,2026-05-27,Franklin Asian Equity Fund - Growth Plan,0.5463,0.7869,-0.2407,False,look closer,,
-152735,Silver,2026-05-27,SBI Silver ETF Fund of Fund- Direct Plan - Growth,1.6672,1.6324,0.0348,False,real: matches its group,,
-152733,Silver,2026-05-27,SBI Silver ETF Fund of Fund- Regular Plan - Growth,1.658,1.6324,0.0256,False,real: matches its group,,
-152285,Silver,2026-05-27,Tata Silver Exchange Traded Fund,1.6497,1.6324,0.0174,False,real: matches its group,,
-149464,Silver,2026-05-27,ICICI PRUDENTIAL SILVER ETF,1.648,1.6324,0.0156,False,real: matches its group,,
-150523,Silver,2026-05-27,DSP Silver ETF,1.6458,1.6324,0.0134,False,real: matches its group,,
-151603,Silver,2026-05-27,Kotak Silver ETF Fund of Fund - Direct Plan - Growth Option,1.6453,1.6324,0.013,False,real: matches its group,,
-149779,Silver,2026-05-27,Aditya Birla Sun Life Silver ETF,1.6441,1.6324,0.0117,False,real: matches its group,,
-150948,Silver,2026-05-27,Kotak Silver ETF,1.6417,1.6324,0.0093,True,real: matches its group,,
-153487,Silver,2026-05-27,DSP Silver ETF Fund of Fund - Direct - Growth,1.6392,1.6324,0.0068,False,real: matches its group,,
-151779,Silver,2026-05-27,Mirae Asset Silver ETF,1.6368,1.6324,0.0044,False,real: matches its group,,
-150610,Silver,2026-05-27,Axis Silver ETF,1.6364,1.6324,0.004,False,real: matches its group,,
-149758,Silver,2026-05-27,Nippon India Silver ETF,1.6363,1.6324,0.0039,False,real: matches its group,,
-150737,Silver,2026-05-27,HDFC Silver ETF Fund of Fund - Growth Option - Direct Plan,1.6362,1.6324,0.0038,False,real: matches its group,,
-151730,Silver,2026-05-27,UTI Silver Exchange Traded Fund,1.636,1.6324,0.0036,False,real: matches its group,,
-153413,Silver,2026-05-27,Zerodha Silver ETF,1.6357,1.6324,0.0034,False,real: matches its group,,
-152725,Silver,2026-05-27,SBI Silver ETF,1.6357,1.6324,0.0033,False,real: matches its group,,
-151602,Silver,2026-05-27,Kotak Silver ETF Fund of Fund - Regular Plan - Growth Option,1.6337,1.6324,0.0013,False,real: matches its group,,
-149775,Silver,2026-05-27,ICICI Prudential Silver ETF FOF - Direct Plan - Growth,1.6335,1.6324,0.0011,False,real: matches its group,,
-150556,Silver,2026-05-27,HDFC Silver ETF - Growth Option,1.6324,1.6324,0.0,False,real: matches its group,,
-152212,Silver,2026-05-27,Edelweiss Silver ETF,1.6322,1.6324,-0.0002,False,real: matches its group,,
-149780,Silver,2026-05-27,Aditya Birla Sun Life Silver ETF FOF-Direct Growth,1.6311,1.6324,-0.0013,False,real: matches its group,,
-151731,Silver,2026-05-27,UTI Silver ETF Fund of Fund - Direct Plan - Growth Option,1.6305,1.6324,-0.0019,False,real: matches its group,,
-153415,Silver,2026-05-27,360 ONE Silver ETF,1.6284,1.6324,-0.004,False,real: matches its group,,
-149760,Silver,2026-05-27,Nippon India Silver ETF FOF- Direct Plan-Growth Option,1.6281,1.6324,-0.0043,False,real: matches its group,,
-153486,Silver,2026-05-27,DSP Silver ETF Fund of Fund - Regular - Growth,1.6276,1.6324,-0.0048,False,real: matches its group,,
-150615,Silver,2026-05-27,Axis Silver Fund of Fund- Direct Plan-Growth Option,1.6271,1.6324,-0.0053,False,real: matches its group,,
-150736,Silver,2026-05-27,HDFC Silver ETF Fund of Fund - Growth Option,1.6258,1.6324,-0.0066,False,real: matches its group,,
-149783,Silver,2026-05-27,Aditya Birla Sun Life Silver ETF FOF-Regular Growth,1.6216,1.6324,-0.0108,False,real: matches its group,,
-151732,Silver,2026-05-27,UTI Silver ETF Fund of Fund - Regular Plan - Growth Option,1.6214,1.6324,-0.011,False,real: matches its group,,
-149777,Silver,2026-05-27,ICICI Prudential Silver ETF FOF - Growth,1.6208,1.6324,-0.0115,False,real: matches its group,,
-149759,Silver,2026-05-27,Nippon India Silver ETF FOF-Regular Plan- Growth Option,1.6198,1.6324,-0.0125,False,real: matches its group,,
-153524,Silver,2026-05-27,Groww Silver ETF,1.6188,1.6324,-0.0136,True,real: matches its group,,
-150617,Silver,2026-05-27,Axis Silver Fund of Fund -Regular Plan- Growth Option,1.6129,1.6324,-0.0194,False,real: matches its group,,
-152293,Silver,2026-05-27,Tata Silver ETF Fund of Fund Direct Plan Growth Option,1.5722,1.6324,-0.0602,False,real: matches its group,,
-152297,Silver,2026-05-27,Tata Silver ETF Fund of Fund Regular Plan Growth Option,1.5595,1.6324,-0.0729,False,real: matches its group,,
-153525,Silver,2026-05-27,Groww Silver ETF FOF - Direct - Growth,1.5457,1.6324,-0.0867,False,real: matches its group,,
-153527,Silver,2026-05-27,Groww Silver ETF FOF - Regular - Growth,1.5351,1.6324,-0.0973,False,real: matches its group,,
+152735,Silver,2026-05-27,SBI Silver ETF Fund of Fund- Direct Plan - Growth,1.6672,1.6324,0.0348,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+152733,Silver,2026-05-27,SBI Silver ETF Fund of Fund- Regular Plan - Growth,1.658,1.6324,0.0256,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+152285,Silver,2026-05-27,Tata Silver Exchange Traded Fund,1.6497,1.6324,0.0174,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+149464,Silver,2026-05-27,ICICI PRUDENTIAL SILVER ETF,1.648,1.6324,0.0156,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+150523,Silver,2026-05-27,DSP Silver ETF,1.6458,1.6324,0.0134,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+151603,Silver,2026-05-27,Kotak Silver ETF Fund of Fund - Direct Plan - Growth Option,1.6453,1.6324,0.013,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+149779,Silver,2026-05-27,Aditya Birla Sun Life Silver ETF,1.6441,1.6324,0.0117,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+150948,Silver,2026-05-27,Kotak Silver ETF,1.6417,1.6324,0.0093,True,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+153487,Silver,2026-05-27,DSP Silver ETF Fund of Fund - Direct - Growth,1.6392,1.6324,0.0068,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+151779,Silver,2026-05-27,Mirae Asset Silver ETF,1.6368,1.6324,0.0044,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+150610,Silver,2026-05-27,Axis Silver ETF,1.6364,1.6324,0.004,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+149758,Silver,2026-05-27,Nippon India Silver ETF,1.6363,1.6324,0.0039,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+150737,Silver,2026-05-27,HDFC Silver ETF Fund of Fund - Growth Option - Direct Plan,1.6362,1.6324,0.0038,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+151730,Silver,2026-05-27,UTI Silver Exchange Traded Fund,1.636,1.6324,0.0036,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+153413,Silver,2026-05-27,Zerodha Silver ETF,1.6357,1.6324,0.0034,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+152725,Silver,2026-05-27,SBI Silver ETF,1.6357,1.6324,0.0033,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+151602,Silver,2026-05-27,Kotak Silver ETF Fund of Fund - Regular Plan - Growth Option,1.6337,1.6324,0.0013,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+149775,Silver,2026-05-27,ICICI Prudential Silver ETF FOF - Direct Plan - Growth,1.6335,1.6324,0.0011,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+150556,Silver,2026-05-27,HDFC Silver ETF - Growth Option,1.6324,1.6324,0.0,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+152212,Silver,2026-05-27,Edelweiss Silver ETF,1.6322,1.6324,-0.0002,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+149780,Silver,2026-05-27,Aditya Birla Sun Life Silver ETF FOF-Direct Growth,1.6311,1.6324,-0.0013,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+151731,Silver,2026-05-27,UTI Silver ETF Fund of Fund - Direct Plan - Growth Option,1.6305,1.6324,-0.0019,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+153415,Silver,2026-05-27,360 ONE Silver ETF,1.6284,1.6324,-0.004,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+149760,Silver,2026-05-27,Nippon India Silver ETF FOF- Direct Plan-Growth Option,1.6281,1.6324,-0.0043,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+153486,Silver,2026-05-27,DSP Silver ETF Fund of Fund - Regular - Growth,1.6276,1.6324,-0.0048,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+150615,Silver,2026-05-27,Axis Silver Fund of Fund- Direct Plan-Growth Option,1.6271,1.6324,-0.0053,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+150736,Silver,2026-05-27,HDFC Silver ETF Fund of Fund - Growth Option,1.6258,1.6324,-0.0066,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+149783,Silver,2026-05-27,Aditya Birla Sun Life Silver ETF FOF-Regular Growth,1.6216,1.6324,-0.0108,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+151732,Silver,2026-05-27,UTI Silver ETF Fund of Fund - Regular Plan - Growth Option,1.6214,1.6324,-0.011,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+149777,Silver,2026-05-27,ICICI Prudential Silver ETF FOF - Growth,1.6208,1.6324,-0.0115,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+149759,Silver,2026-05-27,Nippon India Silver ETF FOF-Regular Plan- Growth Option,1.6198,1.6324,-0.0125,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+153524,Silver,2026-05-27,Groww Silver ETF,1.6188,1.6324,-0.0136,True,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+150617,Silver,2026-05-27,Axis Silver Fund of Fund -Regular Plan- Growth Option,1.6129,1.6324,-0.0194,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+152293,Silver,2026-05-27,Tata Silver ETF Fund of Fund Direct Plan Growth Option,1.5722,1.6324,-0.0602,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+152297,Silver,2026-05-27,Tata Silver ETF Fund of Fund Regular Plan Growth Option,1.5595,1.6324,-0.0729,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+153525,Silver,2026-05-27,Groww Silver ETF FOF - Direct - Growth,1.5457,1.6324,-0.0867,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"
+153527,Silver,2026-05-27,Groww Silver ETF FOF - Regular - Growth,1.5351,1.6324,-0.0973,False,real: matches its group,real,"Matches its group, approved in bulk on 2026-12-23"

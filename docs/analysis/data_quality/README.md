@@ -72,6 +72,7 @@ All counts are in [`summary.json`](summary.json).
 | Nasdaq and US | 14 | 56% to 85% | 2 |
 | Other overseas and thematic | 10 | 55% to 106% | 10 |
 
+- **Decisions so far:** the 103 funds that match their group are recorded as `real`, approved in bulk. The 12 marked "look closer" are still open.
 - **"Look closer"** means the fund is more than 10 points from its group's median, or its group holds unrelated funds.
 - **Motilal Oswal Nasdaq 100 Fund of Fund** returned 85%, against 57% for the NAV of the Nasdaq 100 ETF from the same AMC. That ETF's market price rose 86% on Yahoo. A likely reason is that the fund values its ETF units at market price, but this has not been checked with the AMC.
 - **23 more growth funds** passed 50% but had a NAV on fewer than 95% of Nifty trading days, so they are not compared. Most hold overseas shares, including Nippon India Taiwan Equity.
