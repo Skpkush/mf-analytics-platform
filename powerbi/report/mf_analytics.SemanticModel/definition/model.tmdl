@@ -26,5 +26,7 @@ ref table fct_plan_gap
 ref table fct_market_months
 ref table fct_fund_year
 
+ref role AMC_HDFC
+
 ref cultureInfo en-US
 

@@ -221,6 +221,7 @@ table _Measures
 	measure 'Sharpe Rank in Category' =
 			IF (
 			    [Fund Count] = 1
+			        && [Fund Houses Visible] > 1
 			        && NOT ISBLANK ( SELECTEDVALUE ( dim_fund[sub_category] ) )
 			        && NOT ISBLANK ( [Median Sharpe] ),
 			    VAR ThisFund = [Median Sharpe]
@@ -750,12 +751,15 @@ table _Measures
 
 	/// Middle fund's return in the chosen year among funds of the same asset group, category and plan type.
 	measure 'Category Median Year Return' =
-			CALCULATE (
-			    [Median Year Return],
-			    REMOVEFILTERS ( dim_fund ),
-			    VALUES ( dim_fund[asset_group] ),
-			    VALUES ( dim_fund[sub_category] ),
-			    VALUES ( dim_fund[plan_type] )
+			IF (
+			    [Fund Houses Visible] > 1,
+			    CALCULATE (
+			        [Median Year Return],
+			        REMOVEFILTERS ( dim_fund ),
+			        VALUES ( dim_fund[asset_group] ),
+			        VALUES ( dim_fund[sub_category] ),
+			        VALUES ( dim_fund[plan_type] )
+			    )
 			)
 		formatString: 0.0%;-0.0%;0.0%
 		displayFolder: Fund detail
@@ -806,7 +810,7 @@ table _Measures
 			    )
 			RETURN
 			    IF (
-			        [Fund Count] = 1 && NOT ISBLANK ( Middle ),
+			        [Fund Count] = 1 && [Fund Houses Visible] > 1 && NOT ISBLANK ( Middle ),
 			        "Middle of its category: " & FORMAT ( Middle, "0.0%" )
 			    )
 		displayFolder: Fund detail
@@ -824,7 +828,7 @@ table _Measures
 			    )
 			RETURN
 			    IF (
-			        [Fund Count] = 1 && NOT ISBLANK ( Middle ),
+			        [Fund Count] = 1 && [Fund Houses Visible] > 1 && NOT ISBLANK ( Middle ),
 			        "Middle of its category: " & FORMAT ( Middle, "0.0%" )
 			    )
 		displayFolder: Fund detail
@@ -842,7 +846,7 @@ table _Measures
 			    )
 			RETURN
 			    IF (
-			        [Fund Count] = 1 && NOT ISBLANK ( Middle ),
+			        [Fund Count] = 1 && [Fund Houses Visible] > 1 && NOT ISBLANK ( Middle ),
 			        "Middle of its category: " & FORMAT ( Middle, "0.0%" )
 			    )
 		displayFolder: Fund detail
@@ -897,6 +901,17 @@ table _Measures
 		formatString: \₹#,0
 		displayFolder: Demo (synthetic)
 		lineageTag: 8fcd2297-cb54-54f6-bcf7-ccbdd5d5cca3
+
+	/// Number of fund houses the reader is allowed to see, ignoring slicers. With one house, category comparisons are left blank.
+	measure 'Fund Houses Visible' =
+			CALCULATE (
+			    DISTINCTCOUNT ( dim_fund[amc_short_name] ),
+			    REMOVEFILTERS ( dim_fund ),
+			    dim_fund[is_benchmark] = FALSE ()
+			)
+		formatString: #,0
+		displayFolder: Fund detail
+		lineageTag: a842e544-8bbc-5bab-8ea5-057139b5c9eb
 
 	column placeholder
 		dataType: string

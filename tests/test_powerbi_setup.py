@@ -405,6 +405,53 @@ def test_ranks_skip_funds_without_a_sharpe() -> None:
     assert ranks == ["NOT ISBLANK ( [@Sharpe] ) && [@Sharpe] > ThisFund"] * 2
 
 
+def test_hdfc_role_keeps_the_indices() -> None:
+    """Without the benchmark condition, every Nifty 50 comparison goes blank for the role."""
+    role = (MODEL / "roles" / "AMC_HDFC.tmdl").read_text(encoding="utf-8")
+    rule = '[amc_short_name] = "HDFC" || [is_benchmark] = TRUE ()'
+    assert "modelPermission: read\n" in role
+    assert re.findall(r"tablePermission (\w+) = (.+)", role) == [("dim_fund", rule)]
+    assert "ref role AMC_HDFC" in (MODEL / "model.tmdl").read_text(encoding="utf-8")
+    assert rule in (GUIDE.parent / "row_level_security.md").read_text(encoding="utf-8")
+
+
+def test_security_guide_matches_the_data() -> None:
+    funds = pd.read_parquet(MARTS / "dim_fund.parquet")
+    metrics = pd.read_parquet(MARTS / "fct_fund_metrics.parquet").merge(funds, on="fund_key")
+    usable = metrics[metrics["is_metric_eligible"] & ~metrics["is_benchmark"]]
+    hdfc = funds[funds["amc_short_name"] == "HDFC"]
+    shortlist = pd.read_parquet(MARTS / "fct_shortlist.parquet")
+    holdings = pd.read_parquet(MARTS / "fct_holdings_demo.parquet")
+
+    def seen(table: pd.DataFrame) -> pd.DataFrame:
+        return table[table["fund_key"].isin(hdfc["fund_key"])]
+
+    indices = int(funds["is_benchmark"].sum())
+    investors = holdings["investor_key"].nunique()
+    text = (GUIDE.parent / "row_level_security.md").read_text(encoding="utf-8")
+    for row in (
+        f"usable figures | {len(usable):,} | {len(seen(usable))} |",
+        f"Indices | {indices} | {indices} |",
+        f"Shortlist table | {len(shortlist)} | {len(seen(shortlist))} |",
+        f"(synthetic) | {investors} | {seen(holdings)['investor_key'].nunique()} |",
+    ):
+        assert row in text
+    assert seen(usable).loc[lambda t: t["sector"] == "Healthcare", "cagr_3y"].isna().all()
+
+
+def test_category_comparisons_need_more_than_one_house() -> None:
+    model = (MODEL / "tables" / "_Measures.tmdl").read_text(encoding="utf-8")
+    for name in (
+        "Sharpe Rank in Category",
+        "Category Median Year Return",
+        "Category Text 3Y Return",
+        "Category Text Worst Fall",
+        "Category Text Volatility",
+    ):
+        body = model.split(f"measure '{name}' =")[1].split("displayFolder")[0]
+        assert "[Fund Houses Visible] > 1" in body
+
+
 def test_theme_copies_match() -> None:
     name = "theme_mf_analytics.json"
     copy = REPORT / "StaticResources" / "RegisteredResources" / name

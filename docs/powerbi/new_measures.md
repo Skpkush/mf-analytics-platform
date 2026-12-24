@@ -442,6 +442,7 @@ Rank by Sharpe among funds with the same asset group, sub-category and plan type
 Sharpe Rank in Category =
 IF (
     [Fund Count] = 1
+        && [Fund Houses Visible] > 1
         && NOT ISBLANK ( SELECTEDVALUE ( dim_fund[sub_category] ) )
         && NOT ISBLANK ( [Median Sharpe] ),
     VAR ThisFund = [Median Sharpe]
@@ -795,18 +796,34 @@ RETURN
 
 ## Fund detail
 
+### Fund Houses Visible
+
+Number of fund houses the reader is allowed to see, ignoring slicers. With one house, category comparisons are left blank.
+
+```dax
+Fund Houses Visible =
+CALCULATE (
+    DISTINCTCOUNT ( dim_fund[amc_short_name] ),
+    REMOVEFILTERS ( dim_fund ),
+    dim_fund[is_benchmark] = FALSE ()
+)
+```
+
 ### Category Median Year Return
 
 Middle fund's return in the chosen year among funds of the same asset group, category and plan type.
 
 ```dax
 Category Median Year Return =
-CALCULATE (
-    [Median Year Return],
-    REMOVEFILTERS ( dim_fund ),
-    VALUES ( dim_fund[asset_group] ),
-    VALUES ( dim_fund[sub_category] ),
-    VALUES ( dim_fund[plan_type] )
+IF (
+    [Fund Houses Visible] > 1,
+    CALCULATE (
+        [Median Year Return],
+        REMOVEFILTERS ( dim_fund ),
+        VALUES ( dim_fund[asset_group] ),
+        VALUES ( dim_fund[sub_category] ),
+        VALUES ( dim_fund[plan_type] )
+    )
 )
 ```
 
@@ -865,7 +882,7 @@ VAR Middle =
     )
 RETURN
     IF (
-        [Fund Count] = 1 && NOT ISBLANK ( Middle ),
+        [Fund Count] = 1 && [Fund Houses Visible] > 1 && NOT ISBLANK ( Middle ),
         "Middle of its category: " & FORMAT ( Middle, "0.0%" )
     )
 ```
@@ -886,7 +903,7 @@ VAR Middle =
     )
 RETURN
     IF (
-        [Fund Count] = 1 && NOT ISBLANK ( Middle ),
+        [Fund Count] = 1 && [Fund Houses Visible] > 1 && NOT ISBLANK ( Middle ),
         "Middle of its category: " & FORMAT ( Middle, "0.0%" )
     )
 ```
@@ -907,7 +924,7 @@ VAR Middle =
     )
 RETURN
     IF (
-        [Fund Count] = 1 && NOT ISBLANK ( Middle ),
+        [Fund Count] = 1 && [Fund Houses Visible] > 1 && NOT ISBLANK ( Middle ),
         "Middle of its category: " & FORMAT ( Middle, "0.0%" )
     )
 ```
