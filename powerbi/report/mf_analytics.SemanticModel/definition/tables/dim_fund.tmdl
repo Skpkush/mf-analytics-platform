@@ -85,6 +85,14 @@ table dim_fund
 
 		annotation SummarizationSetBy = User
 
+	column plan_group
+		dataType: string
+		lineageTag: 1ff63948-daf4-58e6-83ee-15719641c707
+		summarizeBy: none
+		sourceColumn: plan_group
+
+		annotation SummarizationSetBy = User
+
 	column option_type
 		dataType: string
 		lineageTag: 1cba9f93-565d-565b-9186-0e1d9119eb5c
@@ -133,6 +141,7 @@ table dim_fund
 				        {"asset_class", type text},
 				        {"sub_category", type text},
 				        {"plan_type", type text},
+				        {"plan_group", type text},
 				        {"option_type", type text},
 				        {"source", type text},
 				        {"is_benchmark", type logical},

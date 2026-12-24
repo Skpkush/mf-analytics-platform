@@ -15,7 +15,7 @@ from scripts.etl.build_marts import (
     build_fct_nav_monthly,
     fund_key,
 )
-from scripts.etl.fund_labels import asset_group, base_fund_name, plan_option
+from scripts.etl.fund_labels import asset_group, base_fund_name, plan_group, plan_option
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "streamlit"))
@@ -121,6 +121,17 @@ def test_screening_steps_only_get_smaller(marts: dict[str, pd.DataFrame]) -> Non
     steps = marts["fct_shortlist_steps"].sort_values("step_order")
     assert steps["funds_left"].is_monotonic_decreasing
     assert steps["funds_left"].iloc[-1] == len(marts["fct_shortlist"])
+
+
+def test_etfs_are_not_called_regular_plans(marts: dict[str, pd.DataFrame]) -> None:
+    funds = marts["dim_fund"]
+    assert set(funds["plan_group"]) == {"Direct", "Regular", "ETF", "Index"}
+    assert set(funds.loc[funds["asset_group"] == "Gold", "plan_group"]) == {"ETF"}
+    assert plan_group("Regular", "Other  ETFs") == "ETF"
+    assert plan_group("Direct", "FoF Domestic") == "Direct"
+    assert plan_group("Regular", None) == "Regular"
+    other = funds[~funds["plan_group"].isin(["ETF", "Index"])]
+    assert (other["plan_group"] == other["plan_type"]).all()
 
 
 def test_every_fund_has_one_clear_asset_group(marts: dict[str, pd.DataFrame]) -> None:

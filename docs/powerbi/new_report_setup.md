@@ -75,6 +75,7 @@ let
         {"asset_class", type text},
         {"sub_category", type text},
         {"plan_type", type text},
+        {"plan_group", type text},
         {"option_type", type text},
         {"source", type text},
         {"is_benchmark", type logical},
@@ -250,7 +251,7 @@ bottom of the window.
 | Table | Rows | Columns |
 |---|---:|---:|
 | `dim_date` | 5,844 | 7 |
-| `dim_fund` | 14,384 | 14 |
+| `dim_fund` | 14,384 | 15 |
 | `dim_investor_demo` | 500 | 7 |
 | `fct_fund_metrics` | 14,384 | 21 |
 | `fct_nav_monthly` | 430,418 | 5 |

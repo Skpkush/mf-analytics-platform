@@ -1,0 +1,153 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
+  "name": "6f1828fc39f95b89bfc3",
+  "position": {
+    "x": 24,
+    "y": 544,
+    "z": 9000,
+    "height": 164,
+    "width": 1232,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Read this with care",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#1B2A41",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Dividends are missing from the index. ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1B2A41",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Funds include theirs, so they look a little better than they should.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1B2A41"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Closed funds are not counted. ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1B2A41",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Only funds still running are here, and closed ones may have done worse.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1B2A41"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "The index matters. ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1B2A41",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Fewer funds beat the wider Nifty 500, shown in the last column.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1B2A41"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Beating the index is not the whole story. ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1B2A41",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Gold and equity carry far more risk than debt.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1B2A41"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Portfolio project using past data. Not investment advice.",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#5B6778"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Four points to keep in mind when reading this page.'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

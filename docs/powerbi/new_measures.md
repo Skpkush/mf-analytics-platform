@@ -148,6 +148,71 @@ RETURN
     IF ( NOT ISBLANK ( FundReturn ) && NOT ISBLANK ( Benchmark ), FundReturn - Benchmark )
 ```
 
+### Funds Beating Nifty 1Y %
+
+Share of funds with a 1-year return above the Nifty 50, among funds that have one. Slightly flatters funds, because the index leaves out dividends.
+
+```dax
+Funds Beating Nifty 1Y % =
+VAR Benchmark = [Nifty 50 CAGR 1Y]
+VAR WithReturn =
+    CALCULATE ( [Fund Count], KEEPFILTERS ( NOT ISBLANK ( fct_fund_metrics[cagr_1y] ) ) )
+VAR Beat =
+    CALCULATE ( [Fund Count], KEEPFILTERS ( fct_fund_metrics[cagr_1y] > Benchmark ) )
+RETURN
+    IF ( NOT ISBLANK ( Benchmark ) && WithReturn > 0, DIVIDE ( Beat + 0, WithReturn ) )
+```
+
+### Funds Beating Nifty 3Y %
+
+Share of funds with a 3-year return above the Nifty 50, among funds that have one. Slightly flatters funds, because the index leaves out dividends.
+
+```dax
+Funds Beating Nifty 3Y % =
+VAR Benchmark = [Nifty 50 CAGR 3Y]
+VAR WithReturn =
+    CALCULATE ( [Fund Count], KEEPFILTERS ( NOT ISBLANK ( fct_fund_metrics[cagr_3y] ) ) )
+VAR Beat =
+    CALCULATE ( [Fund Count], KEEPFILTERS ( fct_fund_metrics[cagr_3y] > Benchmark ) )
+RETURN
+    IF ( NOT ISBLANK ( Benchmark ) && WithReturn > 0, DIVIDE ( Beat + 0, WithReturn ) )
+```
+
+### Funds Beating Nifty 5Y %
+
+Share of funds with a 5-year return above the Nifty 50, among funds that have one. Slightly flatters funds, because the index leaves out dividends.
+
+```dax
+Funds Beating Nifty 5Y % =
+VAR Benchmark = [Nifty 50 CAGR 5Y]
+VAR WithReturn =
+    CALCULATE ( [Fund Count], KEEPFILTERS ( NOT ISBLANK ( fct_fund_metrics[cagr_5y] ) ) )
+VAR Beat =
+    CALCULATE ( [Fund Count], KEEPFILTERS ( fct_fund_metrics[cagr_5y] > Benchmark ) )
+RETURN
+    IF ( NOT ISBLANK ( Benchmark ) && WithReturn > 0, DIVIDE ( Beat + 0, WithReturn ) )
+```
+
+### Funds Beating Nifty 500 5Y %
+
+Share of funds with a 5-year return above the wider Nifty 500, among funds that have one. The index leaves out dividends.
+
+```dax
+Funds Beating Nifty 500 5Y % =
+VAR Benchmark =
+    CALCULATE (
+        MAX ( fct_fund_metrics[cagr_5y] ),
+        REMOVEFILTERS ( fct_fund_metrics ),
+        dim_fund[scheme_code] = "^CRSLDX"
+    )
+VAR WithReturn =
+    CALCULATE ( [Fund Count], KEEPFILTERS ( NOT ISBLANK ( fct_fund_metrics[cagr_5y] ) ) )
+VAR Beat =
+    CALCULATE ( [Fund Count], KEEPFILTERS ( fct_fund_metrics[cagr_5y] > Benchmark ) )
+RETURN
+    IF ( NOT ISBLANK ( Benchmark ) && WithReturn > 0, DIVIDE ( Beat + 0, WithReturn ) )
+```
+
 ## Risk
 
 ### Median Volatility

@@ -364,6 +364,63 @@ table _Measures
 		displayFolder: Shortlist test
 		lineageTag: d2d1f7b7-f0ae-5cb4-92ed-82b7f06a4b6d
 
+	/// Share of funds with a 1-year return above the Nifty 50, among funds that have one. Slightly flatters funds, because the index leaves out dividends.
+	measure 'Funds Beating Nifty 1Y %' =
+			VAR Benchmark = [Nifty 50 CAGR 1Y]
+			VAR WithReturn =
+			    CALCULATE ( [Fund Count], KEEPFILTERS ( NOT ISBLANK ( fct_fund_metrics[cagr_1y] ) ) )
+			VAR Beat =
+			    CALCULATE ( [Fund Count], KEEPFILTERS ( fct_fund_metrics[cagr_1y] > Benchmark ) )
+			RETURN
+			    IF ( NOT ISBLANK ( Benchmark ) && WithReturn > 0, DIVIDE ( Beat + 0, WithReturn ) )
+		formatString: 0%
+		displayFolder: Returns
+		lineageTag: ee03f06a-203e-5ab5-abd8-8b5c7d1c2578
+
+	/// Share of funds with a 3-year return above the Nifty 50, among funds that have one. Slightly flatters funds, because the index leaves out dividends.
+	measure 'Funds Beating Nifty 3Y %' =
+			VAR Benchmark = [Nifty 50 CAGR 3Y]
+			VAR WithReturn =
+			    CALCULATE ( [Fund Count], KEEPFILTERS ( NOT ISBLANK ( fct_fund_metrics[cagr_3y] ) ) )
+			VAR Beat =
+			    CALCULATE ( [Fund Count], KEEPFILTERS ( fct_fund_metrics[cagr_3y] > Benchmark ) )
+			RETURN
+			    IF ( NOT ISBLANK ( Benchmark ) && WithReturn > 0, DIVIDE ( Beat + 0, WithReturn ) )
+		formatString: 0%
+		displayFolder: Returns
+		lineageTag: 5d49a7ca-251d-5281-9362-1c7af3889d71
+
+	/// Share of funds with a 5-year return above the Nifty 50, among funds that have one. Slightly flatters funds, because the index leaves out dividends.
+	measure 'Funds Beating Nifty 5Y %' =
+			VAR Benchmark = [Nifty 50 CAGR 5Y]
+			VAR WithReturn =
+			    CALCULATE ( [Fund Count], KEEPFILTERS ( NOT ISBLANK ( fct_fund_metrics[cagr_5y] ) ) )
+			VAR Beat =
+			    CALCULATE ( [Fund Count], KEEPFILTERS ( fct_fund_metrics[cagr_5y] > Benchmark ) )
+			RETURN
+			    IF ( NOT ISBLANK ( Benchmark ) && WithReturn > 0, DIVIDE ( Beat + 0, WithReturn ) )
+		formatString: 0%
+		displayFolder: Returns
+		lineageTag: 36f6eaa6-dda2-5c2a-8867-6cf88cd5f355
+
+	/// Share of funds with a 5-year return above the wider Nifty 500, among funds that have one. The index leaves out dividends.
+	measure 'Funds Beating Nifty 500 5Y %' =
+			VAR Benchmark =
+			    CALCULATE (
+			        MAX ( fct_fund_metrics[cagr_5y] ),
+			        REMOVEFILTERS ( fct_fund_metrics ),
+			        dim_fund[scheme_code] = "^CRSLDX"
+			    )
+			VAR WithReturn =
+			    CALCULATE ( [Fund Count], KEEPFILTERS ( NOT ISBLANK ( fct_fund_metrics[cagr_5y] ) ) )
+			VAR Beat =
+			    CALCULATE ( [Fund Count], KEEPFILTERS ( fct_fund_metrics[cagr_5y] > Benchmark ) )
+			RETURN
+			    IF ( NOT ISBLANK ( Benchmark ) && WithReturn > 0, DIVIDE ( Beat + 0, WithReturn ) )
+		formatString: 0%
+		displayFolder: Returns
+		lineageTag: 3a6f97ff-01dd-56bb-8b17-f2df0de8f2a9
+
 	column placeholder
 		dataType: string
 		isHidden

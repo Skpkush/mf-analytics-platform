@@ -85,19 +85,26 @@ def test_demo_measures_say_so() -> None:
         assert ("_demo" in body or "SIP Inflow" in body) == name.endswith("(Demo)")
 
 
-def _fields(node: object) -> set[tuple[str, str]]:
-    """Collect every (table, column or measure) used anywhere in a visual."""
+def _fields(node: object, aliases: dict[str, str] | None = None) -> set[tuple[str, str]]:
+    """Collect every (table, column or measure) used anywhere in a visual.
+
+    Filters name a table once, in "From", then refer to it by a short alias.
+    """
+    aliases = dict(aliases or {})
     found: set[tuple[str, str]] = set()
     if isinstance(node, dict):
+        aliases |= {table["Name"]: table["Entity"] for table in node.get("From", [])}
         for kind in ("Column", "Measure"):
             field = node.get(kind)
             if isinstance(field, dict) and "Property" in field:
-                found.add((field["Expression"]["SourceRef"]["Entity"], field["Property"]))
+                source = field["Expression"]["SourceRef"]
+                table = source["Entity"] if "Entity" in source else aliases[source["Source"]]
+                found.add((table, field["Property"]))
         for value in node.values():
-            found |= _fields(value)
+            found |= _fields(value, aliases)
     elif isinstance(node, list):
         for value in node:
-            found |= _fields(value)
+            found |= _fields(value, aliases)
     return found
 
 
@@ -112,8 +119,9 @@ def test_visuals_use_fields_that_exist_and_have_alt_text() -> None:
     visuals = list((REPORT / "definition" / "pages").glob("*/visuals/*/visual.json"))
     assert visuals
     for path in visuals:
-        visual = json.loads(path.read_text(encoding="utf-8"))["visual"]
-        assert _fields(visual) <= known
+        container = json.loads(path.read_text(encoding="utf-8"))
+        assert _fields(container) <= known
+        visual = container["visual"]
         assert visual["visualContainerObjects"]["general"][0]["properties"]["altText"]
 
 
@@ -130,6 +138,32 @@ def test_shortlist_page_claims_still_hold() -> None:
     assert lost.idxmax() == "Passed the risk limits"
     funds = pd.read_parquet(MARTS / "fct_shortlist.parquet")
     assert (funds["category"] == "Multi Asset").sum() == 2
+
+
+def test_market_page_claims_still_hold() -> None:
+    """Fixed text on the page must stay true for both Direct and Regular plans."""
+    funds = pd.read_parquet(MARTS / "fct_fund_metrics.parquet").merge(
+        pd.read_parquet(MARTS / "dim_fund.parquet"), on="fund_key", validate="one_to_one"
+    )
+    index = funds[funds["is_benchmark"]].set_index("scheme_code")
+    nifty, nifty_500 = index.loc["^NSEI"], index.loc["^CRSLDX"]
+    assert nifty["cagr_1y"] < 0
+    usable = funds[funds["is_metric_eligible"] & ~funds["is_benchmark"]]
+
+    def beat(table: pd.DataFrame, column: str, benchmark: pd.Series) -> float:
+        return (table[column].dropna() > benchmark[column]).mean()
+
+    for plan in ("Direct", "Regular"):
+        chosen = usable[usable["plan_group"] == plan]
+        equity = chosen[chosen["asset_group"] == "Equity"]
+        debt = chosen[chosen["asset_group"] == "Debt"]
+        assert all(beat(equity, f"cagr_{years}y", nifty) > 0.8 for years in (1, 3, 5))
+        assert beat(debt, "cagr_1y", nifty) > 0.9
+        assert max(beat(debt, "cagr_3y", nifty), beat(debt, "cagr_5y", nifty)) < 0.1
+        assert equity["cagr_5y"].median() > nifty["cagr_5y"] + 0.03
+        assert debt["cagr_5y"].median() < nifty["cagr_5y"]
+        assert beat(chosen, "cagr_5y", nifty_500) < beat(chosen, "cagr_5y", nifty)
+        assert equity["volatility_1y"].median() > 10 * debt["volatility_1y"].median()
 
 
 def test_theme_copies_match() -> None:

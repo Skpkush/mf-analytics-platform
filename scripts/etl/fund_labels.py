@@ -126,6 +126,24 @@ def base_fund_name(name: str) -> str:
     return PLAN_SPLIT.split(name, maxsplit=1)[0].strip().rstrip("-– ").strip()
 
 
+def plan_group(plan_type: str, sub_category: str | None) -> str:
+    """Return the plan label used by the report's slicer.
+
+    ETFs have no Direct or Regular plan, but AMFI names make them look Regular.
+
+    Args:
+        plan_type: "Direct", "Regular" or "ETF".
+        sub_category: The second part of the AMFI category.
+
+    Returns:
+        "Direct", "Regular", "ETF" or "Index".
+    """
+    detail = sub_category or ""
+    if detail == "Benchmark index":
+        return "Index"
+    return "ETF" if re.search(r"\bETFs?\b", detail) else plan_type
+
+
 def short_fund_name(name: str) -> str:
     """Drop the plan and option from a scheme name, and calm all-capital names.
 
