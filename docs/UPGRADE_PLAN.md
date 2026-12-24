@@ -478,7 +478,7 @@ Build order:
 - [x] Phase 1, foundation: sector labels, new tables and measures, menu and page template
 - [x] Phase 2, market story: Summary, Market Overview, Sector Analysis
 - [x] Phase 3, fund choice: Fund Finder, Risk, Cost
-- [ ] Phase 4, finish: Shortlist, Fund Detail, Investor Demo, tooltip page, phone layout
+- [x] Phase 4, finish: Shortlist, Fund Detail, Investor Demo, tooltip page, phone layout
 
 Sector means the theme in the fund's name. Holdings are not in the data. Check `docs/powerbi/sector_labels.csv`.
 

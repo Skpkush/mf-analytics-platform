@@ -287,12 +287,122 @@ def test_sector_review_list_matches_the_data() -> None:
 def test_every_page_has_the_menu_and_size() -> None:
     for path in (REPORT / "definition" / "pages").glob("*/page.json"):
         page = json.loads(path.read_text(encoding="utf-8"))
+        if page.get("type") == "Tooltip":
+            # The hover card is a small hidden page, so it has no menu.
+            assert page["visibility"] == "HiddenInViewMode"
+            continue
         assert (page["width"], page["height"]) == (1440, 810)
         kinds = [
             json.loads(visual.read_text(encoding="utf-8"))["visual"]["visualType"]
             for visual in path.parent.glob("visuals/*/visual.json")
         ]
         assert kinds.count("pageNavigator") == 1
+
+
+def _pages() -> dict[str, tuple[dict, dict[str, dict]]]:
+    """Read every report page as {display name: (page, {visual name: visual})}."""
+    pages = {}
+    for path in (REPORT / "definition" / "pages").glob("*/page.json"):
+        page = json.loads(path.read_text(encoding="utf-8"))
+        visuals = [
+            json.loads(item.read_text(encoding="utf-8"))
+            for item in path.parent.glob("visuals/*/visual.json")
+        ]
+        pages[page["displayName"]] = (page, {visual["name"]: visual for visual in visuals})
+    return pages
+
+
+def test_report_has_the_nine_planned_pages_in_order() -> None:
+    meta = REPORT / "definition" / "pages" / "pages.json"
+    order = json.loads(meta.read_text(encoding="utf-8"))["pageOrder"]
+    names = {page["name"]: title for title, (page, _) in _pages().items()}
+    assert [names[key] for key in order] == [
+        "Summary",
+        "Market Overview",
+        "Sector Analysis",
+        "Fund Finder",
+        "Risk",
+        "Cost",
+        "Advisor Shortlist",
+        "Fund Detail",
+        "Investor Demo",
+        "Hover details",
+    ]
+
+
+def test_fund_detail_opens_from_a_fund_name() -> None:
+    page, _ = _pages()["Fund Detail"]
+    assert page["pageBinding"]["type"] == "Drillthrough"
+    (parameter,) = page["pageBinding"]["parameters"]
+    (page_filter,) = page["filterConfig"]["filters"]
+    assert parameter["boundFilter"] == page_filter["name"]
+    assert parameter["fieldExpr"] == page_filter["field"]
+    assert page_filter["field"]["Column"]["Property"] == "fund_label"
+    # Drill through needs the same field on the page the reader starts from.
+    for name in ("Fund Finder", "Sector Analysis", "Cost", "Advisor Shortlist"):
+        assert '"dim_fund.fund_label"' in json.dumps(_pages()[name][1])
+    default = page_filter["filter"]["Where"][0]["Condition"]["In"]["Values"][0][0]
+    labels = pd.read_parquet(MARTS / "dim_fund.parquet")["fund_label"]
+    assert default["Literal"]["Value"].strip("'") in set(labels)
+
+
+def test_hover_cards_point_to_the_hover_page() -> None:
+    pages = _pages()
+    target = pages["Hover details"][0]["name"]
+    linked = 0
+    for _, visuals in pages.values():
+        for visual in visuals.values():
+            boxes = visual["visual"].get("visualContainerObjects", {})
+            for tooltip in boxes.get("visualTooltip", []):
+                assert tooltip["properties"]["section"]["expr"]["Literal"]["Value"] == f"'{target}'"
+                linked += 1
+    assert linked == 10
+
+
+def test_demo_figures_are_labelled_synthetic() -> None:
+    pages = _pages()
+    _, demo = pages["Investor Demo"]
+    assert "SYNTHETIC DATA" in json.dumps(demo)
+    for title, (_, visuals) in pages.items():
+        for visual in visuals.values():
+            if "(Demo)" not in json.dumps(visual) and "_demo" not in json.dumps(visual):
+                continue
+            assert title == "Investor Demo"
+            shown = visual["visual"]["visualContainerObjects"]["title"][0]["properties"]["text"]
+            assert "(synthetic)" in shown["expr"]["Literal"]["Value"]
+
+
+def test_phone_layout_fits_and_does_not_overlap() -> None:
+    page, visuals = _pages()["Summary"]
+    folder = REPORT / "definition" / "pages" / page["name"] / "visuals"
+    boxes = {
+        path.parent.name: json.loads(path.read_text(encoding="utf-8"))["position"]
+        for path in folder.glob("*/mobile.json")
+    }
+    left_out = {visuals[name]["visual"]["visualType"] for name in visuals.keys() - boxes.keys()}
+    assert left_out <= {"textbox", "pageNavigator"}
+    # The Open buttons sit on top of their text cards on purpose.
+    cards = [
+        box for name, box in boxes.items()
+        if visuals[name]["visual"]["visualType"] != "actionButton"
+    ]
+    for box in boxes.values():
+        assert box["x"] >= 0 and box["x"] + box["width"] <= 320
+    for i, one in enumerate(cards):
+        for two in cards[i + 1 :]:
+            assert (
+                one["x"] + one["width"] <= two["x"]
+                or two["x"] + two["width"] <= one["x"]
+                or one["y"] + one["height"] <= two["y"]
+                or two["y"] + two["height"] <= one["y"]
+            )
+
+
+def test_ranks_skip_funds_without_a_sharpe() -> None:
+    """In DAX a blank counts as 0, so it would beat every negative Sharpe."""
+    model = (MODEL / "tables" / "_Measures.tmdl").read_text(encoding="utf-8")
+    ranks = re.findall(r"FILTER \( Rivals, (.+?) \) \) \+ 1", model)
+    assert ranks == ["NOT ISBLANK ( [@Sharpe] ) && [@Sharpe] > ThisFund"] * 2
 
 
 def test_theme_copies_match() -> None:

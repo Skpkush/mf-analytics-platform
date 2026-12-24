@@ -295,7 +295,34 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Sorted by 3-year return'"
+                  "Value": "'Right-click a fund and drill through for its full story'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "type": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Canvas'"
+                }
+              }
+            },
+            "section": {
+              "expr": {
+                "Literal": {
+                  "Value": "'27bbbee657e05f80bcce'"
                 }
               }
             }

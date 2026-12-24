@@ -95,13 +95,6 @@
                 }
               }
             },
-            "axisTitle": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Worst fall in 3 years'"
-                }
-              }
-            },
             "titleFontSize": {
               "expr": {
                 "Literal": {
@@ -166,13 +159,6 @@
               }
             },
             "titleText": {
-              "expr": {
-                "Literal": {
-                  "Value": "'3Y return a year'"
-                }
-              }
-            },
-            "axisTitle": {
               "expr": {
                 "Literal": {
                   "Value": "'3Y return a year'"
@@ -560,6 +546,33 @@
               "expr": {
                 "Literal": {
                   "Value": "'Middle fund in each asset group. Dashed lines: Nifty 50'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "type": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Canvas'"
+                }
+              }
+            },
+            "section": {
+              "expr": {
+                "Literal": {
+                  "Value": "'27bbbee657e05f80bcce'"
                 }
               }
             }

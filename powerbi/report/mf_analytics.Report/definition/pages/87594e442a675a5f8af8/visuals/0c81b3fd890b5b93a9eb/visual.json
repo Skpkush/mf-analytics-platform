@@ -111,13 +111,6 @@
                   "Value": "50L"
                 }
               }
-            },
-            "position": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Left'"
-                }
-              }
             }
           }
         }
@@ -379,6 +372,33 @@
               "expr": {
                 "Literal": {
                   "Value": "'Middle fund''s worst fall in 3 years. Dashed line: Nifty 50'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "type": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Canvas'"
+                }
+              }
+            },
+            "section": {
+              "expr": {
+                "Literal": {
+                  "Value": "'27bbbee657e05f80bcce'"
                 }
               }
             }

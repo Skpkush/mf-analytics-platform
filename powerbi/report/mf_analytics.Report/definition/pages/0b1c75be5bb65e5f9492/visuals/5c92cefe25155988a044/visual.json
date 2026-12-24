@@ -35,13 +35,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "fct_shortlist"
+                      "Entity": "dim_fund"
                     }
                   },
                   "Property": "fund_label"
                 }
               },
-              "queryRef": "fct_shortlist.fund_label",
+              "queryRef": "dim_fund.fund_label",
               "nativeQueryRef": "fund_label",
               "displayName": "Fund"
             },
@@ -335,7 +335,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'The five funds, ranked by score. Returns are per year.'"
+                  "Value": "'The five funds, ranked by score'"
                 }
               }
             }
@@ -354,13 +354,8 @@
             },
             "text": {
               "expr": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Data As Of"
+                "Literal": {
+                  "Value": "'Returns are per year. Right-click a fund and drill through for its full story'"
                 }
               }
             }

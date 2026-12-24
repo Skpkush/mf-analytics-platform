@@ -295,7 +295,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Click a bar to see that category or fund house'"
+                  "Value": "'Click a bar to filter, or right-click a fund and drill through'"
                 }
               }
             }

@@ -42,11 +42,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Median Plan Gap 3Y"
+                  "Property": "Plan Gap 3Y (5+ Pairs)"
                 }
               },
-              "queryRef": "_Measures.Median Plan Gap 3Y",
-              "nativeQueryRef": "Median Plan Gap 3Y"
+              "queryRef": "_Measures.Plan Gap 3Y (5+ Pairs)",
+              "nativeQueryRef": "Plan Gap 3Y (5+ Pairs)"
             }
           ]
         }
@@ -61,7 +61,7 @@
                     "Entity": "_Measures"
                   }
                 },
-                "Property": "Median Plan Gap 3Y"
+                "Property": "Plan Gap 3Y (5+ Pairs)"
               }
             },
             "direction": "Descending"
@@ -274,70 +274,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "93115ab79b855f76956a",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Measures"
-              }
-            },
-            "Property": "Plan Pairs With 3Y"
-          }
-        },
-        "type": "Advanced",
-        "filter": {
-          "Version": 2,
-          "From": [
-            {
-              "Name": "m",
-              "Entity": "_Measures",
-              "Type": 0
-            }
-          ],
-          "Where": [
-            {
-              "Condition": {
-                "Comparison": {
-                  "ComparisonKind": 2,
-                  "Left": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Source": "m"
-                        }
-                      },
-                      "Property": "Plan Pairs With 3Y"
-                    }
-                  },
-                  "Right": {
-                    "Literal": {
-                      "Value": "5L"
-                    }
-                  }
-                }
-              },
-              "Target": [
-                {
-                  "Measure": {
-                    "Expression": {
-                      "SourceRef": {
-                        "Entity": "_Measures"
-                      }
-                    },
-                    "Property": "Plan Pairs With 3Y"
-                  }
-                }
-              ]
-            }
-          ]
-        },
-        "howCreated": "User"
-      }
-    ]
   }
 }

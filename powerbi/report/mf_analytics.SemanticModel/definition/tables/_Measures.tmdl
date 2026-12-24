@@ -201,7 +201,7 @@ table _Measures
 	/// Rank by Sharpe among the funds left by the slicers. 1 is best.
 	measure 'Sharpe Rank' =
 			IF (
-			    HASONEVALUE ( dim_fund[scheme_code] ) && NOT ISBLANK ( [Median Sharpe] ),
+			    [Fund Count] = 1 && NOT ISBLANK ( [Median Sharpe] ),
 			    VAR ThisFund = [Median Sharpe]
 			    VAR Rivals =
 			        CALCULATETABLE (
@@ -211,16 +211,16 @@ table _Measures
 			            KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
 			        )
 			    RETURN
-			        COUNTROWS ( FILTER ( Rivals, [@Sharpe] > ThisFund ) ) + 1
+			        COUNTROWS ( FILTER ( Rivals, NOT ISBLANK ( [@Sharpe] ) && [@Sharpe] > ThisFund ) ) + 1
 			)
 		formatString: #,0
 		displayFolder: Ratios
 		lineageTag: 038da805-a3e5-5bd7-a151-dfddadde9064
 
-	/// Rank by Sharpe among funds with the same sub-category and plan type, ignoring slicers. 1 is best. Blank for older funds that have no sub-category.
+	/// Rank by Sharpe among funds with the same asset group, sub-category and plan type, ignoring slicers. 1 is best. Blank for older funds that have no sub-category.
 	measure 'Sharpe Rank in Category' =
 			IF (
-			    HASONEVALUE ( dim_fund[scheme_code] )
+			    [Fund Count] = 1
 			        && NOT ISBLANK ( SELECTEDVALUE ( dim_fund[sub_category] ) )
 			        && NOT ISBLANK ( [Median Sharpe] ),
 			    VAR ThisFund = [Median Sharpe]
@@ -228,13 +228,14 @@ table _Measures
 			        CALCULATETABLE (
 			            SELECTCOLUMNS ( fct_fund_metrics, "@Sharpe", fct_fund_metrics[sharpe] ),
 			            REMOVEFILTERS ( dim_fund ),
+			            VALUES ( dim_fund[asset_group] ),
 			            VALUES ( dim_fund[sub_category] ),
 			            VALUES ( dim_fund[plan_type] ),
 			            KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
 			            KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
 			        )
 			    RETURN
-			        COUNTROWS ( FILTER ( Rivals, [@Sharpe] > ThisFund ) ) + 1
+			        COUNTROWS ( FILTER ( Rivals, NOT ISBLANK ( [@Sharpe] ) && [@Sharpe] > ThisFund ) ) + 1
 			)
 		formatString: #,0
 		displayFolder: Ratios
@@ -599,18 +600,24 @@ table _Measures
 	measure 'Middle Fund Growth of 100' =
 			VAR FirstMonth =
 			    EOMONTH ( CALCULATE ( MAX ( fct_nav_monthly[month_end_date] ), REMOVEFILTERS () ), -59 )
-			VAR OneFund = HASONEVALUE ( dim_fund[fund_key] )
+			VAR Eligible =
+			    CALCULATETABLE (
+			        VALUES ( fct_fund_metrics[fund_key] ),
+			        KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () ),
+			        KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () )
+			    )
+			VAR OneFund = COUNTROWS ( Eligible ) = 1
 			VAR OwnStart =
-			    CALCULATE ( MIN ( fct_nav_monthly[month_end_date] ), REMOVEFILTERS ( dim_date ) )
+			    CALCULATE (
+			        MIN ( fct_nav_monthly[month_end_date] ),
+			        REMOVEFILTERS ( dim_date ),
+			        TREATAS ( Eligible, dim_fund[fund_key] )
+			    )
 			VAR StartDate = IF ( OneFund, MAX ( OwnStart, FirstMonth ), FirstMonth )
 			VAR EndDate = MAX ( fct_nav_monthly[month_end_date] )
 			VAR Prices =
 			    ADDCOLUMNS (
-			        CALCULATETABLE (
-			            VALUES ( fct_fund_metrics[fund_key] ),
-			            KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () ),
-			            KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () )
-			        ),
+			        Eligible,
 			        "@Start",
 			            VAR ThisFund = fct_fund_metrics[fund_key]
 			            RETURN
@@ -646,10 +653,21 @@ table _Measures
 	measure 'Nifty 50 Growth of 100 (Same Start)' =
 			VAR FirstMonth =
 			    EOMONTH ( CALCULATE ( MAX ( fct_nav_monthly[month_end_date] ), REMOVEFILTERS () ), -59 )
+			VAR Eligible =
+			    CALCULATETABLE (
+			        VALUES ( fct_fund_metrics[fund_key] ),
+			        KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () ),
+			        KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () )
+			    )
+			VAR OneFund = COUNTROWS ( Eligible ) = 1
 			VAR OwnStart =
-			    CALCULATE ( MIN ( fct_nav_monthly[month_end_date] ), REMOVEFILTERS ( dim_date ) )
+			    CALCULATE (
+			        MIN ( fct_nav_monthly[month_end_date] ),
+			        REMOVEFILTERS ( dim_date ),
+			        TREATAS ( Eligible, dim_fund[fund_key] )
+			    )
 			VAR StartDate =
-			    IF ( HASONEVALUE ( dim_fund[fund_key] ), MAX ( OwnStart, FirstMonth ), FirstMonth )
+			    IF ( OneFund, MAX ( OwnStart, FirstMonth ), FirstMonth )
 			VAR EndDate = MAX ( fct_nav_monthly[month_end_date] )
 			VAR StartNav =
 			    CALCULATE (
@@ -716,6 +734,169 @@ table _Measures
 		formatString: \₹#,0
 		displayFolder: Cost
 		lineageTag: a715c144-2f35-5042-b9ae-0316f6122ec6
+
+	/// Median Plan Gap 3Y, shown only for fund houses with at least 5 pairs in the asset group, so one fund cannot stand for a whole house.
+	measure 'Plan Gap 3Y (5+ Pairs)' =
+			VAR HousePairs =
+			    CALCULATE (
+			        [Plan Pairs With 3Y],
+			        ALLEXCEPT ( dim_fund, dim_fund[amc_short_name], dim_fund[asset_group] )
+			    )
+			RETURN
+			    IF ( HousePairs >= 5, [Median Plan Gap 3Y] )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Cost
+		lineageTag: 83d1555b-e6c3-5225-b11b-9b992e1c9c15
+
+	/// Middle fund's return in the chosen year among funds of the same asset group, category and plan type.
+	measure 'Category Median Year Return' =
+			CALCULATE (
+			    [Median Year Return],
+			    REMOVEFILTERS ( dim_fund ),
+			    VALUES ( dim_fund[asset_group] ),
+			    VALUES ( dim_fund[sub_category] ),
+			    VALUES ( dim_fund[plan_type] )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Fund detail
+		lineageTag: 6292a693-910a-5df3-a3d7-9fd774c62ac5
+
+	/// One sentence on how the chosen fund did against the Nifty 50.
+	measure 'Fund Headline' =
+			VAR FundName = SELECTEDVALUE ( dim_fund[fund_label] )
+			VAR Gap = [Median CAGR 3Y] - [Nifty 50 CAGR 3Y]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        [Fund Count] <> 1, "Choose one fund to see its full story",
+			        ISBLANK ( [Median CAGR 3Y] ), FundName & " has no 3-year return yet",
+			        FundName
+			            & IF ( Gap >= 0, " beat", " trailed" )
+			            & " the Nifty 50 by "
+			            & FORMAT ( ABS ( Gap ) * 100, "0.0" )
+			            & " points a year over 3 years"
+			    )
+		displayFolder: Fund detail
+		lineageTag: c6516aa4-7cb5-5a67-a55b-f2aaf2d476a3
+
+	/// Fund house, category and plan of the chosen fund, with the date of its last price.
+	measure 'Fund Subtitle' =
+			IF (
+			    [Fund Count] = 1,
+			    SELECTEDVALUE ( dim_fund[amc_short_name] )
+			        & " | "
+			        & COALESCE ( SELECTEDVALUE ( dim_fund[sub_category] ), "Older scheme" )
+			        & " | "
+			        & SELECTEDVALUE ( dim_fund[plan_group] )
+			        & " | Prices to "
+			        & FORMAT ( MAX ( fct_fund_metrics[latest_nav_date] ), "d mmm yyyy" )
+			)
+		displayFolder: Fund detail
+		lineageTag: 01f0aab9-881d-5141-b5ff-37f923e1e860
+
+	/// The category's middle 3-year return, as text for a card.
+	measure 'Category Text 3Y Return' =
+			VAR Middle =
+			    CALCULATE (
+			        [Median CAGR 3Y],
+			        REMOVEFILTERS ( dim_fund ),
+			        VALUES ( dim_fund[asset_group] ),
+			        VALUES ( dim_fund[sub_category] ),
+			        VALUES ( dim_fund[plan_type] )
+			    )
+			RETURN
+			    IF (
+			        [Fund Count] = 1 && NOT ISBLANK ( Middle ),
+			        "Middle of its category: " & FORMAT ( Middle, "0.0%" )
+			    )
+		displayFolder: Fund detail
+		lineageTag: 01dd1f28-b198-5844-88f3-92ea97c53be2
+
+	/// The category's middle worst fall over 3 years, as text for a card.
+	measure 'Category Text Worst Fall' =
+			VAR Middle =
+			    CALCULATE (
+			        [Median Worst Fall 3Y],
+			        REMOVEFILTERS ( dim_fund ),
+			        VALUES ( dim_fund[asset_group] ),
+			        VALUES ( dim_fund[sub_category] ),
+			        VALUES ( dim_fund[plan_type] )
+			    )
+			RETURN
+			    IF (
+			        [Fund Count] = 1 && NOT ISBLANK ( Middle ),
+			        "Middle of its category: " & FORMAT ( Middle, "0.0%" )
+			    )
+		displayFolder: Fund detail
+		lineageTag: fb14fee2-9af5-5ce9-b2ca-cd68110a945b
+
+	/// The category's middle volatility, as text for a card.
+	measure 'Category Text Volatility' =
+			VAR Middle =
+			    CALCULATE (
+			        [Median Volatility],
+			        REMOVEFILTERS ( dim_fund ),
+			        VALUES ( dim_fund[asset_group] ),
+			        VALUES ( dim_fund[sub_category] ),
+			        VALUES ( dim_fund[plan_type] )
+			    )
+			RETURN
+			    IF (
+			        [Fund Count] = 1 && NOT ISBLANK ( Middle ),
+			        "Middle of its category: " & FORMAT ( Middle, "0.0%" )
+			    )
+		displayFolder: Fund detail
+		lineageTag: d6ff2725-ad31-537a-ad06-dd4484fae5c1
+
+	/// The fund's Sharpe rank in its category, written as 3 of 20.
+	measure 'Category Rank Text' =
+			VAR Rivals =
+			    CALCULATE (
+			        COUNT ( fct_fund_metrics[sharpe] ),
+			        REMOVEFILTERS ( dim_fund ),
+			        VALUES ( dim_fund[asset_group] ),
+			        VALUES ( dim_fund[sub_category] ),
+			        VALUES ( dim_fund[plan_type] ),
+			        KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
+			        KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
+			    )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( [Sharpe Rank in Category] ),
+			        [Sharpe Rank in Category] & " of " & Rivals
+			    )
+		displayFolder: Fund detail
+		lineageTag: 2b3f26ed-585f-5372-8894-e18c2964d7c7
+
+	/// Name of the fund, category, sector or asset group under the pointer.
+	measure 'Hover Title' =
+			SWITCH (
+			    TRUE (),
+			    ISFILTERED ( dim_fund[fund_label] ) && HASONEVALUE ( dim_fund[fund_label] ), SELECTEDVALUE ( dim_fund[fund_label] ),
+			    ISFILTERED ( dim_fund[sector] ) && HASONEVALUE ( dim_fund[sector] ), SELECTEDVALUE ( dim_fund[sector] ),
+			    ISFILTERED ( dim_fund[sub_category] ) && HASONEVALUE ( dim_fund[sub_category] ), SELECTEDVALUE ( dim_fund[sub_category] ),
+			    ISFILTERED ( dim_fund[asset_group] ) && HASONEVALUE ( dim_fund[asset_group] ), SELECTEDVALUE ( dim_fund[asset_group] ),
+			    "All funds shown"
+			)
+		displayFolder: Fund detail
+		lineageTag: bc3d2226-f1bf-5a41-b095-0d078faa0acb
+
+	/// SYNTHETIC. Number of made-up investors with a holding.
+	measure 'Investors (Demo)' =
+			DISTINCTCOUNT ( fct_holdings_demo[investor_key] )
+		formatString: #,0
+		displayFolder: Demo (synthetic)
+		lineageTag: 6a7f6c32-a2d3-5dcf-97b5-66ca54477c5f
+
+	/// SYNTHETIC. Average value held by each made-up investor.
+	measure 'Average Holding (Demo)' =
+			DIVIDE (
+			    SUM ( fct_holdings_demo[aum_inr] ),
+			    DISTINCTCOUNT ( fct_holdings_demo[investor_key] )
+			)
+		formatString: \₹#,0
+		displayFolder: Demo (synthetic)
+		lineageTag: 8fcd2297-cb54-54f6-bcf7-ccbdd5d5cca3
 
 	column placeholder
 		dataType: string

@@ -310,7 +310,34 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Click a fund to see its growth below'"
+                  "Value": "'Click a fund for its growth, or right-click it to drill through'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "type": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Canvas'"
+                }
+              }
+            },
+            "section": {
+              "expr": {
+                "Literal": {
+                  "Value": "'27bbbee657e05f80bcce'"
                 }
               }
             }
