@@ -1,0 +1,806 @@
+﻿report,page,load,run,visual,visual_type,visual_ms,dax_ms,finished_ms,visual_id
+new,Summary,refresh,1,Text box,textbox,77,0,85,a41a1266023e5919b147
+new,Summary,refresh,1,Text box,textbox,76,0,86,a06c2d46d8fd57488858
+new,Summary,refresh,1,Page navigator,pageNavigator,204,0,215,cd36dd149de3594e9c2f
+new,Summary,refresh,1,Regular equity plans cost the most,clusteredBarChart,326,27,338,e9111667ade85e76bcbe
+new,Summary,refresh,1,Text box,textbox,78,0,93,5d46de0430a256eead09
+new,Summary,refresh,1,Text box,textbox,80,0,95,086128e34b5e53689e88
+new,Summary,refresh,1,Text box,textbox,79,0,96,cfedc639f25a59ef9e46
+new,Summary,refresh,1,Button,actionButton,199,0,217,58517d36b7515cc3845c
+new,Summary,refresh,1,Button,actionButton,198,0,217,a57cd3ffcf0d56279261
+new,Summary,refresh,1,Button,actionButton,198,0,218,694be465b74451b1926e
+new,Summary,refresh,1,Text box,textbox,79,0,99,c376c4f150de5027a6a2
+new,Summary,refresh,1,Text box,textbox,79,0,100,49782b1e7fe75c42aa84
+new,Summary,refresh,1,Text box,textbox,79,0,101,37cfb8496e885dcd9c5c
+new,Summary,refresh,1,Button,actionButton,196,0,218,dc2333b69c3c5c0387e7
+new,Summary,refresh,1,Button,actionButton,195,0,218,0e6a3c1548255fd3bcc7
+new,Summary,refresh,1,Button,actionButton,195,0,219,154b0cb5b7e655ffad69
+new,Summary,refresh,1,Text box,textbox,77,0,103,c41651b09f1c570e9a84
+new,Summary,refresh,1,"Extra return a year, Direct equity, 3Y",cardVisual,324,27,350,dafaf26d48a45032a550
+new,Summary,refresh,1,"Healthcare funds, 3Y return a year",cardVisual,325,27,353,ab80e07dc4c5546fa02b
+new,Summary,refresh,1,"Technology funds, 3Y return a year",cardVisual,326,27,355,ae5777db514d5ac6b687
+new,Summary,refresh,1,"Equity funds that beat the Nifty, 5Y",cardVisual,360,34,393,edca19925e6f599ebc30
+new,Summary,refresh,1,Higher returns mostly came with deeper falls,scatterChart,317,32,372,52277cf6ccf55a719395
+new,Summary,refresh,2,Text box,textbox,66,0,71,a41a1266023e5919b147
+new,Summary,refresh,2,Text box,textbox,66,0,72,a06c2d46d8fd57488858
+new,Summary,refresh,2,Page navigator,pageNavigator,110,0,117,cd36dd149de3594e9c2f
+new,Summary,refresh,2,Regular equity plans cost the most,clusteredBarChart,209,7,217,e9111667ade85e76bcbe
+new,Summary,refresh,2,Text box,textbox,66,0,75,5d46de0430a256eead09
+new,Summary,refresh,2,Text box,textbox,65,0,75,086128e34b5e53689e88
+new,Summary,refresh,2,Text box,textbox,65,0,76,cfedc639f25a59ef9e46
+new,Summary,refresh,2,Button,actionButton,107,0,119,58517d36b7515cc3845c
+new,Summary,refresh,2,Button,actionButton,105,0,119,a57cd3ffcf0d56279261
+new,Summary,refresh,2,Button,actionButton,105,0,119,694be465b74451b1926e
+new,Summary,refresh,2,Text box,textbox,64,0,79,c376c4f150de5027a6a2
+new,Summary,refresh,2,Text box,textbox,65,0,80,49782b1e7fe75c42aa84
+new,Summary,refresh,2,Text box,textbox,64,0,81,37cfb8496e885dcd9c5c
+new,Summary,refresh,2,Button,actionButton,103,0,120,dc2333b69c3c5c0387e7
+new,Summary,refresh,2,Button,actionButton,102,0,120,0e6a3c1548255fd3bcc7
+new,Summary,refresh,2,Button,actionButton,102,0,120,154b0cb5b7e655ffad69
+new,Summary,refresh,2,Text box,textbox,64,0,83,c41651b09f1c570e9a84
+new,Summary,refresh,2,"Extra return a year, Direct equity, 3Y",cardVisual,167,7,187,dafaf26d48a45032a550
+new,Summary,refresh,2,"Healthcare funds, 3Y return a year",cardVisual,219,8,240,ab80e07dc4c5546fa02b
+new,Summary,refresh,2,"Technology funds, 3Y return a year",cardVisual,223,8,245,ae5777db514d5ac6b687
+new,Summary,refresh,2,"Equity funds that beat the Nifty, 5Y",cardVisual,212,12,237,edca19925e6f599ebc30
+new,Summary,refresh,2,Higher returns mostly came with deeper falls,scatterChart,166,11,217,52277cf6ccf55a719395
+new,Summary,refresh,3,Text box,textbox,72,0,77,a41a1266023e5919b147
+new,Summary,refresh,3,Text box,textbox,72,0,78,a06c2d46d8fd57488858
+new,Summary,refresh,3,Page navigator,pageNavigator,121,0,128,cd36dd149de3594e9c2f
+new,Summary,refresh,3,Regular equity plans cost the most,clusteredBarChart,211,6,219,e9111667ade85e76bcbe
+new,Summary,refresh,3,Text box,textbox,72,0,81,5d46de0430a256eead09
+new,Summary,refresh,3,Text box,textbox,72,0,82,086128e34b5e53689e88
+new,Summary,refresh,3,Text box,textbox,72,0,83,cfedc639f25a59ef9e46
+new,Summary,refresh,3,Button,actionButton,118,0,130,58517d36b7515cc3845c
+new,Summary,refresh,3,Button,actionButton,117,0,130,a57cd3ffcf0d56279261
+new,Summary,refresh,3,Button,actionButton,118,0,131,694be465b74451b1926e
+new,Summary,refresh,3,Text box,textbox,71,0,85,c376c4f150de5027a6a2
+new,Summary,refresh,3,Text box,textbox,71,0,86,49782b1e7fe75c42aa84
+new,Summary,refresh,3,Text box,textbox,72,0,87,37cfb8496e885dcd9c5c
+new,Summary,refresh,3,Button,actionButton,115,0,131,dc2333b69c3c5c0387e7
+new,Summary,refresh,3,Button,actionButton,115,0,131,0e6a3c1548255fd3bcc7
+new,Summary,refresh,3,Button,actionButton,114,0,131,154b0cb5b7e655ffad69
+new,Summary,refresh,3,Text box,textbox,71,0,88,c41651b09f1c570e9a84
+new,Summary,refresh,3,"Extra return a year, Direct equity, 3Y",cardVisual,173,8,191,dafaf26d48a45032a550
+new,Summary,refresh,3,"Healthcare funds, 3Y return a year",cardVisual,215,9,235,ab80e07dc4c5546fa02b
+new,Summary,refresh,3,"Technology funds, 3Y return a year",cardVisual,218,8,238,ae5777db514d5ac6b687
+new,Summary,refresh,3,"Equity funds that beat the Nifty, 5Y",cardVisual,207,14,231,edca19925e6f599ebc30
+new,Summary,refresh,3,Higher returns mostly came with deeper falls,scatterChart,162,11,218,52277cf6ccf55a719395
+new,Market Overview,first load,1,Text box,textbox,86,0,218,a6af213ac84650928b5b
+new,Market Overview,first load,1,Text box,textbox,85,0,218,58dfe8a219865a7b91a6
+new,Market Overview,first load,1,Slicer,slicer,360,8,493,40af4f23a91f5f239ed3
+new,Market Overview,first load,1,Button,actionButton,90,0,224,96098144cc60510e9f5a
+new,Market Overview,first load,1,Page navigator,pageNavigator,84,0,219,52fb7900b5215ae9b670
+new,Market Overview,first load,1,"The middle equity fund is well ahead of the Nifty 50, and debt is behind",clusteredBarChart,358,11,494,9c0d98d0319354a4b58f
+new,Market Overview,first load,1,Equity funds did not win every year: they lagged in 2022 and 2025,clusteredColumnChart,357,25,494,94bce5e4e7075e6ba481
+new,Market Overview,first load,1,Text box,textbox,79,0,218,3f94e8ed087653ba9862
+new,Market Overview,first load,1,"Nifty 50, 5Y return a year",cardVisual,389,5,530,dc662dcebcab5fe19ec6
+new,Market Overview,first load,1,"Middle equity fund, 5Y return a year",cardVisual,392,11,534,9e447764169f5bba8873
+new,Market Overview,first load,1,Equity funds that beat it over 5Y,cardVisual,255,0,398,9f483242cd4f5ee49166
+new,Market Overview,first load,1,Funds counted,cardVisual,375,12,527,f2f09768fbed587ea4ee
+new,Market Overview,first load,1,Returns change a lot from year to year,pivotTable,807,20,1058,4407d0c5fc975a4b9015
+new,Market Overview,first load,1,Share of funds that beat the index,tableEx,795,71,1047,68e01985718a57ada2ed
+new,Market Overview,refresh,1,Text box,textbox,88,0,94,a6af213ac84650928b5b
+new,Market Overview,refresh,1,Text box,textbox,88,0,96,58dfe8a219865a7b91a6
+new,Market Overview,refresh,1,Slicer,slicer,286,9,295,40af4f23a91f5f239ed3
+new,Market Overview,refresh,1,Button,actionButton,154,0,165,96098144cc60510e9f5a
+new,Market Overview,refresh,1,Page navigator,pageNavigator,149,0,162,52fb7900b5215ae9b670
+new,Market Overview,refresh,1,"The middle equity fund is well ahead of the Nifty 50, and debt is behind",clusteredBarChart,281,8,295,9c0d98d0319354a4b58f
+new,Market Overview,refresh,1,Equity funds did not win every year: they lagged in 2022 and 2025,clusteredColumnChart,280,18,296,94bce5e4e7075e6ba481
+new,Market Overview,refresh,1,Text box,textbox,87,0,104,3f94e8ed087653ba9862
+new,Market Overview,refresh,1,"Nifty 50, 5Y return a year",cardVisual,235,9,253,dc662dcebcab5fe19ec6
+new,Market Overview,refresh,1,"Middle equity fund, 5Y return a year",cardVisual,301,9,320,9e447764169f5bba8873
+new,Market Overview,refresh,1,Equity funds that beat it over 5Y,cardVisual,305,18,325,9f483242cd4f5ee49166
+new,Market Overview,refresh,1,Funds counted,cardVisual,288,9,315,f2f09768fbed587ea4ee
+new,Market Overview,refresh,1,Returns change a lot from year to year,pivotTable,298,15,369,4407d0c5fc975a4b9015
+new,Market Overview,refresh,1,Share of funds that beat the index,tableEx,277,32,350,68e01985718a57ada2ed
+new,Market Overview,refresh,2,Text box,textbox,71,0,76,a6af213ac84650928b5b
+new,Market Overview,refresh,2,Text box,textbox,71,0,77,58dfe8a219865a7b91a6
+new,Market Overview,refresh,2,Slicer,slicer,201,20,208,40af4f23a91f5f239ed3
+new,Market Overview,refresh,2,Button,actionButton,93,0,101,96098144cc60510e9f5a
+new,Market Overview,refresh,2,Page navigator,pageNavigator,90,0,99,52fb7900b5215ae9b670
+new,Market Overview,refresh,2,"The middle equity fund is well ahead of the Nifty 50, and debt is behind",clusteredBarChart,200,20,209,9c0d98d0319354a4b58f
+new,Market Overview,refresh,2,Equity funds did not win every year: they lagged in 2022 and 2025,clusteredColumnChart,198,19,209,94bce5e4e7075e6ba481
+new,Market Overview,refresh,2,Text box,textbox,70,0,83,3f94e8ed087653ba9862
+new,Market Overview,refresh,2,"Nifty 50, 5Y return a year",cardVisual,224,20,238,dc662dcebcab5fe19ec6
+new,Market Overview,refresh,2,"Middle equity fund, 5Y return a year",cardVisual,154,20,169,9e447764169f5bba8873
+new,Market Overview,refresh,2,Equity funds that beat it over 5Y,cardVisual,226,20,242,9f483242cd4f5ee49166
+new,Market Overview,refresh,2,Funds counted,cardVisual,212,5,233,f2f09768fbed587ea4ee
+new,Market Overview,refresh,2,Returns change a lot from year to year,pivotTable,210,19,267,4407d0c5fc975a4b9015
+new,Market Overview,refresh,2,Share of funds that beat the index,tableEx,227,24,286,68e01985718a57ada2ed
+new,Market Overview,refresh,3,Text box,textbox,75,0,82,a6af213ac84650928b5b
+new,Market Overview,refresh,3,Text box,textbox,75,0,83,58dfe8a219865a7b91a6
+new,Market Overview,refresh,3,Slicer,slicer,199,7,208,40af4f23a91f5f239ed3
+new,Market Overview,refresh,3,Button,actionButton,95,0,105,96098144cc60510e9f5a
+new,Market Overview,refresh,3,Page navigator,pageNavigator,92,0,103,52fb7900b5215ae9b670
+new,Market Overview,refresh,3,"The middle equity fund is well ahead of the Nifty 50, and debt is behind",clusteredBarChart,195,20,208,9c0d98d0319354a4b58f
+new,Market Overview,refresh,3,Equity funds did not win every year: they lagged in 2022 and 2025,clusteredColumnChart,192,21,208,94bce5e4e7075e6ba481
+new,Market Overview,refresh,3,Text box,textbox,70,0,87,3f94e8ed087653ba9862
+new,Market Overview,refresh,3,"Nifty 50, 5Y return a year",cardVisual,218,7,235,dc662dcebcab5fe19ec6
+new,Market Overview,refresh,3,"Middle equity fund, 5Y return a year",cardVisual,222,21,240,9e447764169f5bba8873
+new,Market Overview,refresh,3,Equity funds that beat it over 5Y,cardVisual,225,21,244,9f483242cd4f5ee49166
+new,Market Overview,refresh,3,Funds counted,cardVisual,147,7,170,f2f09768fbed587ea4ee
+new,Market Overview,refresh,3,Returns change a lot from year to year,pivotTable,204,20,268,4407d0c5fc975a4b9015
+new,Market Overview,refresh,3,Share of funds that beat the index,tableEx,212,35,277,68e01985718a57ada2ed
+new,Sector Analysis,first load,1,Text box,textbox,64,0,154,ee4507a9fc5a53c5b431
+new,Sector Analysis,first load,1,Text box,textbox,63,0,154,3cf21cccce2052ca9c35
+new,Sector Analysis,first load,1,Slicer,slicer,269,10,361,f63a504265b15939bf1f
+new,Sector Analysis,first load,1,Button,actionButton,89,0,181,796d2791a3575c368052
+new,Sector Analysis,first load,1,Page navigator,pageNavigator,66,0,159,fb107c510c0659a0b1e4
+new,Sector Analysis,first load,1,Text box,textbox,62,0,156,80c834b222295dfc88c6
+new,Sector Analysis,first load,1,Return against worst fall,scatterChart,206,15,361,edc1487e4781513b9731
+new,Sector Analysis,first load,1,Funds in these sectors,tableEx,271,18,432,cfd16068e9805e7f9e3c
+new,Sector Analysis,first load,1,The best sector keeps changing,pivotTable,245,18,418,eab8cfcc8df5546eb390
+new,Sector Analysis,first load,1,Sector scorecard,tableEx,229,31,406,cd1096642192576893e3
+new,Sector Analysis,refresh,1,Text box,textbox,60,0,65,ee4507a9fc5a53c5b431
+new,Sector Analysis,refresh,1,Text box,textbox,60,0,66,3cf21cccce2052ca9c35
+new,Sector Analysis,refresh,1,Slicer,slicer,157,7,164,f63a504265b15939bf1f
+new,Sector Analysis,refresh,1,Button,actionButton,106,0,114,796d2791a3575c368052
+new,Sector Analysis,refresh,1,Page navigator,pageNavigator,102,0,111,fb107c510c0659a0b1e4
+new,Sector Analysis,refresh,1,Text box,textbox,59,0,70,80c834b222295dfc88c6
+new,Sector Analysis,refresh,1,Return against worst fall,scatterChart,171,11,203,edc1487e4781513b9731
+new,Sector Analysis,refresh,1,Funds in these sectors,tableEx,228,11,262,cfd16068e9805e7f9e3c
+new,Sector Analysis,refresh,1,The best sector keeps changing,pivotTable,212,11,251,eab8cfcc8df5546eb390
+new,Sector Analysis,refresh,1,Sector scorecard,tableEx,197,19,240,cd1096642192576893e3
+new,Sector Analysis,refresh,2,Text box,textbox,61,0,67,ee4507a9fc5a53c5b431
+new,Sector Analysis,refresh,2,Text box,textbox,61,0,68,3cf21cccce2052ca9c35
+new,Sector Analysis,refresh,2,Slicer,slicer,143,9,151,f63a504265b15939bf1f
+new,Sector Analysis,refresh,2,Button,actionButton,86,0,95,796d2791a3575c368052
+new,Sector Analysis,refresh,2,Page navigator,pageNavigator,81,0,91,fb107c510c0659a0b1e4
+new,Sector Analysis,refresh,2,Text box,textbox,60,0,71,80c834b222295dfc88c6
+new,Sector Analysis,refresh,2,Return against worst fall,scatterChart,164,14,195,edc1487e4781513b9731
+new,Sector Analysis,refresh,2,Funds in these sectors,tableEx,221,14,255,cfd16068e9805e7f9e3c
+new,Sector Analysis,refresh,2,The best sector keeps changing,pivotTable,207,14,245,eab8cfcc8df5546eb390
+new,Sector Analysis,refresh,2,Sector scorecard,tableEx,194,21,235,cd1096642192576893e3
+new,Sector Analysis,refresh,3,Text box,textbox,61,0,67,ee4507a9fc5a53c5b431
+new,Sector Analysis,refresh,3,Text box,textbox,61,0,68,3cf21cccce2052ca9c35
+new,Sector Analysis,refresh,3,Slicer,slicer,130,7,137,f63a504265b15939bf1f
+new,Sector Analysis,refresh,3,Button,actionButton,84,0,92,796d2791a3575c368052
+new,Sector Analysis,refresh,3,Page navigator,pageNavigator,81,0,89,fb107c510c0659a0b1e4
+new,Sector Analysis,refresh,3,Text box,textbox,62,0,71,80c834b222295dfc88c6
+new,Sector Analysis,refresh,3,Return against worst fall,scatterChart,142,11,174,edc1487e4781513b9731
+new,Sector Analysis,refresh,3,Funds in these sectors,tableEx,204,11,238,cfd16068e9805e7f9e3c
+new,Sector Analysis,refresh,3,The best sector keeps changing,pivotTable,186,12,226,eab8cfcc8df5546eb390
+new,Sector Analysis,refresh,3,Sector scorecard,tableEx,172,16,215,cd1096642192576893e3
+new,Fund Finder,first load,1,Text box,textbox,97,0,180,9e96328771525f36a1ab
+new,Fund Finder,first load,1,Text box,textbox,96,0,180,a207c3b755da5cf08b27
+new,Fund Finder,first load,1,Slicer,slicer,301,10,386,08029334c2d050c8918a
+new,Fund Finder,first load,1,Button,actionButton,112,0,198,c3218960f4f55d479611
+new,Fund Finder,first load,1,Slicer,slicer,192,0,279,5ef539ea7fa45ac19c6a
+new,Fund Finder,first load,1,Slicer,slicer,193,0,280,5000f8f2ed625e2a93bf
+new,Fund Finder,first load,1,Slicer,slicer,192,0,280,f5171a69524d59478e4a
+new,Fund Finder,first load,1,Page navigator,pageNavigator,94,0,183,a334b066de32542cb2d8
+new,Fund Finder,first load,1,Categories ranked by the chosen metric,clusteredBarChart,326,35,415,a77711627a575ab29125
+new,Fund Finder,first load,1,What 100 invested became,lineChart,423,118,513,2e52ac8008b9518d94b8
+new,Fund Finder,first load,1,Text box,textbox,90,0,181,7471011b6a4455d9b113
+new,Fund Finder,first load,1,Funds ranked by the chosen metric,tableEx,283,42,481,1c4a69a2a5fb5786b9ef
+new,Fund Finder,first load,1,Slicer,slicer,142,7,387,5ef539ea7fa45ac19c6a
+new,Fund Finder,refresh,1,Text box,textbox,84,0,96,9e96328771525f36a1ab
+new,Fund Finder,refresh,1,Text box,textbox,84,0,97,a207c3b755da5cf08b27
+new,Fund Finder,refresh,1,Slicer,slicer,222,8,236,08029334c2d050c8918a
+new,Fund Finder,refresh,1,Button,actionButton,164,0,179,c3218960f4f55d479611
+new,Fund Finder,refresh,1,Slicer,slicer,148,0,164,5ef539ea7fa45ac19c6a
+new,Fund Finder,refresh,1,Slicer,slicer,148,0,165,5000f8f2ed625e2a93bf
+new,Fund Finder,refresh,1,Slicer,slicer,148,0,165,f5171a69524d59478e4a
+new,Fund Finder,refresh,1,Page navigator,pageNavigator,147,0,165,a334b066de32542cb2d8
+new,Fund Finder,refresh,1,Categories ranked by the chosen metric,clusteredBarChart,238,20,257,a77711627a575ab29125
+new,Fund Finder,refresh,1,What 100 invested became,lineChart,294,74,314,2e52ac8008b9518d94b8
+new,Fund Finder,refresh,1,Text box,textbox,82,0,103,7471011b6a4455d9b113
+new,Fund Finder,refresh,1,Funds ranked by the chosen metric,tableEx,253,29,334,1c4a69a2a5fb5786b9ef
+new,Fund Finder,refresh,2,Text box,textbox,80,0,89,9e96328771525f36a1ab
+new,Fund Finder,refresh,2,Text box,textbox,79,0,90,a207c3b755da5cf08b27
+new,Fund Finder,refresh,2,Slicer,slicer,171,6,183,08029334c2d050c8918a
+new,Fund Finder,refresh,2,Button,actionButton,121,0,134,c3218960f4f55d479611
+new,Fund Finder,refresh,2,Slicer,slicer,105,0,119,5ef539ea7fa45ac19c6a
+new,Fund Finder,refresh,2,Slicer,slicer,106,0,120,5000f8f2ed625e2a93bf
+new,Fund Finder,refresh,2,Slicer,slicer,105,0,120,f5171a69524d59478e4a
+new,Fund Finder,refresh,2,Page navigator,pageNavigator,105,0,120,a334b066de32542cb2d8
+new,Fund Finder,refresh,2,Categories ranked by the chosen metric,clusteredBarChart,190,18,206,a77711627a575ab29125
+new,Fund Finder,refresh,2,What 100 invested became,lineChart,245,66,262,2e52ac8008b9518d94b8
+new,Fund Finder,refresh,2,Text box,textbox,77,0,95,7471011b6a4455d9b113
+new,Fund Finder,refresh,2,Funds ranked by the chosen metric,tableEx,207,25,281,1c4a69a2a5fb5786b9ef
+new,Fund Finder,refresh,3,Text box,textbox,84,0,90,9e96328771525f36a1ab
+new,Fund Finder,refresh,3,Text box,textbox,84,0,91,a207c3b755da5cf08b27
+new,Fund Finder,refresh,3,Slicer,slicer,173,6,181,08029334c2d050c8918a
+new,Fund Finder,refresh,3,Button,actionButton,129,0,137,c3218960f4f55d479611
+new,Fund Finder,refresh,3,Slicer,slicer,113,0,122,5ef539ea7fa45ac19c6a
+new,Fund Finder,refresh,3,Slicer,slicer,113,0,122,5000f8f2ed625e2a93bf
+new,Fund Finder,refresh,3,Slicer,slicer,112,0,122,f5171a69524d59478e4a
+new,Fund Finder,refresh,3,Page navigator,pageNavigator,111,0,123,a334b066de32542cb2d8
+new,Fund Finder,refresh,3,Categories ranked by the chosen metric,clusteredBarChart,205,19,219,a77711627a575ab29125
+new,Fund Finder,refresh,3,What 100 invested became,lineChart,256,61,271,2e52ac8008b9518d94b8
+new,Fund Finder,refresh,3,Text box,textbox,82,0,98,7471011b6a4455d9b113
+new,Fund Finder,refresh,3,Funds ranked by the chosen metric,tableEx,220,27,294,1c4a69a2a5fb5786b9ef
+new,Risk,first load,1,Text box,textbox,111,0,212,73d90bd61449575382d2
+new,Risk,first load,1,Text box,textbox,109,0,212,fd8e610cc0c15dda9514
+new,Risk,first load,1,Slicer,slicer,339,5,443,a1595a48e72150228ff4
+new,Risk,first load,1,Button,actionButton,135,0,240,4e6bba2d52ab567fb82a
+new,Risk,first load,1,Page navigator,pageNavigator,109,0,214,ce584c3137145d6db454
+new,Risk,first load,1,"Debt barely fell, while equity fell further than the Nifty 50",clusteredBarChart,338,9,444,0c81b3fd890b5b93a9eb
+new,Risk,first load,1,"Hybrid funds kept over half of equity's gains, with far smaller losses",clusteredColumnChart,337,12,444,ad26f59b62a95bbab9be
+new,Risk,first load,1,Text box,textbox,105,0,213,ef1f3435b8c95ff787c3
+new,Risk,first load,1,"Middle equity fund, worst fall",cardVisual,373,15,482,4596bda3f87e5e0a9b3b
+new,Risk,first load,1,"Middle hybrid fund, worst fall",cardVisual,380,10,489,e55f78156a44543fab49
+new,Risk,first load,1,Equity funds that fell further,cardVisual,385,29,495,2ac304a8eb6a597a9848
+new,Risk,first load,1,"Nifty 50, worst fall",cardVisual,353,7,473,94a6c85b660c53ba8a50
+new,Risk,first load,1,Small and mid cap funds earned well and fell the most,scatterChart,232,17,444,ca5e05fdb5e45218b23b
+new,Risk,first load,1,Risk measures over the last year,tableEx,288,23,527,e801b895c1a25c2d8670
+new,Risk,refresh,1,Text box,textbox,107,0,117,73d90bd61449575382d2
+new,Risk,refresh,1,Text box,textbox,107,0,119,fd8e610cc0c15dda9514
+new,Risk,refresh,1,Slicer,slicer,242,15,255,a1595a48e72150228ff4
+new,Risk,refresh,1,Button,actionButton,181,0,194,4e6bba2d52ab567fb82a
+new,Risk,refresh,1,Page navigator,pageNavigator,174,0,188,ce584c3137145d6db454
+new,Risk,refresh,1,"Debt barely fell, while equity fell further than the Nifty 50",clusteredBarChart,296,10,311,0c81b3fd890b5b93a9eb
+new,Risk,refresh,1,"Hybrid funds kept over half of equity's gains, with far smaller losses",clusteredColumnChart,296,16,312,ad26f59b62a95bbab9be
+new,Risk,refresh,1,Text box,textbox,110,0,126,ef1f3435b8c95ff787c3
+new,Risk,refresh,1,"Middle equity fund, worst fall",cardVisual,334,8,351,4596bda3f87e5e0a9b3b
+new,Risk,refresh,1,"Middle hybrid fund, worst fall",cardVisual,341,10,359,e55f78156a44543fab49
+new,Risk,refresh,1,Equity funds that fell further,cardVisual,346,17,365,2ac304a8eb6a597a9848
+new,Risk,refresh,1,"Nifty 50, worst fall",cardVisual,321,16,344,94a6c85b660c53ba8a50
+new,Risk,refresh,1,Small and mid cap funds earned well and fell the most,scatterChart,230,14,311,ca5e05fdb5e45218b23b
+new,Risk,refresh,1,Risk measures over the last year,tableEx,287,13,386,e801b895c1a25c2d8670
+new,Risk,refresh,2,Text box,textbox,145,0,153,73d90bd61449575382d2
+new,Risk,refresh,2,Text box,textbox,145,0,154,fd8e610cc0c15dda9514
+new,Risk,refresh,2,Slicer,slicer,251,19,261,a1595a48e72150228ff4
+new,Risk,refresh,2,Button,actionButton,184,0,197,4e6bba2d52ab567fb82a
+new,Risk,refresh,2,Page navigator,pageNavigator,174,0,189,ce584c3137145d6db454
+new,Risk,refresh,2,"Debt barely fell, while equity fell further than the Nifty 50",clusteredBarChart,323,19,339,0c81b3fd890b5b93a9eb
+new,Risk,refresh,2,"Hybrid funds kept over half of equity's gains, with far smaller losses",clusteredColumnChart,322,19,340,ad26f59b62a95bbab9be
+new,Risk,refresh,2,Text box,textbox,140,0,159,ef1f3435b8c95ff787c3
+new,Risk,refresh,2,"Middle equity fund, worst fall",cardVisual,350,18,370,4596bda3f87e5e0a9b3b
+new,Risk,refresh,2,"Middle hybrid fund, worst fall",cardVisual,357,23,378,e55f78156a44543fab49
+new,Risk,refresh,2,Equity funds that fell further,cardVisual,363,23,385,2ac304a8eb6a597a9848
+new,Risk,refresh,2,"Nifty 50, worst fall",cardVisual,330,7,361,94a6c85b660c53ba8a50
+new,Risk,refresh,2,Small and mid cap funds earned well and fell the most,scatterChart,236,26,340,ca5e05fdb5e45218b23b
+new,Risk,refresh,2,Risk measures over the last year,tableEx,277,31,411,e801b895c1a25c2d8670
+new,Risk,refresh,3,Text box,textbox,120,0,129,73d90bd61449575382d2
+new,Risk,refresh,3,Text box,textbox,119,0,130,fd8e610cc0c15dda9514
+new,Risk,refresh,3,Slicer,slicer,252,6,264,a1595a48e72150228ff4
+new,Risk,refresh,3,Button,actionButton,150,0,163,4e6bba2d52ab567fb82a
+new,Risk,refresh,3,Page navigator,pageNavigator,142,0,157,ce584c3137145d6db454
+new,Risk,refresh,3,"Debt barely fell, while equity fell further than the Nifty 50",clusteredBarChart,249,7,264,0c81b3fd890b5b93a9eb
+new,Risk,refresh,3,"Hybrid funds kept over half of equity's gains, with far smaller losses",clusteredColumnChart,248,7,265,ad26f59b62a95bbab9be
+new,Risk,refresh,3,Text box,textbox,117,0,135,ef1f3435b8c95ff787c3
+new,Risk,refresh,3,"Middle equity fund, worst fall",cardVisual,278,7,297,4596bda3f87e5e0a9b3b
+new,Risk,refresh,3,"Middle hybrid fund, worst fall",cardVisual,283,8,303,e55f78156a44543fab49
+new,Risk,refresh,3,Equity funds that fell further,cardVisual,307,22,327,2ac304a8eb6a597a9848
+new,Risk,refresh,3,"Nifty 50, worst fall",cardVisual,201,6,226,94a6c85b660c53ba8a50
+new,Risk,refresh,3,Small and mid cap funds earned well and fell the most,scatterChart,175,12,265,ca5e05fdb5e45218b23b
+new,Risk,refresh,3,Risk measures over the last year,tableEx,222,15,337,e801b895c1a25c2d8670
+new,Cost,first load,1,Text box,textbox,124,0,216,48ba72d4c0da5733b94d
+new,Cost,first load,1,Text box,textbox,124,0,217,89838eef97f8583ab2ce
+new,Cost,first load,1,Slicer,slicer,215,0,308,f90b4af7de6f50749793
+new,Cost,first load,1,Button,actionButton,145,0,239,0ce5178cd40350afafdf
+new,Cost,first load,1,Page navigator,pageNavigator,123,0,218,d4706aaf105f5711aa85
+new,Cost,first load,1,"What a Regular plan costs, by category",clusteredBarChart,357,7,452,e675e09aaf0a5c9d9ca3
+new,Cost,first load,1,"What a Regular plan costs, by fund house",clusteredBarChart,357,12,453,44411c90f64753359e1d
+new,Cost,first load,1,Text box,textbox,121,0,217,9f5a95ffc6e55440bf5a
+new,Cost,first load,1,"Extra a year from Direct, 5Y",cardVisual,382,6,479,a7185c6ee67c57398c57
+new,Cost,first load,1,Extra on ₹1 lakh after 5 years,cardVisual,391,18,489,bb4f5f27d8ea511292a4
+new,Cost,first load,1,"Fund pairs compared, 3Y",cardVisual,402,7,501,864e33d6f3d75a7e8f0b
+new,Cost,first load,1,"Extra a year from Direct, 3Y",cardVisual,362,6,471,eb23708dae8755f388ce
+new,Cost,first load,1,Funds where Regular costs the most,tableEx,296,21,534,174402bca416540e9c1d
+new,Cost,refresh,1,Text box,textbox,119,0,132,48ba72d4c0da5733b94d
+new,Cost,refresh,1,Text box,textbox,119,0,133,89838eef97f8583ab2ce
+new,Cost,refresh,1,Slicer,slicer,186,0,201,f90b4af7de6f50749793
+new,Cost,refresh,1,Button,actionButton,196,0,212,0ce5178cd40350afafdf
+new,Cost,refresh,1,Page navigator,pageNavigator,184,0,201,d4706aaf105f5711aa85
+new,Cost,refresh,1,"What a Regular plan costs, by category",clusteredBarChart,311,11,329,e675e09aaf0a5c9d9ca3
+new,Cost,refresh,1,"What a Regular plan costs, by fund house",clusteredBarChart,309,12,330,44411c90f64753359e1d
+new,Cost,refresh,1,Text box,textbox,116,0,140,9f5a95ffc6e55440bf5a
+new,Cost,refresh,1,"Extra a year from Direct, 5Y",cardVisual,274,6,299,a7185c6ee67c57398c57
+new,Cost,refresh,1,Extra on ₹1 lakh after 5 years,cardVisual,347,13,372,bb4f5f27d8ea511292a4
+new,Cost,refresh,1,"Fund pairs compared, 3Y",cardVisual,353,6,379,864e33d6f3d75a7e8f0b
+new,Cost,refresh,1,"Extra a year from Direct, 3Y",cardVisual,331,6,362,eb23708dae8755f388ce
+new,Cost,refresh,1,Funds where Regular costs the most,tableEx,295,16,409,174402bca416540e9c1d
+new,Cost,refresh,2,Text box,textbox,114,0,124,48ba72d4c0da5733b94d
+new,Cost,refresh,2,Text box,textbox,116,0,127,89838eef97f8583ab2ce
+new,Cost,refresh,2,Slicer,slicer,151,0,163,f90b4af7de6f50749793
+new,Cost,refresh,2,Button,actionButton,161,0,174,0ce5178cd40350afafdf
+new,Cost,refresh,2,Page navigator,pageNavigator,149,0,163,d4706aaf105f5711aa85
+new,Cost,refresh,2,"What a Regular plan costs, by category",clusteredBarChart,261,8,275,e675e09aaf0a5c9d9ca3
+new,Cost,refresh,2,"What a Regular plan costs, by fund house",clusteredBarChart,260,11,276,44411c90f64753359e1d
+new,Cost,refresh,2,Text box,textbox,115,0,132,9f5a95ffc6e55440bf5a
+new,Cost,refresh,2,"Extra a year from Direct, 5Y",cardVisual,292,7,309,a7185c6ee67c57398c57
+new,Cost,refresh,2,Extra on ₹1 lakh after 5 years,cardVisual,300,12,318,bb4f5f27d8ea511292a4
+new,Cost,refresh,2,"Fund pairs compared, 3Y",cardVisual,306,7,325,864e33d6f3d75a7e8f0b
+new,Cost,refresh,2,"Extra a year from Direct, 3Y",cardVisual,221,7,244,eb23708dae8755f388ce
+new,Cost,refresh,2,Funds where Regular costs the most,tableEx,251,28,358,174402bca416540e9c1d
+new,Cost,refresh,3,Text box,textbox,117,0,126,48ba72d4c0da5733b94d
+new,Cost,refresh,3,Text box,textbox,119,0,129,89838eef97f8583ab2ce
+new,Cost,refresh,3,Slicer,slicer,154,0,165,f90b4af7de6f50749793
+new,Cost,refresh,3,Button,actionButton,164,0,176,0ce5178cd40350afafdf
+new,Cost,refresh,3,Page navigator,pageNavigator,153,0,166,d4706aaf105f5711aa85
+new,Cost,refresh,3,"What a Regular plan costs, by category",clusteredBarChart,253,23,267,e675e09aaf0a5c9d9ca3
+new,Cost,refresh,3,"What a Regular plan costs, by fund house",clusteredBarChart,253,10,268,44411c90f64753359e1d
+new,Cost,refresh,3,Text box,textbox,119,0,135,9f5a95ffc6e55440bf5a
+new,Cost,refresh,3,"Extra a year from Direct, 5Y",cardVisual,286,7,303,a7185c6ee67c57398c57
+new,Cost,refresh,3,Extra on ₹1 lakh after 5 years,cardVisual,295,12,313,bb4f5f27d8ea511292a4
+new,Cost,refresh,3,"Fund pairs compared, 3Y",cardVisual,303,7,321,864e33d6f3d75a7e8f0b
+new,Cost,refresh,3,"Extra a year from Direct, 3Y",cardVisual,216,7,238,eb23708dae8755f388ce
+new,Cost,refresh,3,Funds where Regular costs the most,tableEx,238,15,346,174402bca416540e9c1d
+new,Advisor Shortlist,first load,1,Text box,textbox,91,0,179,9a977106027d56458109
+new,Advisor Shortlist,first load,1,Text box,textbox,90,0,179,e2ca9ade3a5c54be8755
+new,Advisor Shortlist,first load,1,The risk limits removed most funds,clusteredBarChart,260,6,350,ca6801e6566f5e3fba71
+new,Advisor Shortlist,first load,1,Page navigator,pageNavigator,89,0,180,ae4891334a3e5fe6bfab
+new,Advisor Shortlist,first load,1,It fell less than similar funds,clusteredBarChart,259,6,351,3954909887185746be7a
+new,Advisor Shortlist,first load,1,But it earned about the same,clusteredBarChart,260,6,352,6e14b28b0e8e5c42a9a9
+new,Advisor Shortlist,first load,1,Text box,textbox,86,0,179,afabc9afa5be51ebbf99
+new,Advisor Shortlist,first load,1,"The five funds, ranked by score",tableEx,190,10,396,5c92cefe25155988a044
+new,Advisor Shortlist,refresh,1,Text box,textbox,76,0,85,9a977106027d56458109
+new,Advisor Shortlist,refresh,1,Text box,textbox,75,0,86,e2ca9ade3a5c54be8755
+new,Advisor Shortlist,refresh,1,The risk limits removed most funds,clusteredBarChart,216,5,228,ca6801e6566f5e3fba71
+new,Advisor Shortlist,refresh,1,Page navigator,pageNavigator,136,0,150,ae4891334a3e5fe6bfab
+new,Advisor Shortlist,refresh,1,It fell less than similar funds,clusteredBarChart,181,5,196,3954909887185746be7a
+new,Advisor Shortlist,refresh,1,But it earned about the same,clusteredBarChart,213,5,229,6e14b28b0e8e5c42a9a9
+new,Advisor Shortlist,refresh,1,Text box,textbox,73,0,90,afabc9afa5be51ebbf99
+new,Advisor Shortlist,refresh,1,"The five funds, ranked by score",tableEx,194,8,263,5c92cefe25155988a044
+new,Advisor Shortlist,refresh,2,Text box,textbox,72,0,83,9a977106027d56458109
+new,Advisor Shortlist,refresh,2,Text box,textbox,72,0,84,e2ca9ade3a5c54be8755
+new,Advisor Shortlist,refresh,2,The risk limits removed most funds,clusteredBarChart,182,4,195,ca6801e6566f5e3fba71
+new,Advisor Shortlist,refresh,2,Page navigator,pageNavigator,102,0,116,ae4891334a3e5fe6bfab
+new,Advisor Shortlist,refresh,2,It fell less than similar funds,clusteredBarChart,143,4,157,3954909887185746be7a
+new,Advisor Shortlist,refresh,2,But it earned about the same,clusteredBarChart,180,4,195,6e14b28b0e8e5c42a9a9
+new,Advisor Shortlist,refresh,2,Text box,textbox,71,0,87,afabc9afa5be51ebbf99
+new,Advisor Shortlist,refresh,2,"The five funds, ranked by score",tableEx,162,6,228,5c92cefe25155988a044
+new,Advisor Shortlist,refresh,3,Text box,textbox,79,0,92,9a977106027d56458109
+new,Advisor Shortlist,refresh,3,Text box,textbox,78,0,93,e2ca9ade3a5c54be8755
+new,Advisor Shortlist,refresh,3,The risk limits removed most funds,clusteredBarChart,199,4,215,ca6801e6566f5e3fba71
+new,Advisor Shortlist,refresh,3,Page navigator,pageNavigator,114,0,132,ae4891334a3e5fe6bfab
+new,Advisor Shortlist,refresh,3,It fell less than similar funds,clusteredBarChart,197,4,215,3954909887185746be7a
+new,Advisor Shortlist,refresh,3,But it earned about the same,clusteredBarChart,158,4,178,6e14b28b0e8e5c42a9a9
+new,Advisor Shortlist,refresh,3,Text box,textbox,77,0,98,afabc9afa5be51ebbf99
+new,Advisor Shortlist,refresh,3,"The five funds, ranked by score",tableEx,171,5,246,5c92cefe25155988a044
+new,Fund Detail,first load,1,Text box,textbox,141,0,249,64b03e1da8b750598a54
+new,Fund Detail,first load,1,Parag Parikh Conservative Hybrid beat the Nifty 50 by 1.4 points a year over 3 years,textbox,411,37,520,67c1feafe853593f8c4d
+new,Fund Detail,first load,1,Button,actionButton,163,0,274,4731862134905dd0a78c
+new,Fund Detail,first load,1,Page navigator,pageNavigator,140,0,251,d940c415d3af5ac4abb4
+new,Fund Detail,first load,1,What 100 invested became,lineChart,409,41,521,68e1a51da3915b4a8b6f
+new,Fund Detail,first load,1,Good and bad years,clusteredColumnChart,409,37,522,a6f96d5704cd556489ba
+new,Fund Detail,first load,1,Text box,textbox,136,0,250,aa387b7eb77b5a878172
+new,Fund Detail,first load,1,Worst fall in 3 years,cardVisual,456,29,570,60eebaf51da255bd8d78
+new,Fund Detail,first load,1,"Volatility, last year",cardVisual,468,29,583,c5f34e0c77905fa8b6c6
+new,Fund Detail,first load,1,Sharpe rank in its category,cardVisual,478,46,594,84ceaa15ca255dd99341
+new,Fund Detail,first load,1,3Y return a year,cardVisual,437,28,560,d0b6606464f65e5abc80
+new,Fund Detail,first load,1,Key figures,pivotTable,352,32,625,bd3bdaebe5d558a7b39b
+new,Fund Detail,refresh,1,Text box,textbox,129,0,141,64b03e1da8b750598a54
+new,Fund Detail,refresh,1,Parag Parikh Conservative Hybrid beat the Nifty 50 by 1.4 points a year over 3 years,textbox,285,22,298,67c1feafe853593f8c4d
+new,Fund Detail,refresh,1,Button,actionButton,198,0,212,4731862134905dd0a78c
+new,Fund Detail,refresh,1,Page navigator,pageNavigator,189,0,204,d940c415d3af5ac4abb4
+new,Fund Detail,refresh,1,What 100 invested became,lineChart,320,25,336,68e1a51da3915b4a8b6f
+new,Fund Detail,refresh,1,Good and bad years,clusteredColumnChart,319,17,336,a6f96d5704cd556489ba
+new,Fund Detail,refresh,1,Text box,textbox,129,0,147,aa387b7eb77b5a878172
+new,Fund Detail,refresh,1,Worst fall in 3 years,cardVisual,350,15,369,60eebaf51da255bd8d78
+new,Fund Detail,refresh,1,"Volatility, last year",cardVisual,360,15,379,c5f34e0c77905fa8b6c6
+new,Fund Detail,refresh,1,Sharpe rank in its category,cardVisual,370,30,390,84ceaa15ca255dd99341
+new,Fund Detail,refresh,1,3Y return a year,cardVisual,322,14,350,d0b6606464f65e5abc80
+new,Fund Detail,refresh,1,Key figures,pivotTable,294,16,413,bd3bdaebe5d558a7b39b
+new,Fund Detail,refresh,2,Text box,textbox,134,0,148,64b03e1da8b750598a54
+new,Fund Detail,refresh,2,Parag Parikh Conservative Hybrid beat the Nifty 50 by 1.4 points a year over 3 years,textbox,243,24,259,67c1feafe853593f8c4d
+new,Fund Detail,refresh,2,Button,actionButton,168,0,185,4731862134905dd0a78c
+new,Fund Detail,refresh,2,Page navigator,pageNavigator,159,0,177,d940c415d3af5ac4abb4
+new,Fund Detail,refresh,2,What 100 invested became,lineChart,276,30,295,68e1a51da3915b4a8b6f
+new,Fund Detail,refresh,2,Good and bad years,clusteredColumnChart,274,19,295,a6f96d5704cd556489ba
+new,Fund Detail,refresh,2,Text box,textbox,130,0,152,aa387b7eb77b5a878172
+new,Fund Detail,refresh,2,Worst fall in 3 years,cardVisual,292,14,314,60eebaf51da255bd8d78
+new,Fund Detail,refresh,2,"Volatility, last year",cardVisual,326,17,349,c5f34e0c77905fa8b6c6
+new,Fund Detail,refresh,2,Sharpe rank in its category,cardVisual,361,36,385,84ceaa15ca255dd99341
+new,Fund Detail,refresh,2,3Y return a year,cardVisual,307,14,337,d0b6606464f65e5abc80
+new,Fund Detail,refresh,2,Key figures,pivotTable,244,17,374,bd3bdaebe5d558a7b39b
+new,Fund Detail,refresh,3,Text box,textbox,142,0,152,64b03e1da8b750598a54
+new,Fund Detail,refresh,3,Parag Parikh Conservative Hybrid beat the Nifty 50 by 1.4 points a year over 3 years,textbox,267,30,279,67c1feafe853593f8c4d
+new,Fund Detail,refresh,3,Button,actionButton,177,0,191,4731862134905dd0a78c
+new,Fund Detail,refresh,3,Page navigator,pageNavigator,168,0,183,d940c415d3af5ac4abb4
+new,Fund Detail,refresh,3,What 100 invested became,lineChart,302,30,318,68e1a51da3915b4a8b6f
+new,Fund Detail,refresh,3,Good and bad years,clusteredColumnChart,301,23,318,a6f96d5704cd556489ba
+new,Fund Detail,refresh,3,Text box,textbox,139,0,157,aa387b7eb77b5a878172
+new,Fund Detail,refresh,3,Worst fall in 3 years,cardVisual,337,14,356,60eebaf51da255bd8d78
+new,Fund Detail,refresh,3,"Volatility, last year",cardVisual,350,16,370,c5f34e0c77905fa8b6c6
+new,Fund Detail,refresh,3,Sharpe rank in its category,cardVisual,359,34,380,84ceaa15ca255dd99341
+new,Fund Detail,refresh,3,3Y return a year,cardVisual,311,14,335,d0b6606464f65e5abc80
+new,Fund Detail,refresh,3,Key figures,pivotTable,271,19,403,bd3bdaebe5d558a7b39b
+new,Investor Demo,first load,1,Text box,textbox,147,0,258,5cd7031b7c3d5812853e
+new,Investor Demo,first load,1,Text box,textbox,146,0,258,d30ce68a392a57d38c6d
+new,Investor Demo,first load,1,Text box,textbox,146,0,258,25a5e068e6ea5f86ac0f
+new,Investor Demo,first load,1,Page navigator,pageNavigator,147,0,260,3644ff79104955cf8da2
+new,Investor Demo,first load,1,Money coming in through SIPs each month (synthetic),clusteredColumnChart,372,7,486,af011d4bcdef58dda02e
+new,Investor Demo,first load,1,Money held by client segment (synthetic),clusteredBarChart,373,9,487,156a5d2acc5252b2b8ea
+new,Investor Demo,first load,1,Text box,textbox,143,0,258,bc3aaaa344195aabacac
+new,Investor Demo,first load,1,Money held (synthetic),cardVisual,411,4,527,cfdff1a37d975cf7bd38
+new,Investor Demo,first load,1,Average holding (synthetic),cardVisual,422,4,539,2066d8dc54ec5114a1c3
+new,Investor Demo,first load,1,"SIP growth, 2025 (synthetic)",cardVisual,430,20,548,5170448896145ec693e9
+new,Investor Demo,first load,1,Investors (synthetic),cardVisual,386,3,514,186594a80028550e90d0
+new,Investor Demo,first load,1,Clients by state (synthetic),tableEx,306,13,596,45e266bec6715a638dca
+new,Investor Demo,first load,1,Clients by risk profile (synthetic),tableEx,280,12,579,38ac105bb7e85064b4a9
+new,Investor Demo,refresh,1,Text box,textbox,139,0,152,5cd7031b7c3d5812853e
+new,Investor Demo,refresh,1,Text box,textbox,139,0,153,d30ce68a392a57d38c6d
+new,Investor Demo,refresh,1,Text box,textbox,139,0,154,25a5e068e6ea5f86ac0f
+new,Investor Demo,refresh,1,Page navigator,pageNavigator,220,0,235,3644ff79104955cf8da2
+new,Investor Demo,refresh,1,Money coming in through SIPs each month (synthetic),clusteredColumnChart,323,6,339,af011d4bcdef58dda02e
+new,Investor Demo,refresh,1,Money held by client segment (synthetic),clusteredBarChart,323,5,340,156a5d2acc5252b2b8ea
+new,Investor Demo,refresh,1,Text box,textbox,143,0,161,bc3aaaa344195aabacac
+new,Investor Demo,refresh,1,Money held (synthetic),cardVisual,352,4,371,cfdff1a37d975cf7bd38
+new,Investor Demo,refresh,1,Average holding (synthetic),cardVisual,286,4,305,2066d8dc54ec5114a1c3
+new,Investor Demo,refresh,1,"SIP growth, 2025 (synthetic)",cardVisual,363,11,383,5170448896145ec693e9
+new,Investor Demo,refresh,1,Investors (synthetic),cardVisual,338,4,361,186594a80028550e90d0
+new,Investor Demo,refresh,1,Clients by state (synthetic),tableEx,304,9,425,45e266bec6715a638dca
+new,Investor Demo,refresh,1,Clients by risk profile (synthetic),tableEx,288,7,411,38ac105bb7e85064b4a9
+new,Investor Demo,refresh,2,Text box,textbox,143,0,155,5cd7031b7c3d5812853e
+new,Investor Demo,refresh,2,Text box,textbox,142,0,156,d30ce68a392a57d38c6d
+new,Investor Demo,refresh,2,Text box,textbox,142,0,156,25a5e068e6ea5f86ac0f
+new,Investor Demo,refresh,2,Page navigator,pageNavigator,189,0,204,3644ff79104955cf8da2
+new,Investor Demo,refresh,2,Money coming in through SIPs each month (synthetic),clusteredColumnChart,284,5,299,af011d4bcdef58dda02e
+new,Investor Demo,refresh,2,Money held by client segment (synthetic),clusteredBarChart,284,5,300,156a5d2acc5252b2b8ea
+new,Investor Demo,refresh,2,Text box,textbox,142,0,159,bc3aaaa344195aabacac
+new,Investor Demo,refresh,2,Money held (synthetic),cardVisual,302,6,320,cfdff1a37d975cf7bd38
+new,Investor Demo,refresh,2,Average holding (synthetic),cardVisual,313,6,332,2066d8dc54ec5114a1c3
+new,Investor Demo,refresh,2,"SIP growth, 2025 (synthetic)",cardVisual,322,10,341,5170448896145ec693e9
+new,Investor Demo,refresh,2,Investors (synthetic),cardVisual,241,5,263,186594a80028550e90d0
+new,Investor Demo,refresh,2,Clients by state (synthetic),tableEx,258,8,383,45e266bec6715a638dca
+new,Investor Demo,refresh,2,Clients by risk profile (synthetic),tableEx,243,9,369,38ac105bb7e85064b4a9
+new,Investor Demo,refresh,3,Text box,textbox,145,0,159,5cd7031b7c3d5812853e
+new,Investor Demo,refresh,3,Text box,textbox,145,0,160,d30ce68a392a57d38c6d
+new,Investor Demo,refresh,3,Text box,textbox,145,0,161,25a5e068e6ea5f86ac0f
+new,Investor Demo,refresh,3,Page navigator,pageNavigator,196,0,212,3644ff79104955cf8da2
+new,Investor Demo,refresh,3,Money coming in through SIPs each month (synthetic),clusteredColumnChart,290,7,307,af011d4bcdef58dda02e
+new,Investor Demo,refresh,3,Money held by client segment (synthetic),clusteredBarChart,289,5,307,156a5d2acc5252b2b8ea
+new,Investor Demo,refresh,3,Text box,textbox,146,0,165,bc3aaaa344195aabacac
+new,Investor Demo,refresh,3,Money held (synthetic),cardVisual,333,4,352,cfdff1a37d975cf7bd38
+new,Investor Demo,refresh,3,Average holding (synthetic),cardVisual,252,5,272,2066d8dc54ec5114a1c3
+new,Investor Demo,refresh,3,"SIP growth, 2025 (synthetic)",cardVisual,342,8,363,5170448896145ec693e9
+new,Investor Demo,refresh,3,Investors (synthetic),cardVisual,313,4,339,186594a80028550e90d0
+new,Investor Demo,refresh,3,Clients by state (synthetic),tableEx,276,13,402,45e266bec6715a638dca
+new,Investor Demo,refresh,3,Clients by risk profile (synthetic),tableEx,260,14,387,38ac105bb7e85064b4a9
+old,Risk & Volatility,refresh,1,Shape,shape,328,0,337,c8d62d4d250b42e08da2
+old,Risk & Volatility,refresh,1,Shape,shape,326,0,338,cf27a16e4985e0331483
+old,Risk & Volatility,refresh,1,Button,actionButton,330,0,343,dc0b99d835568404ec2d
+old,Risk & Volatility,refresh,1,"Risk & Volatility Dashboard  |  31-May-2026  |  4,961 Funds  |  52 AMCs",textbox,474,5,488,aab3b2e5a32c4f76ad98
+old,Risk & Volatility,refresh,1,Page navigator,pageNavigator,322,0,338,587b6921d757114bb935
+old,Risk & Volatility,refresh,1,Amc Name,slicer,322,0,339,9b8582a260d5406a852a
+old,Risk & Volatility,refresh,1,Text box,textbox,117,0,135,52e43720e10722bab0b7
+old,Risk & Volatility,refresh,1,Text box,textbox,119,0,137,fdc0f5e048c7808e4dae
+old,Risk & Volatility,refresh,1,Asset class,slicer,612,9,631,89f0c486d34348f396ac
+old,Risk & Volatility,refresh,1,Text box,textbox,119,0,139,0539a7a637eaac5785bb
+old,Risk & Volatility,refresh,1,Text box,textbox,119,0,140,8241c4a3020ca30a5831
+old,Risk & Volatility,refresh,1,Button,actionButton,321,0,343,8fad5218e8e590a328e0
+old,Risk & Volatility,refresh,1,Beta Analysis — Market Sensitivity by Asset Class,clusteredBarChart,609,16,632,3c43cac16621e6660231
+old,Risk & Volatility,refresh,1,Max Drawdown by Asset Class — Worst Loss Analysis,clusteredColumnChart,606,11,632,5b96037cb76d4e419969
+old,Risk & Volatility,refresh,1,Plan Type,slicer,311,0,339,7937b6f4e1024231be9d
+old,Risk & Volatility,refresh,1,Risk Level,slicer,602,6,631,325ce7b56a4baa0e4989
+old,Risk & Volatility,refresh,1,Button,actionButton,314,0,344,74ac2bfc0b456c05bdad
+old,Risk & Volatility,refresh,1,Card,cardVisual,649,6,680,392a05b35760456e990a
+old,Risk & Volatility,refresh,1,Card,cardVisual,651,6,683,6e3efe29e1774aa7b77e
+old,Risk & Volatility,refresh,1,Card,cardVisual,654,6,686,3149d49d5b5cd1079930
+old,Risk & Volatility,refresh,1,Card,cardVisual,659,6,692,ffde6562c1a64eafa4be
+old,Risk & Volatility,refresh,1,Card,cardVisual,663,8,697,24000126723240129f3a
+old,Risk & Volatility,refresh,1,Card,cardVisual,636,5,676,173aaa2f572a441c861c
+old,Risk & Volatility,refresh,1,Drawdown vs Return — Risk-Reward Analysis,scatterChart,37879,37260,37947,21acb0bef3834298b692
+old,Risk & Volatility,refresh,1,Risk-Adjusted Fund Leaderboard —  by Sharpe,pivotTable,748,58,835,ed6f3bd61b677011cd0e
+old,Risk & Volatility,refresh,1,Volatility Heatmap — Asset Class × Fund House,pivotTable,685,13,779,aed21d8b01434fecb458
+old,Risk & Volatility,refresh,2,Shape,shape,143,0,151,c8d62d4d250b42e08da2
+old,Risk & Volatility,refresh,2,Shape,shape,141,0,151,cf27a16e4985e0331483
+old,Risk & Volatility,refresh,2,Button,actionButton,144,0,156,dc0b99d835568404ec2d
+old,Risk & Volatility,refresh,2,"Risk & Volatility Dashboard  |  31-May-2026  |  4,961 Funds  |  52 AMCs",textbox,250,18,264,aab3b2e5a32c4f76ad98
+old,Risk & Volatility,refresh,2,Page navigator,pageNavigator,135,0,151,587b6921d757114bb935
+old,Risk & Volatility,refresh,2,Amc Name,slicer,135,0,152,9b8582a260d5406a852a
+old,Risk & Volatility,refresh,2,Text box,textbox,102,0,120,52e43720e10722bab0b7
+old,Risk & Volatility,refresh,2,Text box,textbox,102,0,121,fdc0f5e048c7808e4dae
+old,Risk & Volatility,refresh,2,Asset class,slicer,314,12,333,89f0c486d34348f396ac
+old,Risk & Volatility,refresh,2,Text box,textbox,103,0,123,0539a7a637eaac5785bb
+old,Risk & Volatility,refresh,2,Text box,textbox,103,0,124,8241c4a3020ca30a5831
+old,Risk & Volatility,refresh,2,Button,actionButton,136,0,157,8fad5218e8e590a328e0
+old,Risk & Volatility,refresh,2,Beta Analysis — Market Sensitivity by Asset Class,clusteredBarChart,312,12,334,3c43cac16621e6660231
+old,Risk & Volatility,refresh,2,Max Drawdown by Asset Class — Worst Loss Analysis,clusteredColumnChart,311,27,334,5b96037cb76d4e419969
+old,Risk & Volatility,refresh,2,Plan Type,slicer,128,0,152,7937b6f4e1024231be9d
+old,Risk & Volatility,refresh,2,Risk Level,slicer,309,6,334,325ce7b56a4baa0e4989
+old,Risk & Volatility,refresh,2,Button,actionButton,131,0,157,74ac2bfc0b456c05bdad
+old,Risk & Volatility,refresh,2,Card,cardVisual,365,10,393,392a05b35760456e990a
+old,Risk & Volatility,refresh,2,Card,cardVisual,370,18,399,6e3efe29e1774aa7b77e
+old,Risk & Volatility,refresh,2,Card,cardVisual,333,9,363,3149d49d5b5cd1079930
+old,Risk & Volatility,refresh,2,Card,cardVisual,375,17,406,ffde6562c1a64eafa4be
+old,Risk & Volatility,refresh,2,Card,cardVisual,383,7,414,24000126723240129f3a
+old,Risk & Volatility,refresh,2,Card,cardVisual,350,15,387,173aaa2f572a441c861c
+old,Risk & Volatility,refresh,2,Drawdown vs Return — Risk-Reward Analysis,scatterChart,36291,35878,36363,21acb0bef3834298b692
+old,Risk & Volatility,refresh,2,Risk-Adjusted Fund Leaderboard —  by Sharpe,pivotTable,476,64,565,ed6f3bd61b677011cd0e
+old,Risk & Volatility,refresh,2,Volatility Heatmap — Asset Class × Fund House,pivotTable,391,15,486,aed21d8b01434fecb458
+old,Risk & Volatility,refresh,3,Shape,shape,149,0,157,c8d62d4d250b42e08da2
+old,Risk & Volatility,refresh,3,Shape,shape,149,0,159,cf27a16e4985e0331483
+old,Risk & Volatility,refresh,3,Button,actionButton,157,0,169,dc0b99d835568404ec2d
+old,Risk & Volatility,refresh,3,"Risk & Volatility Dashboard  |  31-May-2026  |  4,961 Funds  |  52 AMCs",textbox,257,9,270,aab3b2e5a32c4f76ad98
+old,Risk & Volatility,refresh,3,Page navigator,pageNavigator,144,0,159,587b6921d757114bb935
+old,Risk & Volatility,refresh,3,Amc Name,slicer,145,0,160,9b8582a260d5406a852a
+old,Risk & Volatility,refresh,3,Text box,textbox,108,0,124,52e43720e10722bab0b7
+old,Risk & Volatility,refresh,3,Text box,textbox,108,0,125,fdc0f5e048c7808e4dae
+old,Risk & Volatility,refresh,3,Asset class,slicer,324,7,341,89f0c486d34348f396ac
+old,Risk & Volatility,refresh,3,Text box,textbox,110,0,128,0539a7a637eaac5785bb
+old,Risk & Volatility,refresh,3,Text box,textbox,110,0,129,8241c4a3020ca30a5831
+old,Risk & Volatility,refresh,3,Button,actionButton,151,0,170,8fad5218e8e590a328e0
+old,Risk & Volatility,refresh,3,Beta Analysis — Market Sensitivity by Asset Class,clusteredBarChart,323,10,343,3c43cac16621e6660231
+old,Risk & Volatility,refresh,3,Max Drawdown by Asset Class — Worst Loss Analysis,clusteredColumnChart,322,22,343,5b96037cb76d4e419969
+old,Risk & Volatility,refresh,3,Plan Type,slicer,138,0,160,7937b6f4e1024231be9d
+old,Risk & Volatility,refresh,3,Risk Level,slicer,319,12,342,325ce7b56a4baa0e4989
+old,Risk & Volatility,refresh,3,Button,actionButton,147,0,170,74ac2bfc0b456c05bdad
+old,Risk & Volatility,refresh,3,Card,cardVisual,370,11,394,392a05b35760456e990a
+old,Risk & Volatility,refresh,3,Card,cardVisual,374,7,399,6e3efe29e1774aa7b77e
+old,Risk & Volatility,refresh,3,Card,cardVisual,376,7,403,3149d49d5b5cd1079930
+old,Risk & Volatility,refresh,3,Card,cardVisual,380,14,408,ffde6562c1a64eafa4be
+old,Risk & Volatility,refresh,3,Card,cardVisual,384,7,413,24000126723240129f3a
+old,Risk & Volatility,refresh,3,Card,cardVisual,354,14,388,173aaa2f572a441c861c
+old,Risk & Volatility,refresh,3,Drawdown vs Return — Risk-Reward Analysis,scatterChart,38683,38300,38759,21acb0bef3834298b692
+old,Risk & Volatility,refresh,3,Risk-Adjusted Fund Leaderboard —  by Sharpe,pivotTable,393,59,486,ed6f3bd61b677011cd0e
+old,Risk & Volatility,refresh,3,Volatility Heatmap — Asset Class × Fund House,pivotTable,401,14,499,aed21d8b01434fecb458
+old,Executive Overview,first load,1,Shape,shape,154,0,327,d2c493f778a96be418d3
+old,Executive Overview,first load,1,Text box,textbox,96,0,271,ff99eb95e3ec29afa27d
+old,Executive Overview,first load,1,Shape,shape,151,0,327,6487f5ee7ab4fd79485d
+old,Executive Overview,first load,1,Button,actionButton,167,0,343,54b3ac0f0a0207051086
+old,Executive Overview,first load,1,"Mutual Fund Analytics Platform  |  31-May-2026  |  4,961 Funds  |  52 AMCs",textbox,523,13,700,0ed12946eb6663cc5c90
+old,Executive Overview,first load,1,Page navigator,pageNavigator,150,0,328,165e8145b0ad47eba0d3
+old,Executive Overview,first load,1,Slicer,slicer,521,8,700,4cade1b2025571e87330
+old,Executive Overview,first load,1,Amc Short name,slicer,264,0,444,b7fcb5d9b047c90ecac2
+old,Executive Overview,first load,1,Slicer,slicer,326,0,507,3f2e97d010914c139607
+old,Executive Overview,first load,1,Top Funds Performance — 1Y Return (%),clusteredBarChart,521,16,702,c6e327a0d7e4b4544ad8
+old,Executive Overview,first load,1,Fund Mix by Asset Class,donutChart,519,31,701,2aa42416098ce0570689
+old,Executive Overview,first load,1,Button,actionButton,160,0,344,415204800475e20000b9
+old,Executive Overview,first load,1,Text box,textbox,140,0,325,6d8337dbeda65e453030
+old,Executive Overview,first load,1,Text box,textbox,138,0,325,5265951ab2a63d6863e8
+old,Executive Overview,first load,1,Top 10 Fund Houses — Avg 1Y Return (%),clusteredColumnChart,515,17,703,ed3e2847c6c04bd04230
+old,Executive Overview,first load,1,Button,actionButton,155,0,344,46e470f48c38a8c47e90
+old,Executive Overview,first load,1,Card,cardVisual,558,9,748,4d1f68030a06bc063eac
+old,Executive Overview,first load,1,Card,cardVisual,564,26,755,9ca1ff160a25d8ebeca7
+old,Executive Overview,first load,1,Card,cardVisual,569,33,760,f59c1150db33bd8ed12b
+old,Executive Overview,first load,1,Card,cardVisual,572,26,764,a7c44306a9614b024d70
+old,Executive Overview,first load,1,Card,cardVisual,583,17,776,518c05225a0d578ba622
+old,Executive Overview,first load,1,Card,cardVisual,529,16,737,090cec22370a10d19969
+old,Executive Overview,first load,1,Risk VS Return,scatterChart,379,21,702,157dd04d0db4c40de337
+old,Executive Overview,first load,1,Matrix,pivotTable,474,33,816,f2972584b040c0ec1ab7
+old,Executive Overview,refresh,1,Shape,shape,258,0,274,d2c493f778a96be418d3
+old,Executive Overview,refresh,1,Text box,textbox,150,0,167,ff99eb95e3ec29afa27d
+old,Executive Overview,refresh,1,Shape,shape,256,0,275,6487f5ee7ab4fd79485d
+old,Executive Overview,refresh,1,Button,actionButton,264,0,285,54b3ac0f0a0207051086
+old,Executive Overview,refresh,1,"Mutual Fund Analytics Platform  |  31-May-2026  |  4,961 Funds  |  52 AMCs",textbox,349,5,373,0ed12946eb6663cc5c90
+old,Executive Overview,refresh,1,Page navigator,pageNavigator,249,0,275,165e8145b0ad47eba0d3
+old,Executive Overview,refresh,1,Slicer,slicer,462,4,489,4cade1b2025571e87330
+old,Executive Overview,refresh,1,Amc Short name,slicer,246,0,275,b7fcb5d9b047c90ecac2
+old,Executive Overview,refresh,1,Slicer,slicer,459,5,490,3f2e97d010914c139607
+old,Executive Overview,refresh,1,Top Funds Performance — 1Y Return (%),clusteredBarChart,458,21,490,c6e327a0d7e4b4544ad8
+old,Executive Overview,refresh,1,Fund Mix by Asset Class,donutChart,456,4,490,2aa42416098ce0570689
+old,Executive Overview,refresh,1,Button,actionButton,250,0,285,415204800475e20000b9
+old,Executive Overview,refresh,1,Text box,textbox,145,0,182,6d8337dbeda65e453030
+old,Executive Overview,refresh,1,Text box,textbox,146,0,185,5265951ab2a63d6863e8
+old,Executive Overview,refresh,1,Top 10 Fund Houses — Avg 1Y Return (%),clusteredColumnChart,451,16,491,ed3e2847c6c04bd04230
+old,Executive Overview,refresh,1,Button,actionButton,245,0,286,46e470f48c38a8c47e90
+old,Executive Overview,refresh,1,Card,cardVisual,502,4,544,4d1f68030a06bc063eac
+old,Executive Overview,refresh,1,Card,cardVisual,506,4,550,9ca1ff160a25d8ebeca7
+old,Executive Overview,refresh,1,Card,cardVisual,513,11,557,f59c1150db33bd8ed12b
+old,Executive Overview,refresh,1,Card,cardVisual,517,8,562,a7c44306a9614b024d70
+old,Executive Overview,refresh,1,Card,cardVisual,521,6,567,518c05225a0d578ba622
+old,Executive Overview,refresh,1,Card,cardVisual,483,7,536,090cec22370a10d19969
+old,Executive Overview,refresh,1,Risk VS Return,scatterChart,363,14,490,157dd04d0db4c40de337
+old,Executive Overview,refresh,1,Matrix,pivotTable,450,17,600,f2972584b040c0ec1ab7
+old,Executive Overview,refresh,2,Shape,shape,171,0,179,d2c493f778a96be418d3
+old,Executive Overview,refresh,2,Text box,textbox,139,0,148,ff99eb95e3ec29afa27d
+old,Executive Overview,refresh,2,Shape,shape,171,0,180,6487f5ee7ab4fd79485d
+old,Executive Overview,refresh,2,Button,actionButton,182,0,192,54b3ac0f0a0207051086
+old,Executive Overview,refresh,2,"Mutual Fund Analytics Platform  |  31-May-2026  |  4,961 Funds  |  52 AMCs",textbox,242,3,254,0ed12946eb6663cc5c90
+old,Executive Overview,refresh,2,Page navigator,pageNavigator,166,0,180,165e8145b0ad47eba0d3
+old,Executive Overview,refresh,2,Slicer,slicer,392,10,407,4cade1b2025571e87330
+old,Executive Overview,refresh,2,Amc Short name,slicer,163,0,180,b7fcb5d9b047c90ecac2
+old,Executive Overview,refresh,2,Slicer,slicer,390,15,408,3f2e97d010914c139607
+old,Executive Overview,refresh,2,Top Funds Performance — 1Y Return (%),clusteredBarChart,280,11,299,c6e327a0d7e4b4544ad8
+old,Executive Overview,refresh,2,Fund Mix by Asset Class,donutChart,388,7,408,2aa42416098ce0570689
+old,Executive Overview,refresh,2,Button,actionButton,172,0,192,415204800475e20000b9
+old,Executive Overview,refresh,2,Text box,textbox,132,0,153,6d8337dbeda65e453030
+old,Executive Overview,refresh,2,Text box,textbox,132,0,154,5265951ab2a63d6863e8
+old,Executive Overview,refresh,2,Top 10 Fund Houses — Avg 1Y Return (%),clusteredColumnChart,387,18,409,ed3e2847c6c04bd04230
+old,Executive Overview,refresh,2,Button,actionButton,170,0,193,46e470f48c38a8c47e90
+old,Executive Overview,refresh,2,Card,cardVisual,422,12,446,4d1f68030a06bc063eac
+old,Executive Overview,refresh,2,Card,cardVisual,325,3,349,9ca1ff160a25d8ebeca7
+old,Executive Overview,refresh,2,Card,cardVisual,427,16,452,f59c1150db33bd8ed12b
+old,Executive Overview,refresh,2,Card,cardVisual,432,16,458,a7c44306a9614b024d70
+old,Executive Overview,refresh,2,Card,cardVisual,440,11,466,518c05225a0d578ba622
+old,Executive Overview,refresh,2,Card,cardVisual,406,14,440,090cec22370a10d19969
+old,Executive Overview,refresh,2,Risk VS Return,scatterChart,300,18,409,157dd04d0db4c40de337
+old,Executive Overview,refresh,2,Matrix,pivotTable,367,24,499,f2972584b040c0ec1ab7
+old,Executive Overview,refresh,3,Shape,shape,171,0,180,d2c493f778a96be418d3
+old,Executive Overview,refresh,3,Text box,textbox,140,0,150,ff99eb95e3ec29afa27d
+old,Executive Overview,refresh,3,Shape,shape,170,0,181,6487f5ee7ab4fd79485d
+old,Executive Overview,refresh,3,Button,actionButton,183,0,195,54b3ac0f0a0207051086
+old,Executive Overview,refresh,3,"Mutual Fund Analytics Platform  |  31-May-2026  |  4,961 Funds  |  52 AMCs",textbox,287,10,300,0ed12946eb6663cc5c90
+old,Executive Overview,refresh,3,Page navigator,pageNavigator,167,0,181,165e8145b0ad47eba0d3
+old,Executive Overview,refresh,3,Slicer,slicer,327,10,342,4cade1b2025571e87330
+old,Executive Overview,refresh,3,Amc Short name,slicer,165,0,181,b7fcb5d9b047c90ecac2
+old,Executive Overview,refresh,3,Slicer,slicer,326,7,343,3f2e97d010914c139607
+old,Executive Overview,refresh,3,Top Funds Performance — 1Y Return (%),clusteredBarChart,416,29,433,c6e327a0d7e4b4544ad8
+old,Executive Overview,refresh,3,Fund Mix by Asset Class,donutChart,325,10,343,2aa42416098ce0570689
+old,Executive Overview,refresh,3,Button,actionButton,176,0,195,415204800475e20000b9
+old,Executive Overview,refresh,3,Text box,textbox,136,0,155,6d8337dbeda65e453030
+old,Executive Overview,refresh,3,Text box,textbox,136,0,156,5265951ab2a63d6863e8
+old,Executive Overview,refresh,3,Top 10 Fund Houses — Avg 1Y Return (%),clusteredColumnChart,324,19,344,ed3e2847c6c04bd04230
+old,Executive Overview,refresh,3,Button,actionButton,175,0,196,46e470f48c38a8c47e90
+old,Executive Overview,refresh,3,Card,cardVisual,268,10,290,4d1f68030a06bc063eac
+old,Executive Overview,refresh,3,Card,cardVisual,364,10,387,9ca1ff160a25d8ebeca7
+old,Executive Overview,refresh,3,Card,cardVisual,370,14,393,f59c1150db33bd8ed12b
+old,Executive Overview,refresh,3,Card,cardVisual,375,14,399,a7c44306a9614b024d70
+old,Executive Overview,refresh,3,Card,cardVisual,379,15,404,518c05225a0d578ba622
+old,Executive Overview,refresh,3,Card,cardVisual,345,21,377,090cec22370a10d19969
+old,Executive Overview,refresh,3,Risk VS Return,scatterChart,231,26,344,157dd04d0db4c40de337
+old,Executive Overview,refresh,3,Matrix,pivotTable,317,23,453,f2972584b040c0ec1ab7
+old,Fund Performance,first load,1,Shape,shape,133,0,273,21ced353047802664395
+old,Fund Performance,first load,1,Shape,shape,132,0,273,c49494ea6960450cbc95
+old,Fund Performance,first load,1,Button,actionButton,142,0,287,f11016c0d00a347e2a4b
+old,Fund Performance,first load,1,"Fund Performance Analytics  |  31-May-2026  |  52 AMCs  |  4,961 Funds",textbox,429,5,575,e7645a8c61fd4ba6827f
+old,Fund Performance,first load,1,Page navigator,pageNavigator,128,0,274,81fbd3fbb866d7b2c0e8
+old,Fund Performance,first load,1,Asset Class,slicer,269,0,416,0f53882c29864308864c
+old,Fund Performance,first load,1,Rolling returns — Top 15 funds (1Y / 3Y / 5Y),hundredPercentStackedBarChart,428,27,576,4103655f2bc64b678fc9
+old,Fund Performance,first load,1,Return Distribution — 1Y CAGR (Excl. >100%),clusteredBarChart,429,38,577,ea63751d80ec37b668ea
+old,Fund Performance,first load,1,Plan Type,slicer,426,5,575,03f2fe9fe3f0488b8228
+old,Fund Performance,first load,1,Button,actionButton,138,0,288,c5a55d7a064800a37ba8
+old,Fund Performance,first load,1,CAGR by asset class — 1Y / 3Y / 5Y,clusteredColumnChart,427,32,577,3f23fd8a043e47fe813e
+old,Fund Performance,first load,1,Top AMCs vs Nifty 50 benchmark — 1Y,barChart,426,33,577,bcf083f2ce484437b249
+old,Fund Performance,first load,1,Amc Short name,slicer,424,12,576,a9079af3a4af40688b72
+old,Fund Performance,first load,1,Button,actionButton,135,0,288,f3368e2cae752bead084
+old,Fund Performance,first load,1,Card,cardVisual,474,11,627,9962ad833bb547eea386
+old,Fund Performance,first load,1,Card,cardVisual,479,5,633,a954260192c444849fb4
+old,Fund Performance,first load,1,Card,cardVisual,485,7,640,66149e75ca854c70adff
+old,Fund Performance,first load,1,Card,cardVisual,496,5,651,1b605527307344d1bb91
+old,Fund Performance,first load,1,Card,cardVisual,500,8,656,d7ac8f68d87b409d80fe
+old,Fund Performance,first load,1,Card,cardVisual,449,11,618,b1a7fda6dfcf4e6bad77
+old,Fund Performance,first load,1,Sharpe Ratio Heatmap — Asset Class × Fund House,pivotTable,410,12,696,1aeded8434b640a2b422
+old,Fund Performance,refresh,1,Shape,shape,217,0,232,21ced353047802664395
+old,Fund Performance,refresh,1,Shape,shape,216,0,232,c49494ea6960450cbc95
+old,Fund Performance,refresh,1,Button,actionButton,231,0,248,f11016c0d00a347e2a4b
+old,Fund Performance,refresh,1,"Fund Performance Analytics  |  31-May-2026  |  52 AMCs  |  4,961 Funds",textbox,384,19,402,e7645a8c61fd4ba6827f
+old,Fund Performance,refresh,1,Page navigator,pageNavigator,214,0,233,81fbd3fbb866d7b2c0e8
+old,Fund Performance,refresh,1,Asset Class,slicer,443,13,463,0f53882c29864308864c
+old,Fund Performance,refresh,1,Rolling returns — Top 15 funds (1Y / 3Y / 5Y),hundredPercentStackedBarChart,443,23,464,4103655f2bc64b678fc9
+old,Fund Performance,refresh,1,Return Distribution — 1Y CAGR (Excl. >100%),clusteredBarChart,442,25,464,ea63751d80ec37b668ea
+old,Fund Performance,refresh,1,Plan Type,slicer,438,14,464,03f2fe9fe3f0488b8228
+old,Fund Performance,refresh,1,Button,actionButton,221,0,248,c5a55d7a064800a37ba8
+old,Fund Performance,refresh,1,CAGR by asset class — 1Y / 3Y / 5Y,clusteredColumnChart,437,24,465,3f23fd8a043e47fe813e
+old,Fund Performance,refresh,1,Top AMCs vs Nifty 50 benchmark — 1Y,barChart,436,21,465,bcf083f2ce484437b249
+old,Fund Performance,refresh,1,Amc Short name,slicer,435,12,464,a9079af3a4af40688b72
+old,Fund Performance,refresh,1,Button,actionButton,219,0,249,f3368e2cae752bead084
+old,Fund Performance,refresh,1,Card,cardVisual,494,21,525,9962ad833bb547eea386
+old,Fund Performance,refresh,1,Card,cardVisual,357,14,389,a954260192c444849fb4
+old,Fund Performance,refresh,1,Card,cardVisual,501,10,533,66149e75ca854c70adff
+old,Fund Performance,refresh,1,Card,cardVisual,509,20,542,1b605527307344d1bb91
+old,Fund Performance,refresh,1,Card,cardVisual,515,12,549,d7ac8f68d87b409d80fe
+old,Fund Performance,refresh,1,Card,cardVisual,474,19,517,b1a7fda6dfcf4e6bad77
+old,Fund Performance,refresh,1,Sharpe Ratio Heatmap — Asset Class × Fund House,pivotTable,505,14,657,1aeded8434b640a2b422
+old,Fund Performance,refresh,2,Shape,shape,162,0,175,21ced353047802664395
+old,Fund Performance,refresh,2,Shape,shape,162,0,176,c49494ea6960450cbc95
+old,Fund Performance,refresh,2,Button,actionButton,174,0,189,f11016c0d00a347e2a4b
+old,Fund Performance,refresh,2,"Fund Performance Analytics  |  31-May-2026  |  52 AMCs  |  4,961 Funds",textbox,267,16,283,e7645a8c61fd4ba6827f
+old,Fund Performance,refresh,2,Page navigator,pageNavigator,159,0,176,81fbd3fbb866d7b2c0e8
+old,Fund Performance,refresh,2,Asset Class,slicer,313,16,331,0f53882c29864308864c
+old,Fund Performance,refresh,2,Rolling returns — Top 15 funds (1Y / 3Y / 5Y),hundredPercentStackedBarChart,358,12,377,4103655f2bc64b678fc9
+old,Fund Performance,refresh,2,Return Distribution — 1Y CAGR (Excl. >100%),clusteredBarChart,313,18,333,ea63751d80ec37b668ea
+old,Fund Performance,refresh,2,Plan Type,slicer,311,16,332,03f2fe9fe3f0488b8228
+old,Fund Performance,refresh,2,Button,actionButton,167,0,189,c5a55d7a064800a37ba8
+old,Fund Performance,refresh,2,CAGR by asset class — 1Y / 3Y / 5Y,clusteredColumnChart,311,18,333,3f23fd8a043e47fe813e
+old,Fund Performance,refresh,2,Top AMCs vs Nifty 50 benchmark — 1Y,barChart,355,12,378,bcf083f2ce484437b249
+old,Fund Performance,refresh,2,Amc Short name,slicer,306,20,332,a9079af3a4af40688b72
+old,Fund Performance,refresh,2,Button,actionButton,163,0,190,f3368e2cae752bead084
+old,Fund Performance,refresh,2,Card,cardVisual,371,16,399,9962ad833bb547eea386
+old,Fund Performance,refresh,2,Card,cardVisual,379,18,408,a954260192c444849fb4
+old,Fund Performance,refresh,2,Card,cardVisual,385,17,414,66149e75ca854c70adff
+old,Fund Performance,refresh,2,Card,cardVisual,242,18,272,1b605527307344d1bb91
+old,Fund Performance,refresh,2,Card,cardVisual,390,16,420,d7ac8f68d87b409d80fe
+old,Fund Performance,refresh,2,Card,cardVisual,356,18,392,b1a7fda6dfcf4e6bad77
+old,Fund Performance,refresh,2,Sharpe Ratio Heatmap — Asset Class × Fund House,pivotTable,309,8,457,1aeded8434b640a2b422
+old,Fund Performance,refresh,3,Shape,shape,156,0,169,21ced353047802664395
+old,Fund Performance,refresh,3,Shape,shape,155,0,169,c49494ea6960450cbc95
+old,Fund Performance,refresh,3,Button,actionButton,170,0,184,f11016c0d00a347e2a4b
+old,Fund Performance,refresh,3,"Fund Performance Analytics  |  31-May-2026  |  52 AMCs  |  4,961 Funds",textbox,286,19,301,e7645a8c61fd4ba6827f
+old,Fund Performance,refresh,3,Page navigator,pageNavigator,154,0,170,81fbd3fbb866d7b2c0e8
+old,Fund Performance,refresh,3,Asset Class,slicer,336,12,352,0f53882c29864308864c
+old,Fund Performance,refresh,3,Rolling returns — Top 15 funds (1Y / 3Y / 5Y),hundredPercentStackedBarChart,458,16,475,4103655f2bc64b678fc9
+old,Fund Performance,refresh,3,Return Distribution — 1Y CAGR (Excl. >100%),clusteredBarChart,335,15,353,ea63751d80ec37b668ea
+old,Fund Performance,refresh,3,Plan Type,slicer,334,12,353,03f2fe9fe3f0488b8228
+old,Fund Performance,refresh,3,Button,actionButton,166,0,185,c5a55d7a064800a37ba8
+old,Fund Performance,refresh,3,CAGR by asset class — 1Y / 3Y / 5Y,clusteredColumnChart,333,17,353,3f23fd8a043e47fe813e
+old,Fund Performance,refresh,3,Top AMCs vs Nifty 50 benchmark — 1Y,barChart,455,15,476,bcf083f2ce484437b249
+old,Fund Performance,refresh,3,Amc Short name,slicer,236,6,257,a9079af3a4af40688b72
+old,Fund Performance,refresh,3,Button,actionButton,163,0,185,f3368e2cae752bead084
+old,Fund Performance,refresh,3,Card,cardVisual,391,11,414,9962ad833bb547eea386
+old,Fund Performance,refresh,3,Card,cardVisual,398,7,421,a954260192c444849fb4
+old,Fund Performance,refresh,3,Card,cardVisual,405,5,429,66149e75ca854c70adff
+old,Fund Performance,refresh,3,Card,cardVisual,414,8,438,1b605527307344d1bb91
+old,Fund Performance,refresh,3,Card,cardVisual,421,8,447,d7ac8f68d87b409d80fe
+old,Fund Performance,refresh,3,Card,cardVisual,373,11,404,b1a7fda6dfcf4e6bad77
+old,Fund Performance,refresh,3,Sharpe Ratio Heatmap — Asset Class × Fund House,pivotTable,379,9,524,1aeded8434b640a2b422
+old,Investor Analytics,first load,1,Shape,shape,207,0,379,51a92c7609d30146181d
+old,Investor Analytics,first load,1,Shape,shape,205,0,379,b5b9d64a714b4303beb0
+old,Investor Analytics,first load,1,Button,actionButton,221,0,396,e9b20d301cc0e90d7bc2
+old,Investor Analytics,first load,1,Investor Analytics  |  500 Investors  |  ₹8.70 Cr SIP,textbox,547,12,723,2d2e0529e00b43068d17
+old,Investor Analytics,first load,1,Page navigator,pageNavigator,201,0,379,37bbbbc8e74418bce203
+old,Investor Analytics,first load,1,Investor Segment,slicer,545,21,724,cd2f6d26c00c4d11bf0e
+old,Investor Analytics,first load,1,SIP Inflow Trend — Monthly (2023–2026),lineChart,546,16,726,26ea8cd3aab14582a9a7
+old,Investor Analytics,first load,1,Investors by Age Group,barChart,545,30,726,df30668730df41ae9275
+old,Investor Analytics,first load,1,Risk Profile,slicer,543,30,725,068acfa8cab246a6abaf
+old,Investor Analytics,first load,1,Button,actionButton,213,0,396,f46948b4524409095777
+old,Investor Analytics,first load,1,State ,slicer,542,26,725,06db59cb9aca4ada895d
+old,Investor Analytics,first load,1,SIP by Risk Profile,clusteredColumnChart,542,28,726,d85ed9b6b6ec4980909f
+old,Investor Analytics,first load,1,SIP Inflow by State,clusteredColumnChart,542,27,727,0c003a1d1ece45bd8f8d
+old,Investor Analytics,first load,1,Investor Mix by Segment,donutChart,539,5,725,4d7223ffa64b4ca499de
+old,Investor Analytics,first load,1,Redemption Rate by Segment,clusteredColumnChart,540,29,727,09f5ccb931ca4e80bd5d
+old,Investor Analytics,first load,1,Age Group,slicer,537,20,725,bf13a8909104b2e73861
+old,Investor Analytics,first load,1,Button,actionButton,207,0,396,d398c7613c82d51a019e
+old,Investor Analytics,first load,1,Card,cardVisual,641,12,831,59cde1a870bc4c46b4fc
+old,Investor Analytics,first load,1,Card,cardVisual,648,4,840,2bdd8833e361491f98a8
+old,Investor Analytics,first load,1,Card,cardVisual,656,13,849,d8b296b541744dbc9b05
+old,Investor Analytics,first load,1,Card,cardVisual,663,25,857,a3f00b79c9cc46bd8ac4
+old,Investor Analytics,first load,1,Card,cardVisual,671,27,866,f01a2d47ba7050b68dcc
+old,Investor Analytics,first load,1,Card,cardVisual,602,11,816,0609fc49e2354b6aa0d1
+old,Investor Analytics,first load,1,Matrix,pivotTable,531,14,926,4558a91761464a05bdd6
+old,Investor Analytics,refresh,1,Shape,shape,257,0,268,51a92c7609d30146181d
+old,Investor Analytics,refresh,1,Shape,shape,256,0,268,b5b9d64a714b4303beb0
+old,Investor Analytics,refresh,1,Button,actionButton,271,0,284,e9b20d301cc0e90d7bc2
+old,Investor Analytics,refresh,1,Investor Analytics  |  500 Investors  |  ₹8.70 Cr SIP,textbox,397,7,411,2d2e0529e00b43068d17
+old,Investor Analytics,refresh,1,Page navigator,pageNavigator,254,0,269,37bbbbc8e74418bce203
+old,Investor Analytics,refresh,1,Investor Segment,slicer,456,8,471,cd2f6d26c00c4d11bf0e
+old,Investor Analytics,refresh,1,SIP Inflow Trend — Monthly (2023–2026),lineChart,457,17,473,26ea8cd3aab14582a9a7
+old,Investor Analytics,refresh,1,Investors by Age Group,barChart,456,7,473,df30668730df41ae9275
+old,Investor Analytics,refresh,1,Risk Profile,slicer,454,6,472,068acfa8cab246a6abaf
+old,Investor Analytics,refresh,1,Button,actionButton,265,0,285,f46948b4524409095777
+old,Investor Analytics,refresh,1,State ,slicer,451,7,472,06db59cb9aca4ada895d
+old,Investor Analytics,refresh,1,SIP by Risk Profile,clusteredColumnChart,452,11,473,d85ed9b6b6ec4980909f
+old,Investor Analytics,refresh,1,SIP Inflow by State,clusteredColumnChart,451,8,473,0c003a1d1ece45bd8f8d
+old,Investor Analytics,refresh,1,Investor Mix by Segment,donutChart,449,4,472,4d7223ffa64b4ca499de
+old,Investor Analytics,refresh,1,Redemption Rate by Segment,clusteredColumnChart,449,12,473,09f5ccb931ca4e80bd5d
+old,Investor Analytics,refresh,1,Age Group,slicer,446,8,472,bf13a8909104b2e73861
+old,Investor Analytics,refresh,1,Button,actionButton,258,0,285,d398c7613c82d51a019e
+old,Investor Analytics,refresh,1,Card,cardVisual,525,7,553,59cde1a870bc4c46b4fc
+old,Investor Analytics,refresh,1,Card,cardVisual,532,3,561,2bdd8833e361491f98a8
+old,Investor Analytics,refresh,1,Card,cardVisual,371,7,400,d8b296b541744dbc9b05
+old,Investor Analytics,refresh,1,Card,cardVisual,539,7,569,a3f00b79c9cc46bd8ac4
+old,Investor Analytics,refresh,1,Card,cardVisual,546,6,576,f01a2d47ba7050b68dcc
+old,Investor Analytics,refresh,1,Card,cardVisual,505,8,542,0609fc49e2354b6aa0d1
+old,Investor Analytics,refresh,1,Matrix,pivotTable,416,9,605,4558a91761464a05bdd6
+old,Investor Analytics,refresh,2,Shape,shape,237,0,250,51a92c7609d30146181d
+old,Investor Analytics,refresh,2,Shape,shape,236,0,250,b5b9d64a714b4303beb0
+old,Investor Analytics,refresh,2,Button,actionButton,256,0,271,e9b20d301cc0e90d7bc2
+old,Investor Analytics,refresh,2,Investor Analytics  |  500 Investors  |  ₹8.70 Cr SIP,textbox,369,14,385,2d2e0529e00b43068d17
+old,Investor Analytics,refresh,2,Page navigator,pageNavigator,233,0,250,37bbbbc8e74418bce203
+old,Investor Analytics,refresh,2,Investor Segment,slicer,406,10,423,cd2f6d26c00c4d11bf0e
+old,Investor Analytics,refresh,2,SIP Inflow Trend — Monthly (2023–2026),lineChart,530,30,548,26ea8cd3aab14582a9a7
+old,Investor Analytics,refresh,2,Investors by Age Group,barChart,529,9,548,df30668730df41ae9275
+old,Investor Analytics,refresh,2,Risk Profile,slicer,328,8,348,068acfa8cab246a6abaf
+old,Investor Analytics,refresh,2,Button,actionButton,252,0,272,f46948b4524409095777
+old,Investor Analytics,refresh,2,State ,slicer,526,6,547,06db59cb9aca4ada895d
+old,Investor Analytics,refresh,2,SIP by Risk Profile,clusteredColumnChart,402,20,424,d85ed9b6b6ec4980909f
+old,Investor Analytics,refresh,2,SIP Inflow by State,clusteredColumnChart,401,16,424,0c003a1d1ece45bd8f8d
+old,Investor Analytics,refresh,2,Investor Mix by Segment,donutChart,525,6,548,4d7223ffa64b4ca499de
+old,Investor Analytics,refresh,2,Redemption Rate by Segment,clusteredColumnChart,400,17,424,09f5ccb931ca4e80bd5d
+old,Investor Analytics,refresh,2,Age Group,slicer,399,10,424,bf13a8909104b2e73861
+old,Investor Analytics,refresh,2,Button,actionButton,246,0,272,d398c7613c82d51a019e
+old,Investor Analytics,refresh,2,Card,cardVisual,460,12,487,59cde1a870bc4c46b4fc
+old,Investor Analytics,refresh,2,Card,cardVisual,467,16,495,2bdd8833e361491f98a8
+old,Investor Analytics,refresh,2,Card,cardVisual,474,22,502,d8b296b541744dbc9b05
+old,Investor Analytics,refresh,2,Card,cardVisual,480,18,509,a3f00b79c9cc46bd8ac4
+old,Investor Analytics,refresh,2,Card,cardVisual,557,28,587,f01a2d47ba7050b68dcc
+old,Investor Analytics,refresh,2,Card,cardVisual,443,11,479,0609fc49e2354b6aa0d1
+old,Investor Analytics,refresh,2,Matrix,pivotTable,393,12,612,4558a91761464a05bdd6
+old,Investor Analytics,refresh,3,Shape,shape,248,0,267,51a92c7609d30146181d
+old,Investor Analytics,refresh,3,Shape,shape,247,0,268,b5b9d64a714b4303beb0
+old,Investor Analytics,refresh,3,Button,actionButton,265,0,286,e9b20d301cc0e90d7bc2
+old,Investor Analytics,refresh,3,Investor Analytics  |  500 Investors  |  ₹8.70 Cr SIP,textbox,379,30,401,2d2e0529e00b43068d17
+old,Investor Analytics,refresh,3,Page navigator,pageNavigator,245,0,268,37bbbbc8e74418bce203
+old,Investor Analytics,refresh,3,Investor Segment,slicer,337,6,361,cd2f6d26c00c4d11bf0e
+old,Investor Analytics,refresh,3,SIP Inflow Trend — Monthly (2023–2026),lineChart,455,14,481,26ea8cd3aab14582a9a7
+old,Investor Analytics,refresh,3,Investors by Age Group,barChart,454,15,481,df30668730df41ae9275
+old,Investor Analytics,refresh,3,Risk Profile,slicer,451,5,479,068acfa8cab246a6abaf
+old,Investor Analytics,refresh,3,Button,actionButton,257,0,286,f46948b4524409095777
+old,Investor Analytics,refresh,3,State ,slicer,450,13,480,06db59cb9aca4ada895d
+old,Investor Analytics,refresh,3,SIP by Risk Profile,clusteredColumnChart,450,16,481,d85ed9b6b6ec4980909f
+old,Investor Analytics,refresh,3,SIP Inflow by State,clusteredColumnChart,450,14,481,0c003a1d1ece45bd8f8d
+old,Investor Analytics,refresh,3,Investor Mix by Segment,donutChart,448,5,480,4d7223ffa64b4ca499de
+old,Investor Analytics,refresh,3,Redemption Rate by Segment,clusteredColumnChart,449,33,482,09f5ccb931ca4e80bd5d
+old,Investor Analytics,refresh,3,Age Group,slicer,446,14,480,bf13a8909104b2e73861
+old,Investor Analytics,refresh,3,Button,actionButton,252,0,287,d398c7613c82d51a019e
+old,Investor Analytics,refresh,3,Card,cardVisual,542,7,577,59cde1a870bc4c46b4fc
+old,Investor Analytics,refresh,3,Card,cardVisual,551,4,587,2bdd8833e361491f98a8
+old,Investor Analytics,refresh,3,Card,cardVisual,562,15,598,d8b296b541744dbc9b05
+old,Investor Analytics,refresh,3,Card,cardVisual,573,6,610,a3f00b79c9cc46bd8ac4
+old,Investor Analytics,refresh,3,Card,cardVisual,581,31,619,f01a2d47ba7050b68dcc
+old,Investor Analytics,refresh,3,Card,cardVisual,518,14,565,0609fc49e2354b6aa0d1
+old,Investor Analytics,refresh,3,Matrix,pivotTable,416,11,653,4558a91761464a05bdd6

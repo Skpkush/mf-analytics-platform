@@ -126,8 +126,10 @@ DDL: [`scripts/sql/ddl/`](scripts/sql/ddl/) · Views: [`scripts/sql/views/`](scr
 
 ## 📊 Dashboard Pages (Power BI)
 
-📥 **Download:** [Power BI Dashboard (.pbix)](powerbi/mf_analytics_dashboard_p4.pbix) (Git LFS) ·
+📥 **Download:** [Power BI Dashboard (.pbix)](powerbi/mf_analytics_dashboard.pbix) (Git LFS) ·
 🖼️ **Screenshots:** [docs/screenshots/](docs/screenshots/)
+
+> The download is the rebuilt 9-page report. The page list and screenshots below still show the earlier 4-page version.
 
 1. **Executive Overview** — fund counts, top funds, fund mix, risk vs return
 2. **Fund Performance Analytics** — CAGR by asset class, benchmark comparison, Sharpe heatmap
@@ -243,7 +245,7 @@ python scripts/analytics/build_metrics_manifest.py          # refresh docs/metri
 
 ### 6. Explore the dashboard & app
 
-- **Power BI:** open `powerbi/mf_analytics_dashboard_p4.pbix` (apply theme `powerbi/theme_mf_analytics.json`).
+- **Power BI:** open `powerbi/mf_analytics_dashboard.pbix`. The data is inside the file, so it opens without a database. To refresh it, first set the `DataFolder` parameter to your own `data/marts` folder.
 - **Streamlit:** `streamlit run streamlit/app.py` → open `http://localhost:8501` (no database needed, it reads the repo snapshot; deploy notes in [`streamlit/README.md`](streamlit/README.md)).
 
 > The Azure scripts (`scripts/etl/run_azure_etl.py`, `scripts/etl/trigger_adf_pipeline.py`) are kept for reference. The trial has ended, so they won't run without a new Azure account.
@@ -271,7 +273,7 @@ mf-analytics-platform/
 ├── notebooks/
 │   └── 01_data_exploration.ipynb  # EDA notebook
 ├── powerbi/
-│   ├── mf_analytics_dashboard_p4.pbix  # 4-page dashboard (Git LFS)
+│   ├── mf_analytics_dashboard.pbix     # 9-page report (Git LFS)
 │   └── theme_mf_analytics.json         # Navy theme file
 ├── scripts/
 │   ├── ingestion/            # AMFI + Yahoo Finance data acquisition
