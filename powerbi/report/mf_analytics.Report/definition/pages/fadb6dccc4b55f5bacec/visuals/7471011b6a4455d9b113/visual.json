@@ -1,0 +1,118 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
+  "name": "7471011b6a4455d9b113",
+  "position": {
+    "x": 184,
+    "y": 736,
+    "z": 10000,
+    "height": 62,
+    "width": 1232,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "For advisors: ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#1B2A41",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "use the ranking to make a list to study, not to pick the top fund. Past leaders often change, so read the worst fall next to the return.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#1B2A41"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Old closed-end schemes with no category are left out. Only older funds have 3Y and 5Y returns. Sharpe, Sortino and alpha use 1 year. Portfolio project using past data. Not investment advice.",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#5B6778"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'What this page means for an advisor, and its limits.'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "4D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "14D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

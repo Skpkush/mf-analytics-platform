@@ -188,6 +188,14 @@ def plan_group(plan_type: str, sub_category: str | None) -> str:
     return "ETF" if re.search(r"\bETFs?\b", detail) else plan_type
 
 
+# Kept in capitals when an all-capital scheme name is calmed.
+ACRONYMS = frozenset({"BFSI", "CPSE", "ELSS", "HSBC"})
+# Words of up to three letters stay in capitals (SBI, ETF), except these.
+SHORT_WORDS = frozenset(
+    {"AGE", "AND", "BAL", "CAP", "IN", "LOW", "MID", "NEW", "NOV", "OF", "ONE", "SUN", "TAX"}
+)
+
+
 def short_fund_name(name: str) -> str:
     """Drop the plan and option from a scheme name, and calm all-capital names.
 
@@ -200,7 +208,12 @@ def short_fund_name(name: str) -> str:
     short = re.sub(r"[\s-]+(direct|growth)\b.*$", "", name, flags=re.IGNORECASE).strip()
     short = re.sub(r"\s+fund$", "", short, flags=re.IGNORECASE)
     if short.isupper():
-        short = " ".join(w if len(w) <= 3 else w.capitalize() for w in short.split())
+        short = " ".join(
+            word
+            if word in ACRONYMS or (len(word) <= 3 and word not in SHORT_WORDS)
+            else word.capitalize()
+            for word in short.split()
+        )
     return short
 
 

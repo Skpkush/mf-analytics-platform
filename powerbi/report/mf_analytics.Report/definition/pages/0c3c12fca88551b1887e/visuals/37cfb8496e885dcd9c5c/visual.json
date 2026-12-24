@@ -3,11 +3,11 @@
   "name": "37cfb8496e885dcd9c5c",
   "position": {
     "x": 1014,
-    "y": 514,
-    "z": 12000,
-    "height": 204,
+    "y": 621,
+    "z": 18000,
+    "height": 99,
     "width": 402,
-    "tabOrder": 12000
+    "tabOrder": 18000
   },
   "visual": {
     "visualType": "textbox",
@@ -21,7 +21,7 @@
                   {
                     "value": "Shortlist",
                     "textStyle": {
-                      "fontSize": "13pt",
+                      "fontSize": "12pt",
                       "color": "#1B2A41",
                       "fontWeight": "bold"
                     }
@@ -31,39 +31,9 @@
               {
                 "textRuns": [
                   {
-                    "value": "Five funds for a moderate-risk client fell less than similar funds, but earned about the same.",
+                    "value": "Five funds for a moderate-risk client fell less than similar funds, for about the same return.",
                     "textStyle": {
-                      "fontSize": "11pt",
-                      "color": "#1B2A41"
-                    }
-                  }
-                ]
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": " ",
-                    "textStyle": {
-                      "fontSize": "5pt",
-                      "color": "#1B2A41"
-                    }
-                  }
-                ]
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": "What to do: ",
-                    "textStyle": {
-                      "fontSize": "11pt",
-                      "color": "#1B2A41",
-                      "fontWeight": "bold"
-                    }
-                  },
-                  {
-                    "value": "Use it as a starting point, then check the limits.",
-                    "textStyle": {
-                      "fontSize": "11pt",
+                      "fontSize": "10pt",
                       "color": "#1B2A41"
                     }
                   }
@@ -81,7 +51,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Shortlist: finding and what to do'"
+                  "Value": "'Shortlist: main finding'"
                 }
               }
             }
@@ -95,6 +65,40 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "4D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "14D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "100D"
                 }
               }
             }

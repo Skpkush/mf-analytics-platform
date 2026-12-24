@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
   "name": "a57cd3ffcf0d56279261",
   "position": {
-    "x": 613,
-    "y": 670,
+    "x": 915,
+    "y": 547,
     "z": 11000,
-    "height": 34,
-    "width": 170,
+    "height": 32,
+    "width": 72,
     "tabOrder": 11000
   },
   "visual": {
@@ -121,7 +121,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Open Sector Analysis'"
+                  "Value": "'Open'"
                 }
               }
             },

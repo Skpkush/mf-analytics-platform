@@ -200,20 +200,70 @@ def test_sector_and_summary_claims_still_hold() -> None:
 
 
 def test_reset_buttons_restore_the_starting_filter() -> None:
-    """Each reset bookmark must hold the same choice and filter as its slicer."""
-    paths = list((REPORT / "definition" / "bookmarks").glob("*.bookmark.json"))
-    assert len(paths) == 2
-    for path in paths:
+    """Every page with filters needs a reset that covers each filter and its starting choice."""
+    saved = {}
+    for path in (REPORT / "definition" / "bookmarks").glob("*.bookmark.json"):
         state = json.loads(path.read_text(encoding="utf-8"))["explorationState"]
         section = state["sections"][state["activeSection"]]
-        ((name, saved),) = section["visualContainers"].items()
-        folder = REPORT / "definition" / "pages" / state["activeSection"] / "visuals" / name
-        slicer = json.loads((folder / "visual.json").read_text(encoding="utf-8"))
-        general = saved["singleVisual"]["objects"]["merge"]["general"][0]["properties"]["filter"]
-        start = slicer["visual"]["objects"]["general"][0]["properties"]["filter"]
-        assert general == start
-        kept = slicer["filterConfig"]["filters"][0]
-        assert saved["filters"]["byExpr"][0]["filter"] == kept["filter"]
+        saved[state["activeSection"]] = section["visualContainers"]
+
+    slicers: dict[str, dict[str, dict]] = {}
+    for path in (REPORT / "definition" / "pages").glob("*/visuals/*/visual.json"):
+        visual = json.loads(path.read_text(encoding="utf-8"))
+        if visual["visual"]["visualType"] == "slicer":
+            slicers.setdefault(path.parts[-4], {})[visual["name"]] = visual
+
+    assert saved.keys() == slicers.keys()
+    for page, on_page in slicers.items():
+        assert saved[page].keys() == on_page.keys()
+        for name, slicer in on_page.items():
+            objects = saved[page][name]["singleVisual"]["objects"]
+            assert objects.get("merge", {}).get("general") == [
+                {"properties": {"filter": general["properties"]["filter"]}}
+                for general in slicer["visual"]["objects"].get("general", [])
+            ] or (not objects and "general" not in slicer["visual"]["objects"])
+            if "filterConfig" in slicer:
+                kept = slicer["filterConfig"]["filters"][0]["filter"]
+                assert saved[page][name]["filters"]["byExpr"][0]["filter"] == kept
+
+
+def test_fund_risk_and_cost_claims_still_hold() -> None:
+    """Fixed text on these pages must stay true for Direct and Regular plans."""
+    labels = pd.read_parquet(MARTS / "dim_fund.parquet")
+    funds = pd.read_parquet(MARTS / "fct_fund_metrics.parquet").merge(labels, on="fund_key")
+    months = pd.read_parquet(MARTS / "fct_market_months.parquet").merge(labels, on="fund_key")
+    nifty = funds[funds["scheme_code"] == "^NSEI"].iloc[0]
+    usable = funds[funds["is_metric_eligible"] & ~funds["is_benchmark"]]
+
+    for plans in (["Direct", "ETF"], ["Regular"]):
+        chosen = usable[usable["plan_group"].isin(plans)]
+        fall = chosen.groupby("asset_group")["max_drawdown_3y"].median()
+        assert fall["Equity"] < nifty["max_drawdown_3y"] - 0.02
+        assert 0.4 < fall["Hybrid"] / nifty["max_drawdown_3y"] < 0.6
+        assert fall["Debt"] > -0.01
+
+        equity = chosen[chosen["asset_group"] == "Equity"].groupby("sub_category")
+        middle = equity[["cagr_3y", "max_drawdown_3y"]].median()
+        assert middle["cagr_3y"].idxmax() == "Mid Cap Fund"
+        assert middle.loc["Mid Cap Fund", "max_drawdown_3y"] < nifty["max_drawdown_3y"]
+        small_and_mid = {"Small Cap Fund", "Mid Cap Fund"}
+        assert set(middle["max_drawdown_3y"].nsmallest(2).index) == small_and_mid
+        assert set(middle["cagr_3y"].nlargest(3).index) >= small_and_mid
+
+        by_group = months[months["plan_group"].isin(plans)].groupby("asset_group")
+        month = by_group[["return_rising", "return_falling"]].median()
+        kept = month.loc["Hybrid"] / month.loc["Equity"]
+        assert kept["return_rising"] > 0.5
+        assert 0 < kept["return_falling"] < 0.4
+
+    gaps = pd.read_parquet(MARTS / "fct_plan_gap.parquet").merge(labels, on="fund_key")
+    assert (gaps.loc[gaps["asset_group"] == "Equity", "gap_3y"].dropna() > 0).all()
+
+
+def test_labels_have_no_garbled_text() -> None:
+    funds = pd.read_parquet(MARTS / "dim_fund.parquet")
+    for column in ("sub_category", "asset_group", "amc_short_name", "fund_label"):
+        assert funds[column].dropna().map(str.isascii).all()
 
 
 def test_fund_labels_tell_plans_apart() -> None:

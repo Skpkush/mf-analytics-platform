@@ -61,6 +61,7 @@ FINANCIAL_YEAR_START_MONTH = 4
 TICKER_KEY_START = 1_000_000_000  # Far above any AMFI code, and still fits a 32-bit integer.
 TICKER_KEY_RANGE = 1_000_000_000
 BENCHMARK_SOURCE = "yahoo_benchmark"
+GARBLED_APOSTROPHE = "\u00e2\u0080\u0099"
 INDEX_OWNER = "NSE/BSE"
 YAHOO_REASON = "market price, not a NAV"
 MIN_UNITS = 0.0001
@@ -148,7 +149,8 @@ def build_dim_fund(amfi: pd.DataFrame, yahoo: pd.DataFrame) -> pd.DataFrame:
         "amc_name": amfi["amc"],
         "amc_short_name": amfi["amc"].str.replace(" Mutual Fund", "", regex=False),
         "asset_class": split.str[0],
-        "sub_category": split.str[1],
+        # AMFI sends the apostrophe in "Children's Fund" as three garbled characters.
+        "sub_category": split.str[1].str.replace(GARBLED_APOSTROPHE, "'", regex=False),
         "plan_type": plans.str[0],
         "option_type": plans.str[1],
         "source": "amfi",

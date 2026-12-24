@@ -237,6 +237,23 @@ CALCULATE (
 )
 ```
 
+### Chosen Metric
+
+The metric picked in the Metric list, or the 3-year return when nothing is picked. Sharpe and Sortino show as numbers, the rest as percentages.
+
+```dax
+Chosen Metric =
+SWITCH (
+    SELECTEDVALUE ( 'Metric'[Metric Order], 1 ),
+    0, [Median CAGR 1Y],
+    1, [Median CAGR 3Y],
+    2, [Median CAGR 5Y],
+    3, [Median Sharpe],
+    4, [Median Sortino],
+    5, [Median Alpha]
+)
+```
+
 ## Risk
 
 ### Median Volatility
@@ -315,6 +332,30 @@ CALCULATE (
     REMOVEFILTERS ( fct_fund_metrics ),
     dim_fund[scheme_code] = "^NSEI"
 )
+```
+
+### Funds Falling More Than Nifty 3Y %
+
+Share of funds whose worst fall in 3 years was deeper than the Nifty 50's, among funds that have one.
+
+```dax
+Funds Falling More Than Nifty 3Y % =
+VAR Benchmark = [Nifty 50 Worst Fall 3Y]
+VAR WithFall =
+    CALCULATE (
+        [Fund Count],
+        KEEPFILTERS ( NOT ISBLANK ( fct_fund_metrics[max_drawdown_3y] ) )
+    )
+VAR FellMore =
+    CALCULATE (
+        [Fund Count],
+        KEEPFILTERS (
+            NOT ISBLANK ( fct_fund_metrics[max_drawdown_3y] )
+                && fct_fund_metrics[max_drawdown_3y] < Benchmark
+        )
+    )
+RETURN
+    IF ( WithFall > 0, DIVIDE ( FellMore + 0, WithFall ) )
 ```
 
 ## Ratios
@@ -609,6 +650,114 @@ How much more a year the middle Direct plan earned than its Regular plan over 5 
 ```dax
 Median Plan Gap 5Y =
 MEDIAN ( fct_plan_gap[gap_5y] )
+```
+
+### Extra on 1 Lakh After 5Y
+
+How many more rupees 1 lakh became after 5 years in the middle Direct plan than in its Regular plan.
+
+```dax
+Extra on 1 Lakh After 5Y =
+MEDIANX (
+    FILTER ( fct_plan_gap, NOT ISBLANK ( fct_plan_gap[gap_5y] ) ),
+    VAR DirectReturn =
+        LOOKUPVALUE (
+            fct_fund_metrics[cagr_5y],
+            fct_fund_metrics[fund_key], fct_plan_gap[fund_key]
+        )
+    VAR RegularReturn = DirectReturn - fct_plan_gap[gap_5y]
+    RETURN
+        100000 * ( ( 1 + DirectReturn ) ^ 5 - ( 1 + RegularReturn ) ^ 5 )
+)
+```
+
+### Plan Pairs With 3Y
+
+Direct and Regular pairs of the same fund that both have a 3-year return.
+
+```dax
+Plan Pairs With 3Y =
+COUNT ( fct_plan_gap[gap_3y] )
+```
+
+### Middle Fund Growth of 100
+
+What 100 became in the chosen fund. When several funds are chosen, it is the middle fund among those with prices for the full 5 years.
+
+```dax
+Middle Fund Growth of 100 =
+VAR FirstMonth =
+    EOMONTH ( CALCULATE ( MAX ( fct_nav_monthly[month_end_date] ), REMOVEFILTERS () ), -59 )
+VAR OneFund = HASONEVALUE ( dim_fund[fund_key] )
+VAR OwnStart =
+    CALCULATE ( MIN ( fct_nav_monthly[month_end_date] ), REMOVEFILTERS ( dim_date ) )
+VAR StartDate = IF ( OneFund, MAX ( OwnStart, FirstMonth ), FirstMonth )
+VAR EndDate = MAX ( fct_nav_monthly[month_end_date] )
+VAR Prices =
+    ADDCOLUMNS (
+        CALCULATETABLE (
+            VALUES ( fct_fund_metrics[fund_key] ),
+            KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () ),
+            KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () )
+        ),
+        "@Start",
+            VAR ThisFund = fct_fund_metrics[fund_key]
+            RETURN
+                CALCULATE (
+                    MAX ( fct_nav_monthly[nav_adj] ),
+                    REMOVEFILTERS ( dim_date ),
+                    dim_fund[fund_key] = ThisFund,
+                    fct_nav_monthly[month_end_date] = StartDate
+                ),
+        "@End",
+            VAR ThisFund = fct_fund_metrics[fund_key]
+            RETURN
+                CALCULATE (
+                    MAX ( fct_nav_monthly[nav_adj] ),
+                    REMOVEFILTERS ( dim_date ),
+                    dim_fund[fund_key] = ThisFund,
+                    fct_nav_monthly[month_end_date] = EndDate
+                )
+    )
+RETURN
+    IF (
+        EndDate >= StartDate,
+        MEDIANX (
+            FILTER ( Prices, [@Start] > 0 && [@End] > 0 ),
+            100 * DIVIDE ( [@End], [@Start] )
+        )
+    )
+```
+
+### Nifty 50 Growth of 100 (Same Start)
+
+What 100 in the Nifty 50 became, started in the same month as Middle Fund Growth of 100.
+
+```dax
+Nifty 50 Growth of 100 (Same Start) =
+VAR FirstMonth =
+    EOMONTH ( CALCULATE ( MAX ( fct_nav_monthly[month_end_date] ), REMOVEFILTERS () ), -59 )
+VAR OwnStart =
+    CALCULATE ( MIN ( fct_nav_monthly[month_end_date] ), REMOVEFILTERS ( dim_date ) )
+VAR StartDate =
+    IF ( HASONEVALUE ( dim_fund[fund_key] ), MAX ( OwnStart, FirstMonth ), FirstMonth )
+VAR EndDate = MAX ( fct_nav_monthly[month_end_date] )
+VAR StartNav =
+    CALCULATE (
+        MAX ( fct_nav_monthly[nav_adj] ),
+        REMOVEFILTERS ( fct_nav_monthly ),
+        dim_fund[scheme_code] = "^NSEI",
+        fct_nav_monthly[month_end_date] = StartDate
+    )
+VAR EndNav =
+    CALCULATE (
+        MAX ( fct_nav_monthly[nav_adj] ),
+        REMOVEFILTERS ( fct_nav_monthly ),
+        dim_fund[scheme_code] = "^NSEI",
+        fct_nav_monthly[month_end_date] = EndDate
+    )
+RETURN
+    IF ( EndDate >= StartDate, 100 * DIVIDE ( EndNav, StartNav ) )
 ```
 
 ## Shortlist test

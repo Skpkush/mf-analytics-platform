@@ -574,6 +574,149 @@ table _Measures
 		displayFolder: Risk
 		lineageTag: 8b33bd55-e54f-54ac-af39-28834362fa88
 
+	/// The metric picked in the Metric list, or the 3-year return when nothing is picked. Sharpe and Sortino show as numbers, the rest as percentages.
+	measure 'Chosen Metric' =
+			SWITCH (
+			    SELECTEDVALUE ( 'Metric'[Metric Order], 1 ),
+			    0, [Median CAGR 1Y],
+			    1, [Median CAGR 3Y],
+			    2, [Median CAGR 5Y],
+			    3, [Median Sharpe],
+			    4, [Median Sortino],
+			    5, [Median Alpha]
+			)
+		displayFolder: Returns
+		lineageTag: 30398bfd-4dd3-59f7-8f75-b99d3d0f4445
+
+		formatStringDefinition =
+				IF (
+				    SELECTEDVALUE ( 'Metric'[Metric Order], 1 ) IN { 3, 4 },
+				    "0.00;-0.00;0.00",
+				    "0.0%;-0.0%;0.0%"
+				)
+
+	/// What 100 became in the chosen fund. When several funds are chosen, it is the middle fund among those with prices for the full 5 years.
+	measure 'Middle Fund Growth of 100' =
+			VAR FirstMonth =
+			    EOMONTH ( CALCULATE ( MAX ( fct_nav_monthly[month_end_date] ), REMOVEFILTERS () ), -59 )
+			VAR OneFund = HASONEVALUE ( dim_fund[fund_key] )
+			VAR OwnStart =
+			    CALCULATE ( MIN ( fct_nav_monthly[month_end_date] ), REMOVEFILTERS ( dim_date ) )
+			VAR StartDate = IF ( OneFund, MAX ( OwnStart, FirstMonth ), FirstMonth )
+			VAR EndDate = MAX ( fct_nav_monthly[month_end_date] )
+			VAR Prices =
+			    ADDCOLUMNS (
+			        CALCULATETABLE (
+			            VALUES ( fct_fund_metrics[fund_key] ),
+			            KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () ),
+			            KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () )
+			        ),
+			        "@Start",
+			            VAR ThisFund = fct_fund_metrics[fund_key]
+			            RETURN
+			                CALCULATE (
+			                    MAX ( fct_nav_monthly[nav_adj] ),
+			                    REMOVEFILTERS ( dim_date ),
+			                    dim_fund[fund_key] = ThisFund,
+			                    fct_nav_monthly[month_end_date] = StartDate
+			                ),
+			        "@End",
+			            VAR ThisFund = fct_fund_metrics[fund_key]
+			            RETURN
+			                CALCULATE (
+			                    MAX ( fct_nav_monthly[nav_adj] ),
+			                    REMOVEFILTERS ( dim_date ),
+			                    dim_fund[fund_key] = ThisFund,
+			                    fct_nav_monthly[month_end_date] = EndDate
+			                )
+			    )
+			RETURN
+			    IF (
+			        EndDate >= StartDate,
+			        MEDIANX (
+			            FILTER ( Prices, [@Start] > 0 && [@End] > 0 ),
+			            100 * DIVIDE ( [@End], [@Start] )
+			        )
+			    )
+		formatString: 0.0;-0.0;0.0
+		displayFolder: Growth
+		lineageTag: 16a0035a-fccb-58d8-98c7-34dcffbd5db6
+
+	/// What 100 in the Nifty 50 became, started in the same month as Middle Fund Growth of 100.
+	measure 'Nifty 50 Growth of 100 (Same Start)' =
+			VAR FirstMonth =
+			    EOMONTH ( CALCULATE ( MAX ( fct_nav_monthly[month_end_date] ), REMOVEFILTERS () ), -59 )
+			VAR OwnStart =
+			    CALCULATE ( MIN ( fct_nav_monthly[month_end_date] ), REMOVEFILTERS ( dim_date ) )
+			VAR StartDate =
+			    IF ( HASONEVALUE ( dim_fund[fund_key] ), MAX ( OwnStart, FirstMonth ), FirstMonth )
+			VAR EndDate = MAX ( fct_nav_monthly[month_end_date] )
+			VAR StartNav =
+			    CALCULATE (
+			        MAX ( fct_nav_monthly[nav_adj] ),
+			        REMOVEFILTERS ( fct_nav_monthly ),
+			        dim_fund[scheme_code] = "^NSEI",
+			        fct_nav_monthly[month_end_date] = StartDate
+			    )
+			VAR EndNav =
+			    CALCULATE (
+			        MAX ( fct_nav_monthly[nav_adj] ),
+			        REMOVEFILTERS ( fct_nav_monthly ),
+			        dim_fund[scheme_code] = "^NSEI",
+			        fct_nav_monthly[month_end_date] = EndDate
+			    )
+			RETURN
+			    IF ( EndDate >= StartDate, 100 * DIVIDE ( EndNav, StartNav ) )
+		formatString: 0.0;-0.0;0.0
+		displayFolder: Growth
+		lineageTag: aec4f1bd-a7c9-58ce-a981-bbadc58b851c
+
+	/// Share of funds whose worst fall in 3 years was deeper than the Nifty 50's, among funds that have one.
+	measure 'Funds Falling More Than Nifty 3Y %' =
+			VAR Benchmark = [Nifty 50 Worst Fall 3Y]
+			VAR WithFall =
+			    CALCULATE (
+			        [Fund Count],
+			        KEEPFILTERS ( NOT ISBLANK ( fct_fund_metrics[max_drawdown_3y] ) )
+			    )
+			VAR FellMore =
+			    CALCULATE (
+			        [Fund Count],
+			        KEEPFILTERS (
+			            NOT ISBLANK ( fct_fund_metrics[max_drawdown_3y] )
+			                && fct_fund_metrics[max_drawdown_3y] < Benchmark
+			        )
+			    )
+			RETURN
+			    IF ( WithFall > 0, DIVIDE ( FellMore + 0, WithFall ) )
+		formatString: 0%
+		displayFolder: Risk
+		lineageTag: e7ee08b6-4bb1-50ed-b440-f1966de6998e
+
+	/// Direct and Regular pairs of the same fund that both have a 3-year return.
+	measure 'Plan Pairs With 3Y' =
+			COUNT ( fct_plan_gap[gap_3y] )
+		formatString: #,0
+		displayFolder: Cost
+		lineageTag: de822b49-f726-5cb3-b17b-548d195228de
+
+	/// How many more rupees 1 lakh became after 5 years in the middle Direct plan than in its Regular plan.
+	measure 'Extra on 1 Lakh After 5Y' =
+			MEDIANX (
+			    FILTER ( fct_plan_gap, NOT ISBLANK ( fct_plan_gap[gap_5y] ) ),
+			    VAR DirectReturn =
+			        LOOKUPVALUE (
+			            fct_fund_metrics[cagr_5y],
+			            fct_fund_metrics[fund_key], fct_plan_gap[fund_key]
+			        )
+			    VAR RegularReturn = DirectReturn - fct_plan_gap[gap_5y]
+			    RETURN
+			        100000 * ( ( 1 + DirectReturn ) ^ 5 - ( 1 + RegularReturn ) ^ 5 )
+			)
+		formatString: \₹#,0
+		displayFolder: Cost
+		lineageTag: a715c144-2f35-5042-b9ae-0316f6122ec6
+
 	column placeholder
 		dataType: string
 		isHidden
