@@ -15,7 +15,7 @@ from scripts.etl.build_marts import (
     build_fct_nav_monthly,
     fund_key,
 )
-from scripts.etl.fund_labels import base_fund_name
+from scripts.etl.fund_labels import asset_group, base_fund_name, plan_option
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "streamlit"))
@@ -104,6 +104,28 @@ def test_monthly_nav_keeps_the_last_nav_of_each_month() -> None:
 def test_base_name_drops_plan_and_option() -> None:
     assert base_fund_name("HDFC Top 100 Fund - Direct Plan - Growth Option") == "HDFC Top 100 Fund"
     assert base_fund_name("Nifty 50") == "Nifty 50"
+
+
+def test_dividend_yield_is_a_fund_type_not_a_payout(marts: dict[str, pd.DataFrame]) -> None:
+    assert plan_option("HDFC Dividend Yield Fund - Growth Plan") == ("Regular", "Growth")
+    assert plan_option("HDFC Dividend Yield Fund - IDCW Plan") == ("Regular", "IDCW")
+    assert plan_option("Some Fund - Direct Plan - Dividend Payout") == ("Direct", "IDCW")
+    assert base_fund_name("UTI-Dividend Yield Fund.-Growth") == "UTI-Dividend Yield Fund."
+    funds = marts["dim_fund"].merge(marts["fct_fund_metrics"], on="fund_key")
+    funds = funds[funds["sub_category"] == "Dividend Yield Fund"]
+    assert set(funds.loc[funds["is_metric_eligible"], "option_type"]) == {"Growth"}
+
+
+def test_every_fund_has_one_clear_asset_group(marts: dict[str, pd.DataFrame]) -> None:
+    funds = marts["dim_fund"]
+    assert set(funds["asset_group"]) == {
+        "Equity", "Debt", "Hybrid", "Gold", "Index funds and ETFs", "Fund of funds",
+        "Solution oriented", "Benchmark index",
+    }
+    assert set(funds.loc[funds["is_benchmark"], "asset_group"]) == {"Benchmark index"}
+    assert asset_group("Other Scheme", "Other  ETFs") == "Index funds and ETFs"
+    with pytest.raises(ValueError, match="No asset group"):
+        asset_group("New Scheme", None)
 
 
 def test_investor_tables_are_marked_synthetic(marts: dict[str, pd.DataFrame]) -> None:

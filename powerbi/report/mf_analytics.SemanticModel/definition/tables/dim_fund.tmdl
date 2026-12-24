@@ -52,8 +52,17 @@ table dim_fund
 
 		annotation SummarizationSetBy = User
 
+	column asset_group
+		dataType: string
+		lineageTag: 734cf51b-d9ab-5189-ba2b-03eb722ded1d
+		summarizeBy: none
+		sourceColumn: asset_group
+
+		annotation SummarizationSetBy = User
+
 	column asset_class
 		dataType: string
+		isHidden
 		lineageTag: de323afc-a04f-52da-b649-d75cbf16806f
 		summarizeBy: none
 		sourceColumn: asset_class
@@ -120,6 +129,7 @@ table dim_fund
 				        {"base_fund_name", type text},
 				        {"amc_name", type text},
 				        {"amc_short_name", type text},
+				        {"asset_group", type text},
 				        {"asset_class", type text},
 				        {"sub_category", type text},
 				        {"plan_type", type text},

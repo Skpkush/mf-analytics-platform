@@ -14,7 +14,7 @@ The final tables for Power BI, dbt and the app, built by `scripts/etl/build_mart
 | File | One row per | Rows | Columns |
 |---|---|---:|---|
 | `dim_date` | day, 2015 to 2030 | 5,844 | date_key, full_date, month_start, month_label, year, financial_year, financial_quarter |
-| `dim_fund` | scheme, ETF or index | 14,384 | fund_key, scheme_code, fund_name, base_fund_name, amc_name, amc_short_name, asset_class, sub_category, plan_type, option_type, source, is_benchmark, is_live |
+| `dim_fund` | scheme, ETF or index | 14,384 | fund_key, scheme_code, fund_name, base_fund_name, amc_name, amc_short_name, asset_group, asset_class, sub_category, plan_type, option_type, source, is_benchmark, is_live |
 | `fct_fund_metrics` | fund, latest date | 14,384 | fund_key, as_of_date_key, return and cagr for 1y/3y/5y, volatility_1y, sharpe, sortino, treynor, beta, alpha, max_drawdown_1y/3y, risk_tier, is_metric_eligible, ineligible_reason, latest_nav, latest_nav_date |
 | `fct_nav_monthly` | fund and month | 430,418 | fund_key, date_key, month_end_date, nav_date, nav_adj |
 | `fct_shortlist` | shortlisted fund | 5 | fund_key, as_of_date_key, rank, category, role, score, five `_756d` metrics, downside_capture, consistency, weight_test_rate |
@@ -26,6 +26,7 @@ The final tables for Power BI, dbt and the app, built by `scripts/etl/build_mart
 **Good to know**
 
 - **Units:** returns, volatility, drawdown, alpha and Treynor are decimals, so 0.1489 is 14.89%. The app converts them to percentages for display.
+- **`asset_group`** puts every fund in one of eight clear groups. Use it instead of `asset_class`, where AMFI's old and new names overlap.
 - **`fund_key`** is the AMFI code. For a Yahoo ticker it is a fixed number made from the ticker's text, always above 1,000,000,000.
 - **Averages:** filter on `is_metric_eligible`. It leaves out closed funds, IDCW plans, funds with too few NAVs, and Yahoo prices. `ineligible_reason` says which.
 - **ETFs that appear twice:** some, such as Gold BeES, have an AMFI NAV (`source` = amfi) and a Yahoo market price (`source` = yahoo_etf). Only the AMFI row can be eligible.

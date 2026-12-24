@@ -15,8 +15,26 @@ ETF_AMC = {
 RISK_TIER_LIMITS: tuple[tuple[float, str], ...] = (
     (5, "Very Low"), (10, "Low"), (18, "Medium"), (30, "High"),
 )
+ASSET_GROUPS = {
+    "Equity Scheme": "Equity", "ELSS": "Equity", "Growth": "Equity",
+    "Debt Scheme": "Debt", "Income": "Debt", "Gilt": "Debt", "Money Market": "Debt",
+    "Liquid": "Debt",
+    "Hybrid Scheme": "Hybrid",
+    "Solution Oriented Scheme": "Solution oriented",
+    "Gold": "Gold",
+    "Index": "Benchmark index",
+}
+# These sub-categories decide the group, whatever the asset class says.
+SUB_CATEGORY_GROUPS = {
+    "Gold ETF": "Gold",
+    "Index Funds": "Index funds and ETFs",
+    "Other ETFs": "Index funds and ETFs",
+    "FoF Domestic": "Fund of funds",
+    "FoF Overseas": "Fund of funds",
+}
 PLAN_SPLIT = re.compile(
-    r"\s*[-–]\s*(Direct|Regular|Retail|Institutional|Growth|IDCW|Dividend|Bonus)\b.*$",
+    r"\s*[-–]\s*(Direct|Regular|Retail|Institutional|Growth|IDCW"
+    r"|Dividend(?!\s+Yield)|Bonus)\b.*$",
     re.IGNORECASE,
 )
 
@@ -53,6 +71,32 @@ def split_category(raw: str) -> tuple[str, str | None]:
     return parts[0], parts[1] if len(parts) > 1 else None
 
 
+def asset_group(asset_class: str, sub_category: str | None) -> str:
+    """Put a fund in one of eight plain groups for slicers and charts.
+
+    AMFI's own labels overlap: "ELSS" is an old name for a kind of equity scheme, and
+    "Other Scheme" mixes index funds, ETFs, gold and funds of funds.
+
+    Args:
+        asset_class: The first part of the AMFI category, or the ETF's class.
+        sub_category: The second part, if any.
+
+    Returns:
+        The group name.
+
+    Raises:
+        ValueError: If the category is new, so it can't be grouped silently.
+    """
+    detail = " ".join((sub_category or "").split())
+    if detail in SUB_CATEGORY_GROUPS:
+        return SUB_CATEGORY_GROUPS[detail]
+    if asset_class == "Equity" and detail == "ETF":
+        return "Index funds and ETFs"
+    if asset_class in ASSET_GROUPS:
+        return ASSET_GROUPS[asset_class]
+    raise ValueError(f"No asset group for {asset_class!r}, {sub_category!r}")
+
+
 def plan_option(name: str) -> tuple[str, str | None]:
     """Parse plan and option from a scheme name.
 
@@ -64,7 +108,8 @@ def plan_option(name: str) -> tuple[str, str | None]:
     """
     low = name.lower()
     plan = "Direct" if "direct" in low else "Regular"
-    if re.search(r"idcw|dividend", low):
+    # "Dividend Yield" is a kind of equity fund, not a payout option.
+    if re.search(r"idcw|dividend(?!\s+yield)|income distribution", low):
         return plan, "IDCW"
     return plan, "Growth" if "growth" in low else None
 

@@ -129,3 +129,17 @@ python scripts/ml/backtest_nav_trend.py
 python scripts/analytics/build_metrics_manifest.py
 python scripts/etl/build_marts.py
 ```
+
+## Correction in task 3.3: Dividend Yield funds
+
+All 46 Dividend Yield plans were treated as payout plans, because the rule looked for the word "dividend" in the name.
+The 20 live growth plans among them now count as funds with usable metrics. No fund's own return or risk figure changed,
+and the shortlist is the same.
+
+| Across funds with usable metrics | Before | After |
+|---|---:|---:|
+| Funds | 3,267 | 3,287 |
+| Median 1Y return | 4.57% | 4.53% |
+| Median 3Y return a year | 10.10% | 10.15% |
+| Median 5Y return a year | 9.65% | 9.71% |
+| Median beta | 0.569 | 0.578 |

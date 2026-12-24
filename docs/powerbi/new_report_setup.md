@@ -71,6 +71,7 @@ let
         {"base_fund_name", type text},
         {"amc_name", type text},
         {"amc_short_name", type text},
+        {"asset_group", type text},
         {"asset_class", type text},
         {"sub_category", type text},
         {"plan_type", type text},
@@ -233,7 +234,7 @@ bottom of the window.
 | Table | Rows | Columns |
 |---|---:|---:|
 | `dim_date` | 5,844 | 7 |
-| `dim_fund` | 14,384 | 13 |
+| `dim_fund` | 14,384 | 14 |
 | `dim_investor_demo` | 500 | 7 |
 | `fct_fund_metrics` | 14,384 | 21 |
 | `fct_nav_monthly` | 430,418 | 5 |
