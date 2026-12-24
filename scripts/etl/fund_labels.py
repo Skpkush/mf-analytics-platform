@@ -32,6 +32,26 @@ SUB_CATEGORY_GROUPS = {
     "FoF Domestic": "Fund of funds",
     "FoF Overseas": "Fund of funds",
 }
+# The first match wins, so "PSU Bank" is banking and not government companies.
+SECTOR_PATTERNS: tuple[tuple[str, str], ...] = (
+    ("Banking & finance", r"bank|financ|bfsi|capital markets?\b|insurance"),
+    ("Healthcare", r"pharma|health|heathcare"),
+    ("Technology", r"\bit\b|niftyit|tech|teck\b|digital|internet"),
+    ("Defence", r"defence"),
+    ("Real estate & housing", r"realty|housing"),
+    ("Auto & transport", r"\bauto|\bev\b|transport"),
+    ("Manufacturing", r"manufactur"),
+    ("Infrastructure", r"infra|build india|t\.i\.g\.e\.r"),
+    ("Energy & materials", r"energy|commodit|resources|metal|\boil\b|\bcomma\b"),
+    ("Consumption", r"consum|fmcg|tourism"),
+    ("Government companies", r"\bpsu\b|\bpse\b|cpse|bharat 22\b"),
+)
+BROAD_THEME = "Broad theme"
+# Fund houses whose own name contains a sector word.
+FUND_HOUSE_WORDS = re.compile(r"\bbank of india\b", re.IGNORECASE)
+# Many index funds hold bonds of banks or government companies, not their shares.
+DEBT_INDEX_WORDS = re.compile(r"ibx|sdl|gilt|g-?\s?sec|bond|debt|liquid|silver", re.IGNORECASE)
+
 PLAN_SPLIT = re.compile(
     r"\s*[-–]\s*(Direct|Regular|Retail|Institutional|Growth|IDCW"
     r"|Dividend(?!\s+Yield)|Bonus)\b.*$",
@@ -95,6 +115,30 @@ def asset_group(asset_class: str, sub_category: str | None) -> str:
     if asset_class in ASSET_GROUPS:
         return ASSET_GROUPS[asset_class]
     raise ValueError(f"No asset group for {asset_class!r}, {sub_category!r}")
+
+
+def sector(name: str, group: str, sub_category: str | None) -> str | None:
+    """Return the sector a fund says it invests in, from its name.
+
+    This is the fund's theme, not its holdings, which are not in the data.
+
+    Args:
+        name: Scheme name.
+        group: Output of `asset_group`.
+        sub_category: The second part of the AMFI category.
+
+    Returns:
+        The sector, "Broad theme" for thematic funds without one sector, or None for
+        funds that are not sector funds.
+    """
+    thematic = group == "Equity" and "Thematic" in (sub_category or "")
+    if not thematic and (group != "Index funds and ETFs" or DEBT_INDEX_WORDS.search(name)):
+        return None
+    text = FUND_HOUSE_WORDS.sub("", name).lower()
+    for label, pattern in SECTOR_PATTERNS:
+        if re.search(pattern, text):
+            return label
+    return BROAD_THEME if thematic else None
 
 
 def plan_option(name: str) -> tuple[str, str | None]:

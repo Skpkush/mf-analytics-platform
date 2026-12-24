@@ -213,6 +213,18 @@ RETURN
     IF ( NOT ISBLANK ( Benchmark ) && WithReturn > 0, DIVIDE ( Beat + 0, WithReturn ) )
 ```
 
+### Funds With 5Y History
+
+Funds old enough to have a 5-year return.
+
+```dax
+Funds With 5Y History =
+CALCULATE (
+    [Fund Count],
+    KEEPFILTERS ( NOT ISBLANK ( fct_fund_metrics[cagr_5y] ) )
+)
+```
+
 ## Risk
 
 ### Median Volatility
@@ -262,6 +274,19 @@ Middle fund's largest fall from a peak in the last year.
 Median Worst Fall 1Y =
 CALCULATE (
     MEDIAN ( fct_fund_metrics[max_drawdown_1y] ),
+    KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
+    KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
+)
+```
+
+### Median Worst Fall 3Y
+
+Middle fund's largest fall from a peak over 3 years.
+
+```dax
+Median Worst Fall 3Y =
+CALCULATE (
+    MEDIAN ( fct_fund_metrics[max_drawdown_3y] ),
     KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
     KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
 )
@@ -420,6 +445,145 @@ VAR EndNav =
     )
 RETURN
     IF ( HASONEVALUE ( dim_fund[scheme_code] ), 100 * DIVIDE ( EndNav, StartNav ) )
+```
+
+## Years and market phases
+
+### Median Year Return
+
+Middle fund's return in the chosen calendar year. Blank when several years are chosen, and the last year is only part of a year.
+
+```dax
+Median Year Return =
+IF (
+    HASONEVALUE ( fct_fund_year[year_label] ),
+    CALCULATE (
+        MEDIAN ( fct_fund_year[year_return] ),
+        KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () )
+    )
+)
+```
+
+### Nifty 50 Year Return
+
+Nifty 50 return in the chosen calendar year. It leaves out dividends.
+
+```dax
+Nifty 50 Year Return =
+IF (
+    HASONEVALUE ( fct_fund_year[year_label] ),
+    CALCULATE (
+        MAX ( fct_fund_year[year_return] ),
+        REMOVEFILTERS ( dim_fund ),
+        dim_fund[scheme_code] = "^NSEI"
+    )
+)
+```
+
+### Best Year Return
+
+Middle fund's return in its best calendar year.
+
+```dax
+Best Year Return =
+MAXX ( VALUES ( fct_fund_year[year_label] ), [Median Year Return] )
+```
+
+### Worst Year Return
+
+Middle fund's return in its worst calendar year.
+
+```dax
+Worst Year Return =
+MINX ( VALUES ( fct_fund_year[year_label] ), [Median Year Return] )
+```
+
+### Return in Rising Months
+
+Middle fund's average monthly return in months when the Nifty 50 rose. Needs 36 months of history.
+
+```dax
+Return in Rising Months =
+CALCULATE (
+    MEDIAN ( fct_market_months[return_rising] ),
+    KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () )
+)
+```
+
+### Return in Falling Months
+
+Middle fund's average monthly return in months when the Nifty 50 fell. Needs 36 months of history.
+
+```dax
+Return in Falling Months =
+CALCULATE (
+    MEDIAN ( fct_market_months[return_falling] ),
+    KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () )
+)
+```
+
+### Nifty 50 Return in Rising Months
+
+Nifty 50 average monthly return in months when it rose.
+
+```dax
+Nifty 50 Return in Rising Months =
+CALCULATE (
+    MAX ( fct_market_months[return_rising] ),
+    REMOVEFILTERS ( dim_fund ),
+    dim_fund[scheme_code] = "^NSEI"
+)
+```
+
+### Nifty 50 Return in Falling Months
+
+Nifty 50 average monthly return in months when it fell.
+
+```dax
+Nifty 50 Return in Falling Months =
+CALCULATE (
+    MAX ( fct_market_months[return_falling] ),
+    REMOVEFILTERS ( dim_fund ),
+    dim_fund[scheme_code] = "^NSEI"
+)
+```
+
+## Cost
+
+### Plan Pairs
+
+Funds with both a Direct and a Regular plan that could be matched by name.
+
+```dax
+Plan Pairs =
+COUNTROWS ( fct_plan_gap )
+```
+
+### Median Plan Gap 1Y
+
+How much more a year the middle Direct plan earned than its Regular plan over 1 year. The gap is mostly commission.
+
+```dax
+Median Plan Gap 1Y =
+MEDIAN ( fct_plan_gap[gap_1y] )
+```
+
+### Median Plan Gap 3Y
+
+How much more a year the middle Direct plan earned than its Regular plan over 3 years. The gap is mostly commission.
+
+```dax
+Median Plan Gap 3Y =
+MEDIAN ( fct_plan_gap[gap_3y] )
+```
+
+### Median Plan Gap 5Y
+
+How much more a year the middle Direct plan earned than its Regular plan over 5 years. The gap is mostly commission.
+
+```dax
+Median Plan Gap 5Y =
+MEDIAN ( fct_plan_gap[gap_5y] )
 ```
 
 ## Shortlist test

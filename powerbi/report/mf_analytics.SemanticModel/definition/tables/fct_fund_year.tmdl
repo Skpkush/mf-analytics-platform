@@ -1,0 +1,57 @@
+/// Each fund's return in each calendar year. The last year runs up to the newest price.
+table fct_fund_year
+	lineageTag: 8c874f2c-e44a-5920-8abe-a4a12bc0fc7c
+
+	column fund_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7f045412-760a-556f-be8d-dcc44ade5560
+		summarizeBy: none
+		sourceColumn: fund_key
+
+		annotation SummarizationSetBy = User
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: e7a6ecaf-5d27-5b33-bc5b-150b351f2bcb
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = User
+
+	column year_label
+		dataType: string
+		lineageTag: 16ca2197-fe0c-533b-bd20-dfdee738c956
+		summarizeBy: none
+		sourceColumn: year_label
+		sortByColumn: year
+
+		annotation SummarizationSetBy = User
+
+	column year_return
+		dataType: double
+		isHidden
+		lineageTag: 0e8f6123-ae94-5240-8b21-b3a55d951f7c
+		summarizeBy: none
+		sourceColumn: year_return
+
+		annotation SummarizationSetBy = User
+
+	partition fct_fund_year = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "fct_fund_year.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"fund_key", Int64.Type},
+				        {"year", Int64.Type},
+				        {"year_label", type text},
+				        {"year_return", type number}
+				    })
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

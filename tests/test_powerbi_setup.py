@@ -54,7 +54,7 @@ def test_relationships_are_one_way_and_match() -> None:
         # The walk-forward table is a results table, so it stays unconnected.
         if key in pq.ParquetFile(path).schema_arrow.names and path.stem != "fct_walk_forward"
     }
-    assert len(links) == len(expected) == 9
+    assert len(links) == len(expected) == 12
     assert set(links) == expected
     assert "bothDirections" not in text
     assert "isActive: false" not in text
@@ -164,6 +164,29 @@ def test_market_page_claims_still_hold() -> None:
         assert debt["cagr_5y"].median() < nifty["cagr_5y"]
         assert beat(chosen, "cagr_5y", nifty_500) < beat(chosen, "cagr_5y", nifty)
         assert equity["volatility_1y"].median() > 10 * debt["volatility_1y"].median()
+
+
+def test_sector_review_list_matches_the_data() -> None:
+    listed = pd.read_csv(GUIDE.parent / "sector_labels.csv", dtype=str)
+    funds = pd.read_parquet(MARTS / "dim_fund.parquet").merge(
+        pd.read_parquet(MARTS / "fct_fund_metrics.parquet"), on="fund_key"
+    )
+    funds = funds[
+        funds["is_metric_eligible"] & (funds["plan_group"] != "Regular") & funds["sector"].notna()
+    ]
+    expected = dict(zip(funds["scheme_code"], funds["sector"], strict=True))
+    assert dict(zip(listed["scheme_code"], listed["sector"], strict=True)) == expected
+
+
+def test_every_page_has_the_menu_and_size() -> None:
+    for path in (REPORT / "definition" / "pages").glob("*/page.json"):
+        page = json.loads(path.read_text(encoding="utf-8"))
+        assert (page["width"], page["height"]) == (1440, 810)
+        kinds = [
+            json.loads(visual.read_text(encoding="utf-8"))["visual"]["visualType"]
+            for visual in path.parent.glob("visuals/*/visual.json")
+        ]
+        assert kinds.count("pageNavigator") == 1
 
 
 def test_theme_copies_match() -> None:

@@ -77,6 +77,15 @@ table dim_fund
 
 		annotation SummarizationSetBy = User
 
+	/// The sector in the fund's name, not its holdings. Blank for funds that are not sector funds.
+	column sector
+		dataType: string
+		lineageTag: fbc12d3d-8925-57d2-a25b-fdf4b016e89c
+		summarizeBy: none
+		sourceColumn: sector
+
+		annotation SummarizationSetBy = User
+
 	column plan_type
 		dataType: string
 		lineageTag: 652ee071-de37-5ad9-8ddc-a7fae9753b24
@@ -140,6 +149,7 @@ table dim_fund
 				        {"asset_group", type text},
 				        {"asset_class", type text},
 				        {"sub_category", type text},
+				        {"sector", type text},
 				        {"plan_type", type text},
 				        {"plan_group", type text},
 				        {"option_type", type text},

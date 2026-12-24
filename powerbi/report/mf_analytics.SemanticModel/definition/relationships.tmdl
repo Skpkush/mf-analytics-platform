@@ -34,3 +34,15 @@ relationship e5438460-17ea-512f-a2ae-0fcc0cc00fa4
 	fromColumn: fct_holdings_demo.investor_key
 	toColumn: dim_investor_demo.investor_key
 
+relationship 8b1abebb-7c45-5447-a07e-415b68769c0f
+	fromColumn: fct_fund_year.fund_key
+	toColumn: dim_fund.fund_key
+
+relationship fb291b19-4f10-5d18-96a0-a2636f6590c7
+	fromColumn: fct_market_months.fund_key
+	toColumn: dim_fund.fund_key
+
+relationship e879c948-acc5-5c94-bda2-6c142feda69e
+	fromColumn: fct_plan_gap.fund_key
+	toColumn: dim_fund.fund_key
+

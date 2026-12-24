@@ -421,6 +421,138 @@ table _Measures
 		displayFolder: Returns
 		lineageTag: 3a6f97ff-01dd-56bb-8b17-f2df0de8f2a9
 
+	/// Funds old enough to have a 5-year return.
+	measure 'Funds With 5Y History' =
+			CALCULATE (
+			    [Fund Count],
+			    KEEPFILTERS ( NOT ISBLANK ( fct_fund_metrics[cagr_5y] ) )
+			)
+		formatString: #,0
+		displayFolder: Returns
+		lineageTag: dde43211-1777-5238-bf22-f5f641c0ffeb
+
+	/// Middle fund's largest fall from a peak over 3 years.
+	measure 'Median Worst Fall 3Y' =
+			CALCULATE (
+			    MEDIAN ( fct_fund_metrics[max_drawdown_3y] ),
+			    KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
+			    KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Risk
+		lineageTag: 6d85b6ff-3d43-512c-a0b7-3825bd86b831
+
+	/// Middle fund's return in the chosen calendar year. Blank when several years are chosen, and the last year is only part of a year.
+	measure 'Median Year Return' =
+			IF (
+			    HASONEVALUE ( fct_fund_year[year_label] ),
+			    CALCULATE (
+			        MEDIAN ( fct_fund_year[year_return] ),
+			        KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () )
+			    )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Years and market phases
+		lineageTag: bf7d401c-fcfe-5672-9bf5-f10c3c392c17
+
+	/// Nifty 50 return in the chosen calendar year. It leaves out dividends.
+	measure 'Nifty 50 Year Return' =
+			IF (
+			    HASONEVALUE ( fct_fund_year[year_label] ),
+			    CALCULATE (
+			        MAX ( fct_fund_year[year_return] ),
+			        REMOVEFILTERS ( dim_fund ),
+			        dim_fund[scheme_code] = "^NSEI"
+			    )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Years and market phases
+		lineageTag: bcdfb14a-0b76-5371-b68a-278138fd5f21
+
+	/// Middle fund's return in its best calendar year.
+	measure 'Best Year Return' =
+			MAXX ( VALUES ( fct_fund_year[year_label] ), [Median Year Return] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Years and market phases
+		lineageTag: bc1d06f9-5e4a-5b92-938d-ed7ca1eb422d
+
+	/// Middle fund's return in its worst calendar year.
+	measure 'Worst Year Return' =
+			MINX ( VALUES ( fct_fund_year[year_label] ), [Median Year Return] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Years and market phases
+		lineageTag: 72c795e9-b719-57ae-b9f2-0e28f068d705
+
+	/// Middle fund's average monthly return in months when the Nifty 50 rose. Needs 36 months of history.
+	measure 'Return in Rising Months' =
+			CALCULATE (
+			    MEDIAN ( fct_market_months[return_rising] ),
+			    KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () )
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Years and market phases
+		lineageTag: 833cc478-7309-52b1-bd0c-0ddefce9f6bf
+
+	/// Middle fund's average monthly return in months when the Nifty 50 fell. Needs 36 months of history.
+	measure 'Return in Falling Months' =
+			CALCULATE (
+			    MEDIAN ( fct_market_months[return_falling] ),
+			    KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () )
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Years and market phases
+		lineageTag: 8739fc2e-3100-518a-a41f-9d10e4098be5
+
+	/// Nifty 50 average monthly return in months when it rose.
+	measure 'Nifty 50 Return in Rising Months' =
+			CALCULATE (
+			    MAX ( fct_market_months[return_rising] ),
+			    REMOVEFILTERS ( dim_fund ),
+			    dim_fund[scheme_code] = "^NSEI"
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Years and market phases
+		lineageTag: 7f31ad61-4357-585a-8334-8d7b8583e0df
+
+	/// Nifty 50 average monthly return in months when it fell.
+	measure 'Nifty 50 Return in Falling Months' =
+			CALCULATE (
+			    MAX ( fct_market_months[return_falling] ),
+			    REMOVEFILTERS ( dim_fund ),
+			    dim_fund[scheme_code] = "^NSEI"
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Years and market phases
+		lineageTag: 893beabe-8a0f-56c0-9de3-d0244057ea1b
+
+	/// Funds with both a Direct and a Regular plan that could be matched by name.
+	measure 'Plan Pairs' =
+			COUNTROWS ( fct_plan_gap )
+		formatString: #,0
+		displayFolder: Cost
+		lineageTag: 766cb7e0-7e7b-5bcd-86ee-32977cd3d9a4
+
+	/// How much more a year the middle Direct plan earned than its Regular plan over 1 year. The gap is mostly commission.
+	measure 'Median Plan Gap 1Y' =
+			MEDIAN ( fct_plan_gap[gap_1y] )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Cost
+		lineageTag: ce9f8eb0-a03c-5f95-ab1c-c0d004874ccc
+
+	/// How much more a year the middle Direct plan earned than its Regular plan over 3 years. The gap is mostly commission.
+	measure 'Median Plan Gap 3Y' =
+			MEDIAN ( fct_plan_gap[gap_3y] )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Cost
+		lineageTag: 4ea8c3b7-b05e-5245-980b-71b9f10679bd
+
+	/// How much more a year the middle Direct plan earned than its Regular plan over 5 years. The gap is mostly commission.
+	measure 'Median Plan Gap 5Y' =
+			MEDIAN ( fct_plan_gap[gap_5y] )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Cost
+		lineageTag: d6ee06f6-e117-5c2c-babf-f0a6488b7cff
+
 	column placeholder
 		dataType: string
 		isHidden

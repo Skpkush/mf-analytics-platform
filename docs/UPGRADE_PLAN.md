@@ -457,18 +457,30 @@ AUM (Demo) = SUM ( fct_holdings_demo[aum_inr] )
 - 👤 Create a **field parameter** (Modeling → New parameter → Fields) named `Metric`, holding CAGR 1Y/3Y/5Y, Sharpe, Sortino and Alpha.
 - Fewer measures you can explain beat 37 you can't.
 
-### 3.4 👤 Build 6 pages
+### 3.4 🤝 Build 9 pages
 
-Write each title as a finding, taken from your corrected numbers.
+Redesigned on 2026-12-24 to add sector, cost and summary pages. Write each title as a finding, taken from your corrected numbers.
 
 | Page | Question it answers | Visuals |
 |---|---|---|
-| 1. Advisor Shortlist | Which 5 funds suit a moderate-risk client? | 5-fund table, 179→49→5 funnel, walk-forward bars against peers and return-chasing, limits text box |
-| 2. Market Overview | How did funds do against Nifty 50? | 4 cards, median return by asset class, share of funds with positive alpha |
-| 3. Fund Comparison | Which funds lead on the chosen metric? | `Metric` slicer, ranked bar, details table, Growth of 100 line |
-| 4. Risk | Is the return worth the risk? | Scatter of volatility and return with Nifty lines, drawdown by category, risk-tier bar |
-| 5. Fund Detail (drill-through) | What is this fund's full story? | Growth of 100 vs Nifty, metric cards, category rank |
-| 6. Investor Demo | What could investor reporting look like? | SIP trend, segment table, "Synthetic data" banner |
+| 1. Summary | What should an advisor know first? | Main findings, buttons to each page |
+| 2. Market Overview | How did funds do against Nifty 50? | 4 cards, median return by asset group, share that beat the index, returns by year |
+| 3. Sector Analysis | Which sectors paid for their risk? | Sector ranking, return against risk, best and worst year, funds in each sector |
+| 4. Fund Finder | Which funds lead on the chosen metric? | Category heatmap, `Metric` slicer, ranked funds, Growth of 100 line |
+| 5. Risk | Is the return worth the risk? | Scatter of volatility and return, drawdown by category, rising and falling months |
+| 6. Cost | What does a Regular plan cost? | Direct and Regular return gap by category and fund house |
+| 7. Advisor Shortlist | Which 5 funds suit a moderate-risk client? | 5-fund table, 179→49→5 funnel, walk-forward bars against peers and return-chasing, limits text box |
+| 8. Fund Detail (drill-through) | What is this fund's full story? | Growth of 100 vs Nifty, metric cards, category rank |
+| 9. Investor Demo | What could investor reporting look like? | SIP trend, segment table, "Synthetic data" banner |
+
+Build order:
+
+- [x] Phase 1, foundation: sector labels, new tables and measures, menu and page template
+- [ ] Phase 2, market story: Summary, Market Overview, Sector Analysis
+- [ ] Phase 3, fund choice: Fund Finder, Risk, Cost
+- [ ] Phase 4, finish: Shortlist, Fund Detail, Investor Demo, tooltip page, phone layout
+
+Sector means the theme in the fund's name. Holdings are not in the data. Check `docs/powerbi/sector_labels.csv`.
 
 Design rules:
 
@@ -508,7 +520,7 @@ Design rules:
 
 ### 3.8 👤 Publish the evidence
 
-- New screenshots of all 6 pages, the model view and the RLS test.
+- New screenshots of all 9 pages, the model view and the RLS test.
 - New demo video.
 - 🤖 Update README screenshots, `POWERBI_PAGES` and the two hardcoded dashboard counts, which can now come from the marts.
 
@@ -643,7 +655,7 @@ Start only after 5.1 to 5.5 are finished. Skip it if you can't get a trial. It m
 
 1. Check that you can get a Fabric trial. It needs a work or school Microsoft account. Don't enter card details or start paid capacity.
 2. Create one workspace and one Lakehouse.
-3. Upload the ten files from `data/marts/` and load each one as a table.
+3. Upload the 13 files from `data/marts/` and load each one as a table.
 4. Build a small semantic model and one report page on those tables.
 5. Save screenshots of the tables, the lineage view and the report, with the date visible.
 
@@ -704,7 +716,7 @@ Done when: every table's row count and the shortlist figures match `data/marts/`
 - [ ] 0.1 👤  - [ ] 0.2 🤖  - [ ] 0.3 🤖
 - [ ] 1.1 🤖  - [ ] 1.2 🤖  - [ ] 1.3 🤖  - [ ] 1.4 🤝  - [ ] 1.5 👤  - [ ] 1.6 👤
 - [ ] 2.1 🤖  - [ ] 2.2 👤  - [ ] 2.3 🤖  - [ ] 2.4 🤝  - [ ] 2.5 🤖  - [ ] 2.6 🤝  - [ ] 2.7 🤖
-- [ ] 3.1 👤  - [ ] 3.2 👤  - [ ] 3.3 🤝  - [ ] 3.4 👤  - [ ] 3.5 👤  - [ ] 3.6 🤝  - [ ] 3.7 👤  - [ ] 3.8 🤝
+- [ ] 3.1 👤  - [ ] 3.2 👤  - [ ] 3.3 🤝  - [ ] 3.4 🤝  - [ ] 3.5 👤  - [ ] 3.6 🤝  - [ ] 3.7 👤  - [ ] 3.8 🤝
 - [ ] **Project in live applications**
 - [ ] 4.1 👤  - [ ] 4.2 🤖  - [ ] 4.3 🤝  - [ ] 4.4 🤖
 - [ ] 5.1 🤖  - [ ] 5.2 🤖  - [ ] 5.3 🤝  - [ ] 5.4 🤝  - [ ] 5.5 🤝  - [ ] 5.6 🤝 (optional)

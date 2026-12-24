@@ -1,6 +1,6 @@
 # New Power BI report: setup (task 3.1)
 
-This is the first step of the Phase 3 rebuild. The new report reads the ten files in `data/marts/`.
+This is the first step of the Phase 3 rebuild. The new report reads the 13 files in `data/marts/`.
 Ignore `dashboard_build_guide.md` here: it describes the old report.
 
 **The project already exists:** open `powerbi/report/mf_analytics.pbip`, set `DataFolder` to your own
@@ -33,7 +33,7 @@ C:\portfolioprojects\MutualFund\data\marts\
 
 The path is saved in the project, so it will be visible in the public repo.
 
-## 3. Add the ten queries
+## 3. Add the 13 queries
 
 For each query below:
 
@@ -74,6 +74,7 @@ let
         {"asset_group", type text},
         {"asset_class", type text},
         {"sub_category", type text},
+        {"sector", type text},
         {"plan_type", type text},
         {"plan_group", type text},
         {"option_type", type text},
@@ -130,6 +131,53 @@ let
         {"risk_tier", type text},
         {"latest_nav", type number},
         {"latest_nav_date", type date}
+    })
+in
+    Typed
+```
+
+### fct_fund_year
+
+```m
+let
+    Source = Parquet.Document(File.Contents(DataFolder & "fct_fund_year.parquet")),
+    Typed = Table.TransformColumnTypes(Source, {
+        {"fund_key", Int64.Type},
+        {"year", Int64.Type},
+        {"year_label", type text},
+        {"year_return", type number}
+    })
+in
+    Typed
+```
+
+### fct_market_months
+
+```m
+let
+    Source = Parquet.Document(File.Contents(DataFolder & "fct_market_months.parquet")),
+    Typed = Table.TransformColumnTypes(Source, {
+        {"fund_key", Int64.Type},
+        {"months_rising", Int64.Type},
+        {"months_falling", Int64.Type},
+        {"return_rising", type number},
+        {"return_falling", type number}
+    })
+in
+    Typed
+```
+
+### fct_plan_gap
+
+```m
+let
+    Source = Parquet.Document(File.Contents(DataFolder & "fct_plan_gap.parquet")),
+    Typed = Table.TransformColumnTypes(Source, {
+        {"fund_key", Int64.Type},
+        {"regular_fund_key", Int64.Type},
+        {"gap_1y", type number},
+        {"gap_3y", type number},
+        {"gap_5y", type number}
     })
 in
     Typed
@@ -251,9 +299,12 @@ bottom of the window.
 | Table | Rows | Columns |
 |---|---:|---:|
 | `dim_date` | 5,844 | 7 |
-| `dim_fund` | 14,384 | 15 |
+| `dim_fund` | 14,384 | 16 |
 | `dim_investor_demo` | 500 | 7 |
 | `fct_fund_metrics` | 14,384 | 21 |
+| `fct_fund_year` | 13,279 | 4 |
+| `fct_market_months` | 2,478 | 5 |
+| `fct_plan_gap` | 1,332 | 5 |
 | `fct_nav_monthly` | 430,418 | 5 |
 | `fct_shortlist` | 5 | 15 |
 | `fct_shortlist_steps` | 4 | 3 |
