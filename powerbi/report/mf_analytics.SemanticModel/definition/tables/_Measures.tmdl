@@ -1,0 +1,365 @@
+/// All report measures. It holds no data.
+table _Measures
+	lineageTag: b0b12ca9-98e8-58e6-8ff5-8192c8455398
+
+	/// Funds with usable metrics: live growth plans and AMFI ETFs with enough NAVs. Direct and Regular plans count separately.
+	measure 'Fund Count' =
+			CALCULATE (
+			    DISTINCTCOUNT ( fct_fund_metrics[fund_key] ),
+			    KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
+			    KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
+			)
+		formatString: #,0
+		displayFolder: Returns
+		lineageTag: 97e2ef55-34e0-5530-a7f7-1c4cf67ede35
+
+	/// Middle fund's 1-year return per year. For one fund, it is that fund's return.
+	measure 'Median CAGR 1Y' =
+			CALCULATE (
+			    MEDIAN ( fct_fund_metrics[cagr_1y] ),
+			    KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
+			    KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Returns
+		lineageTag: ef5ebf70-7b32-5e7c-8d93-1d0e624030e3
+
+	/// Middle fund's 3-year return per year. For one fund, it is that fund's return.
+	measure 'Median CAGR 3Y' =
+			CALCULATE (
+			    MEDIAN ( fct_fund_metrics[cagr_3y] ),
+			    KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
+			    KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Returns
+		lineageTag: 1fd7f8bf-9399-570c-84bf-22786f127f7a
+
+	/// Middle fund's 5-year return per year. For one fund, it is that fund's return.
+	measure 'Median CAGR 5Y' =
+			CALCULATE (
+			    MEDIAN ( fct_fund_metrics[cagr_5y] ),
+			    KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
+			    KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Returns
+		lineageTag: ded8eb7b-48f9-5e89-a5a4-3dfd125121b8
+
+	/// Nifty 50 1-year return per year, whatever is selected. It is the price index, so it leaves out dividends.
+	measure 'Nifty 50 CAGR 1Y' =
+			CALCULATE (
+			    MAX ( fct_fund_metrics[cagr_1y] ),
+			    REMOVEFILTERS ( fct_fund_metrics ),
+			    dim_fund[scheme_code] = "^NSEI"
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Returns
+		lineageTag: a30abf8d-db9c-50e9-a55a-016ba267ccde
+
+	/// Nifty 50 3-year return per year, whatever is selected. It is the price index, so it leaves out dividends.
+	measure 'Nifty 50 CAGR 3Y' =
+			CALCULATE (
+			    MAX ( fct_fund_metrics[cagr_3y] ),
+			    REMOVEFILTERS ( fct_fund_metrics ),
+			    dim_fund[scheme_code] = "^NSEI"
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Returns
+		lineageTag: b1fa3b66-488d-5f7c-9a6f-a029941dd2e7
+
+	/// Nifty 50 5-year return per year, whatever is selected. It is the price index, so it leaves out dividends.
+	measure 'Nifty 50 CAGR 5Y' =
+			CALCULATE (
+			    MAX ( fct_fund_metrics[cagr_5y] ),
+			    REMOVEFILTERS ( fct_fund_metrics ),
+			    dim_fund[scheme_code] = "^NSEI"
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Returns
+		lineageTag: b4cc8615-ebec-587f-a503-963806df49c3
+
+	/// Median 1-year return minus Nifty 50, in percentage points. Slightly flatters funds, because the index leaves out dividends.
+	measure 'Excess vs Nifty 1Y' =
+			VAR FundReturn = [Median CAGR 1Y]
+			VAR Benchmark = [Nifty 50 CAGR 1Y]
+			RETURN
+			    IF ( NOT ISBLANK ( FundReturn ) && NOT ISBLANK ( Benchmark ), FundReturn - Benchmark )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Returns
+		lineageTag: 19d43ff4-bc98-5926-a5ad-66e95a9a97f1
+
+	/// Median 3-year return minus Nifty 50, in percentage points. Slightly flatters funds, because the index leaves out dividends.
+	measure 'Excess vs Nifty 3Y' =
+			VAR FundReturn = [Median CAGR 3Y]
+			VAR Benchmark = [Nifty 50 CAGR 3Y]
+			RETURN
+			    IF ( NOT ISBLANK ( FundReturn ) && NOT ISBLANK ( Benchmark ), FundReturn - Benchmark )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Returns
+		lineageTag: 4381df71-4c64-5c6d-9dd4-c343dfdf4f6b
+
+	/// Median 5-year return minus Nifty 50, in percentage points. Slightly flatters funds, because the index leaves out dividends.
+	measure 'Excess vs Nifty 5Y' =
+			VAR FundReturn = [Median CAGR 5Y]
+			VAR Benchmark = [Nifty 50 CAGR 5Y]
+			RETURN
+			    IF ( NOT ISBLANK ( FundReturn ) && NOT ISBLANK ( Benchmark ), FundReturn - Benchmark )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Returns
+		lineageTag: 36b038a5-ea3b-57e9-9786-66923b9501fe
+
+	/// Middle fund's volatility over the last year.
+	measure 'Median Volatility' =
+			CALCULATE (
+			    MEDIAN ( fct_fund_metrics[volatility_1y] ),
+			    KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
+			    KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Risk
+		lineageTag: b2ef769a-48fb-5879-b4e7-c05d15084234
+
+	/// Nifty 50 volatility over the last year, whatever is selected.
+	measure 'Nifty 50 Volatility' =
+			CALCULATE (
+			    MAX ( fct_fund_metrics[volatility_1y] ),
+			    REMOVEFILTERS ( fct_fund_metrics ),
+			    dim_fund[scheme_code] = "^NSEI"
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Risk
+		lineageTag: cde2ed8c-b06c-501b-a4d3-5b15a2fcb8b3
+
+	/// Middle fund's beta against Nifty 50. Below 1 means it moved less than the index.
+	measure 'Median Beta' =
+			CALCULATE (
+			    MEDIAN ( fct_fund_metrics[beta] ),
+			    KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
+			    KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
+			)
+		formatString: 0.00;-0.00;0.00
+		displayFolder: Risk
+		lineageTag: e904bbb2-1b82-5a5c-b248-b843e0889f23
+
+	/// Middle fund's largest fall from a peak in the last year.
+	measure 'Median Worst Fall 1Y' =
+			CALCULATE (
+			    MEDIAN ( fct_fund_metrics[max_drawdown_1y] ),
+			    KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
+			    KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Risk
+		lineageTag: a2dffe3b-3594-5e02-b726-b735cd550c71
+
+	/// Middle fund's return above the RBI repo rate for each unit of risk, over the last year.
+	measure 'Median Sharpe' =
+			CALCULATE (
+			    MEDIAN ( fct_fund_metrics[sharpe] ),
+			    KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
+			    KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
+			)
+		formatString: 0.00;-0.00;0.00
+		displayFolder: Ratios
+		lineageTag: b5479911-75d8-5334-a6af-0397103734d2
+
+	/// Like Sharpe, but counts only downside moves as risk.
+	measure 'Median Sortino' =
+			CALCULATE (
+			    MEDIAN ( fct_fund_metrics[sortino] ),
+			    KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
+			    KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
+			)
+		formatString: 0.00;-0.00;0.00
+		displayFolder: Ratios
+		lineageTag: 522dbc99-0216-581b-b1d1-02867881e9d5
+
+	/// Middle fund's return beyond what its beta explains.
+	measure 'Median Alpha' =
+			CALCULATE (
+			    MEDIAN ( fct_fund_metrics[alpha] ),
+			    KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
+			    KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Ratios
+		lineageTag: 9c1edbe9-5eb2-50f5-8325-216fc34a0952
+
+	/// Share of funds with an alpha above zero, among funds that have one.
+	measure 'Funds With Positive Alpha %' =
+			VAR WithAlpha =
+			    CALCULATE ( [Fund Count], KEEPFILTERS ( NOT ISBLANK ( fct_fund_metrics[alpha] ) ) )
+			VAR Positive =
+			    CALCULATE ( [Fund Count], KEEPFILTERS ( fct_fund_metrics[alpha] > 0 ) )
+			RETURN
+			    DIVIDE ( Positive, WithAlpha )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Ratios
+		lineageTag: 05d10bcc-7b4f-570a-a349-690b41a8719f
+
+	/// Rank by Sharpe among the funds left by the slicers. 1 is best.
+	measure 'Sharpe Rank' =
+			IF (
+			    HASONEVALUE ( dim_fund[scheme_code] ) && NOT ISBLANK ( [Median Sharpe] ),
+			    VAR ThisFund = [Median Sharpe]
+			    VAR Rivals =
+			        CALCULATETABLE (
+			            SELECTCOLUMNS ( fct_fund_metrics, "@Sharpe", fct_fund_metrics[sharpe] ),
+			            ALLSELECTED ( dim_fund ),
+			            KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
+			            KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
+			        )
+			    RETURN
+			        COUNTROWS ( FILTER ( Rivals, [@Sharpe] > ThisFund ) ) + 1
+			)
+		formatString: #,0
+		displayFolder: Ratios
+		lineageTag: 038da805-a3e5-5bd7-a151-dfddadde9064
+
+	/// Rank by Sharpe among funds with the same sub-category and plan type, ignoring slicers. 1 is best. Blank for older funds that have no sub-category.
+	measure 'Sharpe Rank in Category' =
+			IF (
+			    HASONEVALUE ( dim_fund[scheme_code] )
+			        && NOT ISBLANK ( SELECTEDVALUE ( dim_fund[sub_category] ) )
+			        && NOT ISBLANK ( [Median Sharpe] ),
+			    VAR ThisFund = [Median Sharpe]
+			    VAR Rivals =
+			        CALCULATETABLE (
+			            SELECTCOLUMNS ( fct_fund_metrics, "@Sharpe", fct_fund_metrics[sharpe] ),
+			            REMOVEFILTERS ( dim_fund ),
+			            VALUES ( dim_fund[sub_category] ),
+			            VALUES ( dim_fund[plan_type] ),
+			            KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
+			            KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
+			        )
+			    RETURN
+			        COUNTROWS ( FILTER ( Rivals, [@Sharpe] > ThisFund ) ) + 1
+			)
+		formatString: #,0
+		displayFolder: Ratios
+		lineageTag: 3c32f7e5-54d3-5654-b5af-9af2c0011066
+
+	/// What 100 invested in the first month shown is worth now. Needs one fund per line. A newer fund starts at 100 later.
+	measure 'Growth of 100' =
+			VAR StartDate =
+			    CALCULATE ( MIN ( fct_nav_monthly[month_end_date] ), ALLSELECTED ( dim_date ) )
+			VAR EndDate = MAX ( fct_nav_monthly[month_end_date] )
+			VAR StartNav =
+			    CALCULATE (
+			        MAX ( fct_nav_monthly[nav_adj] ),
+			        REMOVEFILTERS ( dim_date ),
+			        fct_nav_monthly[month_end_date] = StartDate
+			    )
+			VAR EndNav =
+			    CALCULATE (
+			        MAX ( fct_nav_monthly[nav_adj] ),
+			        REMOVEFILTERS ( dim_date ),
+			        fct_nav_monthly[month_end_date] = EndDate
+			    )
+			RETURN
+			    IF ( HASONEVALUE ( dim_fund[scheme_code] ), 100 * DIVIDE ( EndNav, StartNav ) )
+		formatString: 0.00;-0.00;0.00
+		displayFolder: Growth
+		lineageTag: a0071642-d6f0-537d-9405-34b93bfc49ea
+
+	/// What 100 in Nifty 50 is worth, started in the same month as the selected fund.
+	measure 'Growth of 100 (Nifty 50)' =
+			VAR StartDate =
+			    CALCULATE ( MIN ( fct_nav_monthly[month_end_date] ), ALLSELECTED ( dim_date ) )
+			VAR EndDate = MAX ( fct_nav_monthly[month_end_date] )
+			VAR StartNav =
+			    CALCULATE (
+			        MAX ( fct_nav_monthly[nav_adj] ),
+			        REMOVEFILTERS ( fct_nav_monthly ),
+			        dim_fund[scheme_code] = "^NSEI",
+			        fct_nav_monthly[month_end_date] = StartDate
+			    )
+			VAR EndNav =
+			    CALCULATE (
+			        MAX ( fct_nav_monthly[nav_adj] ),
+			        REMOVEFILTERS ( fct_nav_monthly ),
+			        dim_fund[scheme_code] = "^NSEI",
+			        fct_nav_monthly[month_end_date] = EndDate
+			    )
+			RETURN
+			    IF ( HASONEVALUE ( dim_fund[scheme_code] ), 100 * DIVIDE ( EndNav, StartNav ) )
+		formatString: 0.00;-0.00;0.00
+		displayFolder: Growth
+		lineageTag: a9389175-dcd6-509f-903b-fcda964e7db9
+
+	/// Average one-year return across the 11 past start dates of the shortlist test.
+	measure 'Average 1Y Return (Test)' =
+			AVERAGE ( fct_walk_forward[return_1y] )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Shortlist test
+		lineageTag: 49ac8469-5c87-5dc3-9ea4-d12b558d1d6a
+
+	/// Average worst fall across the 11 past start dates of the shortlist test.
+	measure 'Average Worst Fall (Test)' =
+			AVERAGE ( fct_walk_forward[max_drawdown] )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Shortlist test
+		lineageTag: 8a5c054f-7832-5283-af88-1f4d6aaf36ff
+
+	/// SYNTHETIC. Money invested through SIPs by made-up investors.
+	measure 'SIP Inflow (Demo)' =
+			CALCULATE (
+			    SUM ( fct_transactions_demo[amount] ),
+			    KEEPFILTERS ( fct_transactions_demo[type] = "SIP" )
+			)
+		formatString: "₹"#,0
+		displayFolder: Demo (synthetic)
+		lineageTag: ad5d1bba-9f48-5a2f-8d03-b2c947cd6e5a
+
+	/// SYNTHETIC. SIP inflow against the same days a year earlier. Blank when the earlier period is not fully covered.
+	measure 'SIP Inflow YoY % (Demo)' =
+			VAR FirstDataDay =
+			    CALCULATE ( MIN ( fct_transactions_demo[date_key] ), REMOVEFILTERS () )
+			VAR LastDataDay =
+			    CALCULATE ( MAX ( fct_transactions_demo[date_key] ), REMOVEFILTERS () )
+			VAR DaysLastYear =
+			    CALCULATETABLE (
+			        SAMEPERIODLASTYEAR ( dim_date[full_date] ),
+			        KEEPFILTERS ( dim_date[date_key] <= LastDataDay )
+			    )
+			VAR PriorStart =
+			    CALCULATE ( MIN ( dim_date[date_key] ), REMOVEFILTERS ( dim_date ), DaysLastYear )
+			VAR ThisPeriod = [SIP Inflow (Demo)]
+			VAR PriorPeriod =
+			    CALCULATE ( [SIP Inflow (Demo)], REMOVEFILTERS ( dim_date ), DaysLastYear )
+			RETURN
+			    IF (
+			        PriorStart >= FirstDataDay && NOT ISBLANK ( ThisPeriod ),
+			        DIVIDE ( ThisPeriod - PriorPeriod, PriorPeriod )
+			    )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Demo (synthetic)
+		lineageTag: c8e6d9c5-31ee-54ca-963d-7fbebff8a4ee
+
+	/// SYNTHETIC. Latest value of the made-up investors' holdings.
+	measure 'AUM (Demo)' =
+			SUM ( fct_holdings_demo[aum_inr] )
+		formatString: "₹"#,0
+		displayFolder: Demo (synthetic)
+		lineageTag: 2a336e9a-78e0-55ec-ade7-85d7c87c6378
+
+	column placeholder
+		dataType: string
+		isHidden
+		lineageTag: a698273f-cc7c-5a4e-90ce-72c7d580ffac
+		summarizeBy: none
+		sourceColumn: placeholder
+
+		annotation SummarizationSetBy = User
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [placeholder = text], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

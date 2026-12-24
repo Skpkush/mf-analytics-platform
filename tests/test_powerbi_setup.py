@@ -56,3 +56,27 @@ def test_relationships_are_one_way_and_match() -> None:
     assert "bothDirections" not in text
     assert "isActive: false" not in text
     assert "fromCardinality: one" not in text
+
+
+def test_measures_match_their_document() -> None:
+    model = (MODEL / "tables" / "_Measures.tmdl").read_text(encoding="utf-8")
+    guide = (GUIDE.parent / "new_measures.md").read_text(encoding="utf-8")
+    pattern = r"\tmeasure '([^']+)' =\n(.*?)\t\tformatString"
+    in_model = {
+        name: " ".join(body.split())
+        for name, body in re.findall(pattern, model, flags=re.DOTALL)
+    }
+    in_guide = {
+        name: " ".join(body.split())
+        for name, body in re.findall(r"```dax\n(.+?) =\n(.*?)\n```", guide, flags=re.DOTALL)
+    }
+    assert len(in_model) == model.count("\tmeasure ")
+    assert in_model == in_guide
+
+
+def test_demo_measures_say_so() -> None:
+    model = (MODEL / "tables" / "_Measures.tmdl").read_text(encoding="utf-8")
+    for name, body in re.findall(
+        r"\tmeasure '([^']+)' =\n(.*?)\t\tformatString", model, flags=re.DOTALL
+    ):
+        assert ("_demo" in body or "SIP Inflow" in body) == name.endswith("(Demo)")

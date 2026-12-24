@@ -33,6 +33,7 @@ table fct_walk_forward
 
 	column return_1y
 		dataType: double
+		isHidden
 		lineageTag: b51c932d-7538-5fa9-90ea-2a9243e6127c
 		summarizeBy: none
 		sourceColumn: return_1y
@@ -41,6 +42,7 @@ table fct_walk_forward
 
 	column max_drawdown
 		dataType: double
+		isHidden
 		lineageTag: b98f0cc2-4e08-5b67-83f9-807b9317f865
 		summarizeBy: none
 		sourceColumn: max_drawdown

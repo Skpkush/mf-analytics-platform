@@ -24,6 +24,7 @@ table fct_holdings_demo
 
 	column units_held
 		dataType: double
+		isHidden
 		lineageTag: 24706a85-e973-5071-b45a-195c198d9c9d
 		summarizeBy: none
 		sourceColumn: units_held
@@ -32,6 +33,7 @@ table fct_holdings_demo
 
 	column aum_inr
 		dataType: double
+		isHidden
 		lineageTag: 6b9cf2c8-e7c0-58c3-9670-9a68d28bbd7f
 		summarizeBy: none
 		sourceColumn: aum_inr

@@ -24,6 +24,7 @@ table fct_fund_metrics
 
 	column return_1y
 		dataType: double
+		isHidden
 		lineageTag: 9b72ca5a-d79d-53eb-b5c7-2db9db60f575
 		summarizeBy: none
 		sourceColumn: return_1y
@@ -32,6 +33,7 @@ table fct_fund_metrics
 
 	column cagr_1y
 		dataType: double
+		isHidden
 		lineageTag: c9daf71f-2889-574c-b779-36f8f6d5c7df
 		summarizeBy: none
 		sourceColumn: cagr_1y
@@ -40,6 +42,7 @@ table fct_fund_metrics
 
 	column return_3y
 		dataType: double
+		isHidden
 		lineageTag: 204dfd8e-4a6b-5fed-a9d1-4cd9bfc512a5
 		summarizeBy: none
 		sourceColumn: return_3y
@@ -48,6 +51,7 @@ table fct_fund_metrics
 
 	column cagr_3y
 		dataType: double
+		isHidden
 		lineageTag: 5b3f4a04-a596-5e82-a6d5-3418acafdb93
 		summarizeBy: none
 		sourceColumn: cagr_3y
@@ -56,6 +60,7 @@ table fct_fund_metrics
 
 	column return_5y
 		dataType: double
+		isHidden
 		lineageTag: 3a53473a-fac3-56ef-a10f-c54b5f93d43e
 		summarizeBy: none
 		sourceColumn: return_5y
@@ -64,6 +69,7 @@ table fct_fund_metrics
 
 	column cagr_5y
 		dataType: double
+		isHidden
 		lineageTag: 4270359e-9601-5331-b20f-4287ee85d5b5
 		summarizeBy: none
 		sourceColumn: cagr_5y
@@ -72,6 +78,7 @@ table fct_fund_metrics
 
 	column volatility_1y
 		dataType: double
+		isHidden
 		lineageTag: e90b996f-0737-513c-b21f-6f303a5960df
 		summarizeBy: none
 		sourceColumn: volatility_1y
@@ -80,6 +87,7 @@ table fct_fund_metrics
 
 	column sharpe
 		dataType: double
+		isHidden
 		lineageTag: d49b8bdc-52e8-5717-83af-c4f261d066b6
 		summarizeBy: none
 		sourceColumn: sharpe
@@ -88,6 +96,7 @@ table fct_fund_metrics
 
 	column sortino
 		dataType: double
+		isHidden
 		lineageTag: 0ecdffb4-16eb-5924-b571-5fe7d81c5c18
 		summarizeBy: none
 		sourceColumn: sortino
@@ -96,6 +105,7 @@ table fct_fund_metrics
 
 	column beta
 		dataType: double
+		isHidden
 		lineageTag: a059bcc1-e777-5897-99c2-1edcbb493041
 		summarizeBy: none
 		sourceColumn: beta
@@ -104,6 +114,7 @@ table fct_fund_metrics
 
 	column alpha
 		dataType: double
+		isHidden
 		lineageTag: 23fc439a-6d27-5acf-b5c7-5a6d53198306
 		summarizeBy: none
 		sourceColumn: alpha
@@ -112,6 +123,7 @@ table fct_fund_metrics
 
 	column max_drawdown_1y
 		dataType: double
+		isHidden
 		lineageTag: 290cefc4-5565-5af6-b408-ac677152dcc4
 		summarizeBy: none
 		sourceColumn: max_drawdown_1y
@@ -120,6 +132,7 @@ table fct_fund_metrics
 
 	column max_drawdown_3y
 		dataType: double
+		isHidden
 		lineageTag: cbf0f4f7-954e-5b26-a7bb-12c94eccaf96
 		summarizeBy: none
 		sourceColumn: max_drawdown_3y
@@ -144,6 +157,7 @@ table fct_fund_metrics
 
 	column treynor
 		dataType: double
+		isHidden
 		lineageTag: 8592c139-d618-5efd-8669-29d70ccb7d30
 		summarizeBy: none
 		sourceColumn: treynor

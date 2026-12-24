@@ -46,6 +46,7 @@ table fct_nav_monthly
 
 	column nav_adj
 		dataType: double
+		isHidden
 		lineageTag: a8c01714-0d39-5862-a2e2-07d365ed958f
 		summarizeBy: none
 		sourceColumn: nav_adj

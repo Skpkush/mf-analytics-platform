@@ -1,0 +1,428 @@
+# Power BI measures (new report)
+
+These are the measures in `powerbi/report/`, in the `_Measures` table. `dax_measures.md` describes the old
+dashboard, which stays in the README until the new report replaces it.
+
+**Good to know**
+
+- **Medians, not averages.** A few extreme funds would pull an average up or down.
+- **One fund selected:** the median is that fund's own value, so the same measures work on the detail page.
+- **Which funds count:** only rows with `is_metric_eligible`, and never the five indices.
+- **Direct and Regular plans** are separate rows. Filter `plan_type` to Direct to see each fund once.
+- **Nifty 50 leaves out dividends,** so the comparison slightly flatters the funds.
+- **Demo measures use made-up investors.** Keep "(Demo)" in every title.
+
+**The one to be able to explain: `[Nifty 50 CAGR 1Y]`**
+
+If a reader picks "Debt" in a slicer, every measure sees only debt funds, and Nifty 50 isn't one. So the
+measure first clears the filters with `REMOVEFILTERS ( fct_fund_metrics )`. That also clears filters on
+`dim_fund`, because each metrics row belongs to one fund row. Then it asks for `^NSEI` only. The answer
+is the same whatever is selected.
+
+## Returns
+
+### Fund Count
+
+Funds with usable metrics: live growth plans and AMFI ETFs with enough NAVs. Direct and Regular plans count separately.
+
+```dax
+Fund Count =
+CALCULATE (
+    DISTINCTCOUNT ( fct_fund_metrics[fund_key] ),
+    KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
+    KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
+)
+```
+
+### Median CAGR 1Y
+
+Middle fund's 1-year return per year. For one fund, it is that fund's return.
+
+```dax
+Median CAGR 1Y =
+CALCULATE (
+    MEDIAN ( fct_fund_metrics[cagr_1y] ),
+    KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
+    KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
+)
+```
+
+### Median CAGR 3Y
+
+Middle fund's 3-year return per year. For one fund, it is that fund's return.
+
+```dax
+Median CAGR 3Y =
+CALCULATE (
+    MEDIAN ( fct_fund_metrics[cagr_3y] ),
+    KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
+    KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
+)
+```
+
+### Median CAGR 5Y
+
+Middle fund's 5-year return per year. For one fund, it is that fund's return.
+
+```dax
+Median CAGR 5Y =
+CALCULATE (
+    MEDIAN ( fct_fund_metrics[cagr_5y] ),
+    KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
+    KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
+)
+```
+
+### Nifty 50 CAGR 1Y
+
+Nifty 50 1-year return per year, whatever is selected. It is the price index, so it leaves out dividends.
+
+```dax
+Nifty 50 CAGR 1Y =
+CALCULATE (
+    MAX ( fct_fund_metrics[cagr_1y] ),
+    REMOVEFILTERS ( fct_fund_metrics ),
+    dim_fund[scheme_code] = "^NSEI"
+)
+```
+
+### Nifty 50 CAGR 3Y
+
+Nifty 50 3-year return per year, whatever is selected. It is the price index, so it leaves out dividends.
+
+```dax
+Nifty 50 CAGR 3Y =
+CALCULATE (
+    MAX ( fct_fund_metrics[cagr_3y] ),
+    REMOVEFILTERS ( fct_fund_metrics ),
+    dim_fund[scheme_code] = "^NSEI"
+)
+```
+
+### Nifty 50 CAGR 5Y
+
+Nifty 50 5-year return per year, whatever is selected. It is the price index, so it leaves out dividends.
+
+```dax
+Nifty 50 CAGR 5Y =
+CALCULATE (
+    MAX ( fct_fund_metrics[cagr_5y] ),
+    REMOVEFILTERS ( fct_fund_metrics ),
+    dim_fund[scheme_code] = "^NSEI"
+)
+```
+
+### Excess vs Nifty 1Y
+
+Median 1-year return minus Nifty 50, in percentage points. Slightly flatters funds, because the index leaves out dividends.
+
+```dax
+Excess vs Nifty 1Y =
+VAR FundReturn = [Median CAGR 1Y]
+VAR Benchmark = [Nifty 50 CAGR 1Y]
+RETURN
+    IF ( NOT ISBLANK ( FundReturn ) && NOT ISBLANK ( Benchmark ), FundReturn - Benchmark )
+```
+
+### Excess vs Nifty 3Y
+
+Median 3-year return minus Nifty 50, in percentage points. Slightly flatters funds, because the index leaves out dividends.
+
+```dax
+Excess vs Nifty 3Y =
+VAR FundReturn = [Median CAGR 3Y]
+VAR Benchmark = [Nifty 50 CAGR 3Y]
+RETURN
+    IF ( NOT ISBLANK ( FundReturn ) && NOT ISBLANK ( Benchmark ), FundReturn - Benchmark )
+```
+
+### Excess vs Nifty 5Y
+
+Median 5-year return minus Nifty 50, in percentage points. Slightly flatters funds, because the index leaves out dividends.
+
+```dax
+Excess vs Nifty 5Y =
+VAR FundReturn = [Median CAGR 5Y]
+VAR Benchmark = [Nifty 50 CAGR 5Y]
+RETURN
+    IF ( NOT ISBLANK ( FundReturn ) && NOT ISBLANK ( Benchmark ), FundReturn - Benchmark )
+```
+
+## Risk
+
+### Median Volatility
+
+Middle fund's volatility over the last year.
+
+```dax
+Median Volatility =
+CALCULATE (
+    MEDIAN ( fct_fund_metrics[volatility_1y] ),
+    KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
+    KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
+)
+```
+
+### Nifty 50 Volatility
+
+Nifty 50 volatility over the last year, whatever is selected.
+
+```dax
+Nifty 50 Volatility =
+CALCULATE (
+    MAX ( fct_fund_metrics[volatility_1y] ),
+    REMOVEFILTERS ( fct_fund_metrics ),
+    dim_fund[scheme_code] = "^NSEI"
+)
+```
+
+### Median Beta
+
+Middle fund's beta against Nifty 50. Below 1 means it moved less than the index.
+
+```dax
+Median Beta =
+CALCULATE (
+    MEDIAN ( fct_fund_metrics[beta] ),
+    KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
+    KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
+)
+```
+
+### Median Worst Fall 1Y
+
+Middle fund's largest fall from a peak in the last year.
+
+```dax
+Median Worst Fall 1Y =
+CALCULATE (
+    MEDIAN ( fct_fund_metrics[max_drawdown_1y] ),
+    KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
+    KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
+)
+```
+
+## Ratios
+
+### Median Sharpe
+
+Middle fund's return above the RBI repo rate for each unit of risk, over the last year.
+
+```dax
+Median Sharpe =
+CALCULATE (
+    MEDIAN ( fct_fund_metrics[sharpe] ),
+    KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
+    KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
+)
+```
+
+### Median Sortino
+
+Like Sharpe, but counts only downside moves as risk.
+
+```dax
+Median Sortino =
+CALCULATE (
+    MEDIAN ( fct_fund_metrics[sortino] ),
+    KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
+    KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
+)
+```
+
+### Median Alpha
+
+Middle fund's return beyond what its beta explains.
+
+```dax
+Median Alpha =
+CALCULATE (
+    MEDIAN ( fct_fund_metrics[alpha] ),
+    KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
+    KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
+)
+```
+
+### Funds With Positive Alpha %
+
+Share of funds with an alpha above zero, among funds that have one.
+
+```dax
+Funds With Positive Alpha % =
+VAR WithAlpha =
+    CALCULATE ( [Fund Count], KEEPFILTERS ( NOT ISBLANK ( fct_fund_metrics[alpha] ) ) )
+VAR Positive =
+    CALCULATE ( [Fund Count], KEEPFILTERS ( fct_fund_metrics[alpha] > 0 ) )
+RETURN
+    DIVIDE ( Positive, WithAlpha )
+```
+
+### Sharpe Rank
+
+Rank by Sharpe among the funds left by the slicers. 1 is best.
+
+```dax
+Sharpe Rank =
+IF (
+    HASONEVALUE ( dim_fund[scheme_code] ) && NOT ISBLANK ( [Median Sharpe] ),
+    VAR ThisFund = [Median Sharpe]
+    VAR Rivals =
+        CALCULATETABLE (
+            SELECTCOLUMNS ( fct_fund_metrics, "@Sharpe", fct_fund_metrics[sharpe] ),
+            ALLSELECTED ( dim_fund ),
+            KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
+            KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
+        )
+    RETURN
+        COUNTROWS ( FILTER ( Rivals, [@Sharpe] > ThisFund ) ) + 1
+)
+```
+
+### Sharpe Rank in Category
+
+Rank by Sharpe among funds with the same sub-category and plan type, ignoring slicers. 1 is best. Blank for older funds that have no sub-category.
+
+```dax
+Sharpe Rank in Category =
+IF (
+    HASONEVALUE ( dim_fund[scheme_code] )
+        && NOT ISBLANK ( SELECTEDVALUE ( dim_fund[sub_category] ) )
+        && NOT ISBLANK ( [Median Sharpe] ),
+    VAR ThisFund = [Median Sharpe]
+    VAR Rivals =
+        CALCULATETABLE (
+            SELECTCOLUMNS ( fct_fund_metrics, "@Sharpe", fct_fund_metrics[sharpe] ),
+            REMOVEFILTERS ( dim_fund ),
+            VALUES ( dim_fund[sub_category] ),
+            VALUES ( dim_fund[plan_type] ),
+            KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
+            KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
+        )
+    RETURN
+        COUNTROWS ( FILTER ( Rivals, [@Sharpe] > ThisFund ) ) + 1
+)
+```
+
+## Growth
+
+### Growth of 100
+
+What 100 invested in the first month shown is worth now. Needs one fund per line. A newer fund starts at 100 later.
+
+```dax
+Growth of 100 =
+VAR StartDate =
+    CALCULATE ( MIN ( fct_nav_monthly[month_end_date] ), ALLSELECTED ( dim_date ) )
+VAR EndDate = MAX ( fct_nav_monthly[month_end_date] )
+VAR StartNav =
+    CALCULATE (
+        MAX ( fct_nav_monthly[nav_adj] ),
+        REMOVEFILTERS ( dim_date ),
+        fct_nav_monthly[month_end_date] = StartDate
+    )
+VAR EndNav =
+    CALCULATE (
+        MAX ( fct_nav_monthly[nav_adj] ),
+        REMOVEFILTERS ( dim_date ),
+        fct_nav_monthly[month_end_date] = EndDate
+    )
+RETURN
+    IF ( HASONEVALUE ( dim_fund[scheme_code] ), 100 * DIVIDE ( EndNav, StartNav ) )
+```
+
+### Growth of 100 (Nifty 50)
+
+What 100 in Nifty 50 is worth, started in the same month as the selected fund.
+
+```dax
+Growth of 100 (Nifty 50) =
+VAR StartDate =
+    CALCULATE ( MIN ( fct_nav_monthly[month_end_date] ), ALLSELECTED ( dim_date ) )
+VAR EndDate = MAX ( fct_nav_monthly[month_end_date] )
+VAR StartNav =
+    CALCULATE (
+        MAX ( fct_nav_monthly[nav_adj] ),
+        REMOVEFILTERS ( fct_nav_monthly ),
+        dim_fund[scheme_code] = "^NSEI",
+        fct_nav_monthly[month_end_date] = StartDate
+    )
+VAR EndNav =
+    CALCULATE (
+        MAX ( fct_nav_monthly[nav_adj] ),
+        REMOVEFILTERS ( fct_nav_monthly ),
+        dim_fund[scheme_code] = "^NSEI",
+        fct_nav_monthly[month_end_date] = EndDate
+    )
+RETURN
+    IF ( HASONEVALUE ( dim_fund[scheme_code] ), 100 * DIVIDE ( EndNav, StartNav ) )
+```
+
+## Shortlist test
+
+### Average 1Y Return (Test)
+
+Average one-year return across the 11 past start dates of the shortlist test.
+
+```dax
+Average 1Y Return (Test) =
+AVERAGE ( fct_walk_forward[return_1y] )
+```
+
+### Average Worst Fall (Test)
+
+Average worst fall across the 11 past start dates of the shortlist test.
+
+```dax
+Average Worst Fall (Test) =
+AVERAGE ( fct_walk_forward[max_drawdown] )
+```
+
+## Demo (synthetic)
+
+### SIP Inflow (Demo)
+
+SYNTHETIC. Money invested through SIPs by made-up investors.
+
+```dax
+SIP Inflow (Demo) =
+CALCULATE (
+    SUM ( fct_transactions_demo[amount] ),
+    KEEPFILTERS ( fct_transactions_demo[type] = "SIP" )
+)
+```
+
+### SIP Inflow YoY % (Demo)
+
+SYNTHETIC. SIP inflow against the same days a year earlier. Blank when the earlier period is not fully covered.
+
+```dax
+SIP Inflow YoY % (Demo) =
+VAR FirstDataDay =
+    CALCULATE ( MIN ( fct_transactions_demo[date_key] ), REMOVEFILTERS () )
+VAR LastDataDay =
+    CALCULATE ( MAX ( fct_transactions_demo[date_key] ), REMOVEFILTERS () )
+VAR DaysLastYear =
+    CALCULATETABLE (
+        SAMEPERIODLASTYEAR ( dim_date[full_date] ),
+        KEEPFILTERS ( dim_date[date_key] <= LastDataDay )
+    )
+VAR PriorStart =
+    CALCULATE ( MIN ( dim_date[date_key] ), REMOVEFILTERS ( dim_date ), DaysLastYear )
+VAR ThisPeriod = [SIP Inflow (Demo)]
+VAR PriorPeriod =
+    CALCULATE ( [SIP Inflow (Demo)], REMOVEFILTERS ( dim_date ), DaysLastYear )
+RETURN
+    IF (
+        PriorStart >= FirstDataDay && NOT ISBLANK ( ThisPeriod ),
+        DIVIDE ( ThisPeriod - PriorPeriod, PriorPeriod )
+    )
+```
+
+### AUM (Demo)
+
+SYNTHETIC. Latest value of the made-up investors' holdings.
+
+```dax
+AUM (Demo) =
+SUM ( fct_holdings_demo[aum_inr] )
+```

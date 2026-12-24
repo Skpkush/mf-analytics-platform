@@ -52,6 +52,7 @@ table fct_transactions_demo
 
 	column amount
 		dataType: double
+		isHidden
 		lineageTag: 2d931906-bf26-5dca-ad4f-d519a630d175
 		summarizeBy: none
 		sourceColumn: amount
@@ -60,6 +61,7 @@ table fct_transactions_demo
 
 	column units
 		dataType: double
+		isHidden
 		lineageTag: 7e8e8a83-ae74-56be-9581-78a11b710a7d
 		summarizeBy: none
 		sourceColumn: units
