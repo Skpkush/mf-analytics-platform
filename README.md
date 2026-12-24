@@ -48,14 +48,14 @@ A portfolio project on Indian mutual fund data: Python ingestion, a star schema,
 | **Daily NAV rows** | 9,706,307 | 12,810 schemes, 2021-06-02 to 2026-05-31 |
 | **ETFs + benchmark indices** | 11 + 5 | The series behind the app's risk and trend pages |
 | **Star schema** | 5 dimension + 4 fact tables | `Dim_Fund` holds 14,384 rows: listed schemes + ETFs + indices |
-| **Power BI** | 4 pages, 37 DAX measures | Screenshots show 4,961 funds / 52 AMCs, the set with metrics when it was built |
+| **Power BI** | 9 pages, 67 DAX measures | 3,287 funds from 45 fund houses that pass the data checks |
 | **Streamlit app** | 7 pages | Runs from a repo snapshot, no database needed |
 | **Moderate-risk shortlist** | 179 → 49 → 5 funds | Average drawdown -3.6% vs -4.7% for peers, 11 test windows |
 | **Trend model check** | 7.77% vs 5.8% error at 90 days | Prophet vs a no-change baseline; 33.7% coverage from its 80% band |
-| **Investor data** | 500 investors, 35,280 transactions | **Synthetic**, used for the Investor Analytics demo page only |
+| **Investor data** | 500 investors, 35,280 transactions | **Synthetic**, used for the Investor Demo page only |
 <!-- metrics:end -->
 
-The numbers above come from [`docs/metrics.json`](docs/metrics.json), which a script builds from the data. The exception is the fund and AMC count in the Power BI screenshots, which is entered by hand. A test fails if this table drifts from it. Quote project numbers from that file only.
+The numbers above come from [`docs/metrics.json`](docs/metrics.json), which a script builds from the data. A test fails if this table drifts from it. Quote project numbers from that file only.
 
 ---
 
@@ -78,7 +78,7 @@ Mutual fund data comes from several sources, and raw returns alone don't show ho
 └──────────────────┘              ▼                        ▼
                          ┌──────────────────┐     ┌──────────────────┐
                          │  Streamlit App   │     │  Power BI        │
-                         │  (repo snapshot) │     │  4-page report   │
+                         │  (repo snapshot) │     │  9-page report   │
                          │                  │     │                  │
                          └──────────────────┘     └──────────────────┘
 ```
@@ -118,39 +118,58 @@ DDL: [`scripts/sql/ddl/`](scripts/sql/ddl/) · Views: [`scripts/sql/views/`](scr
 | **ETL** | Python (pandas) + one tested Azure Data Factory copy pipeline |
 | **Analytics** | Python (pandas, numpy, scipy) |
 | **ML** | Prophet (NAV trend exploration) |
-| **BI** | Power BI Desktop — 4 pages, 37 DAX measures |
+| **BI** | Power BI Desktop: 9 pages, 67 DAX measures, row-level security |
 | **App** | Streamlit (deployed on Streamlit Community Cloud) |
 | **Version Control** | Git + GitHub |
 
 ---
 
-## 📊 Dashboard Pages (Power BI)
+## 📊 Power BI Report
 
-📥 **Download:** [Power BI Dashboard (.pbix)](powerbi/mf_analytics_dashboard.pbix) (Git LFS) ·
-🖼️ **Screenshots:** [docs/screenshots/](docs/screenshots/)
+📥 **Download:** [Power BI report (.pbix, 7 MB)](powerbi/mf_analytics_dashboard.pbix) (Git LFS) ·
+🗂️ **Source files:** [powerbi/report/](powerbi/report/)
 
-> The download is the rebuilt 9-page report. The page list and screenshots below still show the earlier 4-page version.
+1. **Summary**: the main findings, with a button to each topic
+2. **Market Overview**: how often each asset group beat the Nifty 50, and how returns change by year
+3. **Sector Analysis**: return, worst fall and yearly results for 11 sectors
+4. **Fund Finder**: rank categories and funds by a metric you choose
+5. **Risk**: worst falls, and behaviour when the Nifty 50 rose or fell
+6. **Cost**: what a Regular plan costs compared with the Direct plan of the same fund
+7. **Advisor Shortlist**: the five funds, how they were chosen, and what to check
+8. **Fund Detail**: one fund in full, opened by right-clicking it on another page
+9. **Investor Demo**: client reporting with **synthetic** data
 
-1. **Executive Overview** — fund counts, top funds, fund mix, risk vs return
-2. **Fund Performance Analytics** — CAGR by asset class, benchmark comparison, Sharpe heatmap
-3. **Investor Analytics** — SIP trends, segmentation, redemption rate (synthetic demo data: 500 investors)
-4. **Risk & Volatility** — volatility heatmap, drawdown, beta by asset class
+**What was checked**
+
+- **The numbers:** 72 card values, read from the report under different filters, all match a separate SQL calculation. [See the check](docs/powerbi/reconciliation.md).
+- **The speed:** every visual timed loads in under 1 second. The earlier version had one chart that took about 38 seconds. [See the timings](docs/powerbi/performance.md).
+- **Who sees what:** a role limits a fund house to its own funds and keeps the Nifty 50 for comparison. [See the test](docs/powerbi/row_level_security.md).
 
 ---
 
-## 🖼️ Dashboard Screenshots
+## 🖼️ Report Screenshots
 
-**Page 1 — Executive Overview**
-![Executive Overview](docs/screenshots/page1_executive.png)
+**Summary**
+[![Summary](docs/screenshots/powerbi_1_summary.png)](docs/screenshots/powerbi_1_summary.png)
 
-**Page 2 — Fund Performance Analytics**
-![Fund Performance](docs/screenshots/page2_performance.png)
+**Sector Analysis**
+[![Sector Analysis](docs/screenshots/powerbi_3_sector_analysis.png)](docs/screenshots/powerbi_3_sector_analysis.png)
 
-**Page 3 — Investor Analytics (synthetic data)**
-![Investor Analytics](docs/screenshots/page3_investor.png)
+**Fund Finder**
+[![Fund Finder](docs/screenshots/powerbi_4_fund_finder.png)](docs/screenshots/powerbi_4_fund_finder.png)
 
-**Page 4 — Risk & Volatility**
-![Risk & Volatility](docs/screenshots/page4_risk.png)
+**Risk**
+[![Risk](docs/screenshots/powerbi_5_risk.png)](docs/screenshots/powerbi_5_risk.png)
+
+**The other five pages** (click to enlarge)
+
+| | |
+|---|---|
+| **Market Overview**<br>[![Market Overview](docs/screenshots/powerbi_2_market_overview.png)](docs/screenshots/powerbi_2_market_overview.png) | **Cost**<br>[![Cost](docs/screenshots/powerbi_6_cost.png)](docs/screenshots/powerbi_6_cost.png) |
+| **Advisor Shortlist**<br>[![Advisor Shortlist](docs/screenshots/powerbi_7_advisor_shortlist.png)](docs/screenshots/powerbi_7_advisor_shortlist.png) | **Fund Detail**<br>[![Fund Detail](docs/screenshots/powerbi_8_fund_detail.png)](docs/screenshots/powerbi_8_fund_detail.png) |
+| **Investor Demo (synthetic data)**<br>[![Investor Demo](docs/screenshots/powerbi_9_investor_demo.png)](docs/screenshots/powerbi_9_investor_demo.png) | **Data model**<br>[![Data model](docs/screenshots/powerbi_model.png)](docs/screenshots/powerbi_model.png) |
+
+The earlier 4-page version is in [archive/dashboard_4_pages/](archive/dashboard_4_pages/README.md).
 
 **Azure Data Factory — one test run of the copy pipeline**
 ![Azure Data Factory copy pipeline test run](docs/screenshots/Pipeline%20success.png)
@@ -257,7 +276,8 @@ python scripts/analytics/build_metrics_manifest.py          # refresh docs/metri
 ```
 mf-analytics-platform/
 ├── archive/
-│   └── azure_trial_2026/     # Azure trial files: what ran, what didn't, and why it was retired
+│   ├── azure_trial_2026/     # Azure trial files: what ran, what didn't, and why it was retired
+│   └── dashboard_4_pages/    # Screenshots of the earlier Power BI report
 ├── data/
 │   ├── raw/                  # AMFI + Yahoo source parquet
 │   ├── processed/            # Cleaned, transformed data
@@ -274,6 +294,7 @@ mf-analytics-platform/
 │   └── 01_data_exploration.ipynb  # EDA notebook
 ├── powerbi/
 │   ├── mf_analytics_dashboard.pbix     # 9-page report (Git LFS)
+│   ├── report/                         # The same report as text files (PBIP)
 │   └── theme_mf_analytics.json         # Navy theme file
 ├── scripts/
 │   ├── ingestion/            # AMFI + Yahoo Finance data acquisition
