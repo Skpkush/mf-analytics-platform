@@ -9,7 +9,15 @@ Every card in the Power BI report is compared with a separate SQL calculation. T
 | `docs/powerbi/reconciliation.csv` | 72 rows: the SQL value and the value read from the report |
 | `scripts/analysis/powerbi_reconciliation.py` | Builds the CSV and compares the two columns |
 
-## How to fill it in
+## Result
+
+On 24 December 2026, 72 of 72 values matched. Claude Code operated the report in Power BI Desktop, set
+each choice, and typed the values from screenshots of the cards, not from the SQL or the model.
+The screenshots are joined in one picture, so anyone can check the sheet against them:
+
+![Every card reading, with its filter](../screenshots/powerbi_reconciliation.png)
+
+## How to fill it in again
 
 Open `reconciliation.csv` and type what each card shows into `powerbi_value`. Type it as you see it,
 with the % sign. If a card shows `--` or nothing, type `blank`. In Excel, keep the CSV UTF-8 format when

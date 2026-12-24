@@ -526,7 +526,7 @@ Design rules:
 
 ### Phase 3 gate
 
-- [ ] Reconciliation 100% matched
+- [x] Reconciliation 100% matched
 - [ ] No hardcoded number in any measure
 - [ ] You can explain filter context using `[Nifty 50 CAGR 1Y]`
 - [ ] **Project link added to your resume and live applications**
