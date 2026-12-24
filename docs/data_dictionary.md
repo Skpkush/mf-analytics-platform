@@ -14,7 +14,7 @@ The final tables for Power BI, dbt and the app, built by `scripts/etl/build_mart
 | File | One row per | Rows | Columns |
 |---|---|---:|---|
 | `dim_date` | day, 2015 to 2030 | 5,844 | date_key, full_date, month_start, month_label, year, financial_year, financial_quarter |
-| `dim_fund` | scheme, ETF or index | 14,384 | fund_key, scheme_code, fund_name, base_fund_name, amc_name, amc_short_name, asset_group, asset_class, sub_category, sector, plan_type, plan_group, option_type, source, is_benchmark, is_live |
+| `dim_fund` | scheme, ETF or index | 14,384 | fund_key, scheme_code, fund_name, base_fund_name, fund_label, amc_name, amc_short_name, asset_group, asset_class, sub_category, sector, plan_type, plan_group, option_type, source, is_benchmark, is_live |
 | `fct_fund_metrics` | fund, latest date | 14,384 | fund_key, as_of_date_key, return and cagr for 1y/3y/5y, volatility_1y, sharpe, sortino, treynor, beta, alpha, max_drawdown_1y/3y, risk_tier, is_metric_eligible, ineligible_reason, latest_nav, latest_nav_date |
 | `fct_fund_year` | fund and calendar year | 13,279 | fund_key, year, year_label, year_return |
 | `fct_market_months` | fund | 2,478 | fund_key, months_rising, months_falling, return_rising, return_falling |

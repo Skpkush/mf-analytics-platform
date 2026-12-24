@@ -476,7 +476,7 @@ Redesigned on 2026-12-24 to add sector, cost and summary pages. Write each title
 Build order:
 
 - [x] Phase 1, foundation: sector labels, new tables and measures, menu and page template
-- [ ] Phase 2, market story: Summary, Market Overview, Sector Analysis
+- [x] Phase 2, market story: Summary, Market Overview, Sector Analysis
 - [ ] Phase 3, fund choice: Fund Finder, Risk, Cost
 - [ ] Phase 4, finish: Shortlist, Fund Detail, Investor Demo, tooltip page, phone layout
 

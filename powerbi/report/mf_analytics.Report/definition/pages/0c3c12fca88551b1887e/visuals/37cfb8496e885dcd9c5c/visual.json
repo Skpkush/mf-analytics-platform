@@ -1,0 +1,107 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
+  "name": "37cfb8496e885dcd9c5c",
+  "position": {
+    "x": 1014,
+    "y": 514,
+    "z": 12000,
+    "height": 204,
+    "width": 402,
+    "tabOrder": 12000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Shortlist",
+                    "textStyle": {
+                      "fontSize": "13pt",
+                      "color": "#1B2A41",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Five funds for a moderate-risk client fell less than similar funds, but earned about the same.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1B2A41"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "5pt",
+                      "color": "#1B2A41"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "What to do: ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1B2A41",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Use it as a starting point, then check the limits.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1B2A41"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Shortlist: finding and what to do'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

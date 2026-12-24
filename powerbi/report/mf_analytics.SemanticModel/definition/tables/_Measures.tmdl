@@ -553,6 +553,27 @@ table _Measures
 		displayFolder: Cost
 		lineageTag: d6ee06f6-e117-5c2c-babf-f0a6488b7cff
 
+	/// Funds old enough to have a 3-year return.
+	measure 'Funds With 3Y History' =
+			CALCULATE (
+			    [Fund Count],
+			    KEEPFILTERS ( NOT ISBLANK ( fct_fund_metrics[cagr_3y] ) )
+			)
+		formatString: #,0
+		displayFolder: Returns
+		lineageTag: cd5fb087-d340-58f5-8ec5-503ecac2dd34
+
+	/// Nifty 50 largest fall from a peak over 3 years.
+	measure 'Nifty 50 Worst Fall 3Y' =
+			CALCULATE (
+			    MAX ( fct_fund_metrics[max_drawdown_3y] ),
+			    REMOVEFILTERS ( fct_fund_metrics ),
+			    dim_fund[scheme_code] = "^NSEI"
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Risk
+		lineageTag: 8b33bd55-e54f-54ac-af39-28834362fa88
+
 	column placeholder
 		dataType: string
 		isHidden

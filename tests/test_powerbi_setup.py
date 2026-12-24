@@ -166,6 +166,62 @@ def test_market_page_claims_still_hold() -> None:
         assert equity["volatility_1y"].median() > 10 * debt["volatility_1y"].median()
 
 
+def test_sector_and_summary_claims_still_hold() -> None:
+    """Fixed text on both pages must stay true for Direct and Regular plans."""
+    labels = pd.read_parquet(MARTS / "dim_fund.parquet")
+    funds = pd.read_parquet(MARTS / "fct_fund_metrics.parquet").merge(labels, on="fund_key")
+    years = pd.read_parquet(MARTS / "fct_fund_year.parquet").merge(labels, on="fund_key")
+    nifty = funds[funds["scheme_code"] == "^NSEI"].iloc[0]
+    nifty_years = years[years["scheme_code"] == "^NSEI"].set_index("year_label")["year_return"]
+    usable = funds[funds["is_metric_eligible"] & ~funds["is_benchmark"]]
+
+    for plans in (["Direct", "ETF"], ["Regular"]):
+        chosen = usable[usable["plan_group"].isin(plans)]
+        sectors = chosen[chosen["sector"].notna() & (chosen["sector"] != "Broad theme")]
+        middle = sectors.groupby("sector")[["cagr_3y", "max_drawdown_3y"]].median()
+        assert middle["cagr_3y"].idxmin() == "Technology"
+        assert middle.loc["Technology", "cagr_3y"] < nifty["cagr_3y"]
+        assert middle.loc["Healthcare", "cagr_3y"] > nifty["cagr_3y"] + 0.1
+        extra_fall = nifty["max_drawdown_3y"] - middle.loc["Healthcare", "max_drawdown_3y"]
+        assert abs(extra_fall) < 0.01
+        by_year = years[years["plan_group"].isin(plans)]
+        table = by_year[by_year["sector"].isin(middle.index)].pivot_table(
+            index="sector", columns="year_label", values="year_return", aggfunc="median"
+        )
+        assert table.idxmax().nunique() > 1
+        assert table.loc["Healthcare", "2022"] < 0
+        assert table["2024"].rank(ascending=False)["Healthcare"] <= 2
+        equity = by_year[by_year["asset_group"] == "Equity"].groupby("year_label")["year_return"]
+        lagged = equity.median() < nifty_years
+        assert set(lagged[lagged].index) == {"2022", "2025"}
+
+    gaps = pd.read_parquet(MARTS / "fct_plan_gap.parquet").merge(labels, on="fund_key")
+    assert gaps.groupby("asset_group")["gap_3y"].median().idxmax() == "Equity"
+
+
+def test_reset_buttons_restore_the_starting_filter() -> None:
+    """Each reset bookmark must hold the same choice and filter as its slicer."""
+    paths = list((REPORT / "definition" / "bookmarks").glob("*.bookmark.json"))
+    assert len(paths) == 2
+    for path in paths:
+        state = json.loads(path.read_text(encoding="utf-8"))["explorationState"]
+        section = state["sections"][state["activeSection"]]
+        ((name, saved),) = section["visualContainers"].items()
+        folder = REPORT / "definition" / "pages" / state["activeSection"] / "visuals" / name
+        slicer = json.loads((folder / "visual.json").read_text(encoding="utf-8"))
+        general = saved["singleVisual"]["objects"]["merge"]["general"][0]["properties"]["filter"]
+        start = slicer["visual"]["objects"]["general"][0]["properties"]["filter"]
+        assert general == start
+        kept = slicer["filterConfig"]["filters"][0]
+        assert saved["filters"]["byExpr"][0]["filter"] == kept["filter"]
+
+
+def test_fund_labels_tell_plans_apart() -> None:
+    funds = pd.read_parquet(MARTS / "dim_fund.parquet")
+    regular = funds["plan_group"] == "Regular"
+    assert (funds["fund_label"].str.endswith("(Regular)") == regular).all()
+
+
 def test_sector_review_list_matches_the_data() -> None:
     listed = pd.read_csv(GUIDE.parent / "sector_labels.csv", dtype=str)
     funds = pd.read_parquet(MARTS / "dim_fund.parquet").merge(

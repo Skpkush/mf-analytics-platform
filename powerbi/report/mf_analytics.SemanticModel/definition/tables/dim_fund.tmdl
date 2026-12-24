@@ -36,6 +36,15 @@ table dim_fund
 
 		annotation SummarizationSetBy = User
 
+	/// Short name for tables. Regular plans end in (Regular).
+	column fund_label
+		dataType: string
+		lineageTag: e1590ad3-0e30-5337-aa09-64b8fe7c81ec
+		summarizeBy: none
+		sourceColumn: fund_label
+
+		annotation SummarizationSetBy = User
+
 	column amc_name
 		dataType: string
 		lineageTag: ea1c70d0-9317-5b60-84ce-c90bb3392ec5
@@ -144,6 +153,7 @@ table dim_fund
 				        {"scheme_code", type text},
 				        {"fund_name", type text},
 				        {"base_fund_name", type text},
+				        {"fund_label", type text},
 				        {"amc_name", type text},
 				        {"amc_short_name", type text},
 				        {"asset_group", type text},

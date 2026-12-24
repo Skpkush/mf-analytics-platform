@@ -41,6 +41,7 @@ from scripts.etl.fund_labels import (  # noqa: E402
     ETF_ASSET_CLASS,
     asset_group,
     base_fund_name,
+    fund_label,
     plan_group,
     plan_option,
     risk_tier,
@@ -191,6 +192,11 @@ def build_dim_fund(amfi: pd.DataFrame, yahoo: pd.DataFrame) -> pd.DataFrame:
         for plan, detail in zip(out["plan_type"], out["sub_category"], strict=True)
     ]
     out.insert(out.columns.get_loc("option_type"), "plan_group", plans)
+    labels = [
+        fund_label(name, group)
+        for name, group in zip(out["fund_name"], out["plan_group"], strict=True)
+    ]
+    out.insert(out.columns.get_loc("base_fund_name") + 1, "fund_label", labels)
     return out.sort_values("fund_key").reset_index(drop=True)
 
 

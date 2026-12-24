@@ -225,6 +225,18 @@ CALCULATE (
 )
 ```
 
+### Funds With 3Y History
+
+Funds old enough to have a 3-year return.
+
+```dax
+Funds With 3Y History =
+CALCULATE (
+    [Fund Count],
+    KEEPFILTERS ( NOT ISBLANK ( fct_fund_metrics[cagr_3y] ) )
+)
+```
+
 ## Risk
 
 ### Median Volatility
@@ -289,6 +301,19 @@ CALCULATE (
     MEDIAN ( fct_fund_metrics[max_drawdown_3y] ),
     KEEPFILTERS ( dim_fund[is_benchmark] = FALSE () ),
     KEEPFILTERS ( fct_fund_metrics[is_metric_eligible] = TRUE () )
+)
+```
+
+### Nifty 50 Worst Fall 3Y
+
+Nifty 50 largest fall from a peak over 3 years.
+
+```dax
+Nifty 50 Worst Fall 3Y =
+CALCULATE (
+    MAX ( fct_fund_metrics[max_drawdown_3y] ),
+    REMOVEFILTERS ( fct_fund_metrics ),
+    dim_fund[scheme_code] = "^NSEI"
 )
 ```
 

@@ -69,6 +69,7 @@ let
         {"scheme_code", type text},
         {"fund_name", type text},
         {"base_fund_name", type text},
+        {"fund_label", type text},
         {"amc_name", type text},
         {"amc_short_name", type text},
         {"asset_group", type text},
@@ -299,7 +300,7 @@ bottom of the window.
 | Table | Rows | Columns |
 |---|---:|---:|
 | `dim_date` | 5,844 | 7 |
-| `dim_fund` | 14,384 | 16 |
+| `dim_fund` | 14,384 | 17 |
 | `dim_investor_demo` | 500 | 7 |
 | `fct_fund_metrics` | 14,384 | 21 |
 | `fct_fund_year` | 13,279 | 4 |

@@ -202,3 +202,20 @@ def short_fund_name(name: str) -> str:
     if short.isupper():
         short = " ".join(w if len(w) <= 3 else w.capitalize() for w in short.split())
     return short
+
+
+def fund_label(name: str, group: str) -> str:
+    """Return a short name for tables that still tells the two plans apart.
+
+    Args:
+        name: Scheme name.
+        group: Output of `plan_group`.
+
+    Returns:
+        The short name, with " (Regular)" added for Regular plans.
+    """
+    short = re.sub(r"\s*\(formerly known as.*$", "", short_fund_name(name), flags=re.IGNORECASE)
+    # Only a trailing "Regular Plan" goes, so "Regular Savings Fund" keeps its name.
+    short = re.sub(r"[\s\-–(]+(regular|direct)(\s+plan)?[\s\-–)]*$", "", short, flags=re.IGNORECASE)
+    short = short_fund_name(short)
+    return f"{short} (Regular)" if group == "Regular" else short
