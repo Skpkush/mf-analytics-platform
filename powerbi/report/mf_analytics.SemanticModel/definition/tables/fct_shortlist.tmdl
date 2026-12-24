@@ -1,0 +1,147 @@
+/// The five shortlisted funds. Columns ending in _756d use 756 trading days, not 3 calendar years.
+table fct_shortlist
+	lineageTag: 1ca6c5aa-56f5-50e7-9d1f-56b6f652d0e3
+
+	column fund_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ff915bca-f4b2-57c8-9e6d-632854dc5842
+		summarizeBy: none
+		sourceColumn: fund_key
+
+		annotation SummarizationSetBy = User
+
+	column as_of_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2b129e37-16a1-5d17-be5b-6ea59c665815
+		summarizeBy: none
+		sourceColumn: as_of_date_key
+
+		annotation SummarizationSetBy = User
+
+	column rank
+		dataType: int64
+		formatString: 0
+		lineageTag: fb1e4b2a-ad82-5d8f-a2f3-2a27bf352046
+		summarizeBy: none
+		sourceColumn: rank
+
+		annotation SummarizationSetBy = User
+
+	column category
+		dataType: string
+		lineageTag: d9de62f9-5ba3-51b8-b9be-d3fa5c52e58c
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = User
+
+	column role
+		dataType: string
+		lineageTag: 5e9f5331-1dab-5112-b722-71071fe4c412
+		summarizeBy: none
+		sourceColumn: role
+
+		annotation SummarizationSetBy = User
+
+	column score
+		dataType: double
+		lineageTag: 489e2b79-1a9d-53f7-8598-2d8667cf0798
+		summarizeBy: none
+		sourceColumn: score
+
+		annotation SummarizationSetBy = User
+
+	column cagr_756d
+		dataType: double
+		lineageTag: efb3fe37-6694-5cf4-a30d-da23998e59e0
+		summarizeBy: none
+		sourceColumn: cagr_756d
+
+		annotation SummarizationSetBy = User
+
+	column volatility_756d
+		dataType: double
+		lineageTag: b4c156af-5025-558a-8173-c1b18452a80c
+		summarizeBy: none
+		sourceColumn: volatility_756d
+
+		annotation SummarizationSetBy = User
+
+	column max_drawdown_756d
+		dataType: double
+		lineageTag: 2065b4b3-169c-544c-b5da-1f9dad103807
+		summarizeBy: none
+		sourceColumn: max_drawdown_756d
+
+		annotation SummarizationSetBy = User
+
+	column beta_756d
+		dataType: double
+		lineageTag: 39e83d31-c69c-5a07-b8a6-3875cf2929df
+		summarizeBy: none
+		sourceColumn: beta_756d
+
+		annotation SummarizationSetBy = User
+
+	column sortino_756d
+		dataType: double
+		lineageTag: f949c7b7-530d-53aa-9470-3cf4f4c97c27
+		summarizeBy: none
+		sourceColumn: sortino_756d
+
+		annotation SummarizationSetBy = User
+
+	column downside_capture
+		dataType: double
+		lineageTag: 581446d2-ef6e-573e-9003-9513a6910d8b
+		summarizeBy: none
+		sourceColumn: downside_capture
+
+		annotation SummarizationSetBy = User
+
+	column consistency
+		dataType: double
+		lineageTag: 1d31aa2a-6132-5526-903b-a0aa5148b58f
+		summarizeBy: none
+		sourceColumn: consistency
+
+		annotation SummarizationSetBy = User
+
+	column weight_test_rate
+		dataType: double
+		lineageTag: c3bcf723-b227-535c-a303-20370e98e258
+		summarizeBy: none
+		sourceColumn: weight_test_rate
+
+		annotation SummarizationSetBy = User
+
+	partition fct_shortlist = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "fct_shortlist.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"fund_key", Int64.Type},
+				        {"as_of_date_key", Int64.Type},
+				        {"rank", Int64.Type},
+				        {"category", type text},
+				        {"role", type text},
+				        {"score", type number},
+				        {"cagr_756d", type number},
+				        {"volatility_756d", type number},
+				        {"max_drawdown_756d", type number},
+				        {"beta_756d", type number},
+				        {"sortino_756d", type number},
+				        {"downside_capture", type number},
+				        {"consistency", type number},
+				        {"weight_test_rate", type number}
+				    })
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

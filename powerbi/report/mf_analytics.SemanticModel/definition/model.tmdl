@@ -1,0 +1,24 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-IN
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["DataFolder","dim_date","dim_fund","dim_investor_demo","fct_fund_metrics","fct_nav_monthly","fct_shortlist","fct_walk_forward","fct_transactions_demo","fct_holdings_demo"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table dim_date
+ref table dim_fund
+ref table dim_investor_demo
+ref table fct_fund_metrics
+ref table fct_nav_monthly
+ref table fct_shortlist
+ref table fct_walk_forward
+ref table fct_transactions_demo
+ref table fct_holdings_demo
+
+ref cultureInfo en-US
+

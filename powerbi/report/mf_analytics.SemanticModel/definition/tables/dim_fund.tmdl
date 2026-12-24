@@ -1,0 +1,135 @@
+/// One row per fund plan, ETF or index.
+table dim_fund
+	lineageTag: 6006ef54-0114-5f15-9e03-b27bf6e1c04a
+
+	column fund_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: db52801a-5786-5687-929c-6716fad975ef
+		summarizeBy: none
+		sourceColumn: fund_key
+
+		annotation SummarizationSetBy = User
+
+	column scheme_code
+		dataType: string
+		lineageTag: c38732b8-afe4-5802-8470-180c8e7a6f9a
+		summarizeBy: none
+		sourceColumn: scheme_code
+
+		annotation SummarizationSetBy = User
+
+	column fund_name
+		dataType: string
+		lineageTag: 5fd73911-e31f-52fb-8df2-3d61c4bc1b01
+		summarizeBy: none
+		sourceColumn: fund_name
+
+		annotation SummarizationSetBy = User
+
+	column base_fund_name
+		dataType: string
+		lineageTag: af9c031d-20de-5b7e-8bba-be844818cc4d
+		summarizeBy: none
+		sourceColumn: base_fund_name
+
+		annotation SummarizationSetBy = User
+
+	column amc_name
+		dataType: string
+		lineageTag: ea1c70d0-9317-5b60-84ce-c90bb3392ec5
+		summarizeBy: none
+		sourceColumn: amc_name
+
+		annotation SummarizationSetBy = User
+
+	column amc_short_name
+		dataType: string
+		lineageTag: 35e3dd60-752f-5056-88d3-7a8be3235788
+		summarizeBy: none
+		sourceColumn: amc_short_name
+
+		annotation SummarizationSetBy = User
+
+	column asset_class
+		dataType: string
+		lineageTag: de323afc-a04f-52da-b649-d75cbf16806f
+		summarizeBy: none
+		sourceColumn: asset_class
+
+		annotation SummarizationSetBy = User
+
+	column sub_category
+		dataType: string
+		lineageTag: c1e8e815-9bef-5c2e-8574-c88a3cc0535c
+		summarizeBy: none
+		sourceColumn: sub_category
+
+		annotation SummarizationSetBy = User
+
+	column plan_type
+		dataType: string
+		lineageTag: 652ee071-de37-5ad9-8ddc-a7fae9753b24
+		summarizeBy: none
+		sourceColumn: plan_type
+
+		annotation SummarizationSetBy = User
+
+	column option_type
+		dataType: string
+		lineageTag: 1cba9f93-565d-565b-9186-0e1d9119eb5c
+		summarizeBy: none
+		sourceColumn: option_type
+
+		annotation SummarizationSetBy = User
+
+	column source
+		dataType: string
+		lineageTag: 6d64de6d-8397-55ff-bef6-f713eb26695f
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = User
+
+	column is_benchmark
+		dataType: boolean
+		lineageTag: 45b9441a-5779-5b72-895f-bb9bb685494d
+		summarizeBy: none
+		sourceColumn: is_benchmark
+
+		annotation SummarizationSetBy = User
+
+	column is_live
+		dataType: boolean
+		lineageTag: a62f6892-029e-5a98-9ce7-6123f57bb61c
+		summarizeBy: none
+		sourceColumn: is_live
+
+		annotation SummarizationSetBy = User
+
+	partition dim_fund = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "dim_fund.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"fund_key", Int64.Type},
+				        {"scheme_code", type text},
+				        {"fund_name", type text},
+				        {"base_fund_name", type text},
+				        {"amc_name", type text},
+				        {"amc_short_name", type text},
+				        {"asset_class", type text},
+				        {"sub_category", type text},
+				        {"plan_type", type text},
+				        {"option_type", type text},
+				        {"source", type text},
+				        {"is_benchmark", type logical},
+				        {"is_live", type logical}
+				    })
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

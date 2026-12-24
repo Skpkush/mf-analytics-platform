@@ -1,0 +1,36 @@
+relationship 417fb77d-28cb-5a2e-8a63-f479f4763eea
+	fromColumn: fct_fund_metrics.fund_key
+	toColumn: dim_fund.fund_key
+
+relationship 97a8d1e8-e557-5e66-827c-4027daa9c3fe
+	fromColumn: fct_nav_monthly.fund_key
+	toColumn: dim_fund.fund_key
+
+relationship 4ad45311-a93c-5dac-91ac-bbcd20afbe22
+	fromColumn: fct_shortlist.fund_key
+	toColumn: dim_fund.fund_key
+
+relationship 0c8b3efd-c31d-5db8-853e-cfeccb84070f
+	fromColumn: fct_transactions_demo.fund_key
+	toColumn: dim_fund.fund_key
+
+relationship f9f58fb5-160d-5b21-ad9c-f534326eb9e4
+	fromColumn: fct_holdings_demo.fund_key
+	toColumn: dim_fund.fund_key
+
+relationship 8733c4e3-5487-565f-a378-666a3ac15694
+	fromColumn: fct_nav_monthly.date_key
+	toColumn: dim_date.date_key
+
+relationship 64622733-c173-5134-ac82-4020deafb7a1
+	fromColumn: fct_transactions_demo.date_key
+	toColumn: dim_date.date_key
+
+relationship a6ab8a68-7983-50b5-9f84-19e6e81d2ff9
+	fromColumn: fct_transactions_demo.investor_key
+	toColumn: dim_investor_demo.investor_key
+
+relationship e5438460-17ea-512f-a2ae-0fcc0cc00fa4
+	fromColumn: fct_holdings_demo.investor_key
+	toColumn: dim_investor_demo.investor_key
+

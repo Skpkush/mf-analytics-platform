@@ -3,8 +3,11 @@
 This is the first step of the Phase 3 rebuild. The new report reads the nine files in `data/marts/`.
 Ignore `dashboard_build_guide.md` here: it describes the old report.
 
-These queries were written from the column names and types in the files. They have not been run in
-Power BI yet, so check each table as you load it.
+**The project already exists:** open `powerbi/report/mf_analytics.pbip`, set `DataFolder` to your own
+`data/marts` folder if it differs, and click **Refresh**. Then check the row counts in section 4.
+Sections 1 to 3 show how to build the same thing by hand.
+
+All nine queries were run in Power BI Desktop 2.153 on 2026-12-23. The row counts matched the files.
 
 ## 1. Create the project
 

@@ -1,0 +1,66 @@
+/// Results of the shortlist test, one row per start date and approach.
+table fct_walk_forward
+	lineageTag: 21facf3f-afe1-5be3-a447-a738fe0aab48
+
+	column window_start
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: a7e448fe-59e1-51ea-94cd-913a59e808ae
+		summarizeBy: none
+		sourceColumn: window_start
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 72e5ac21-ed44-508f-8fbd-54fdd91412fc
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = User
+
+	column approach
+		dataType: string
+		lineageTag: fd442dbf-4b39-520e-859b-9888a89449a9
+		summarizeBy: none
+		sourceColumn: approach
+
+		annotation SummarizationSetBy = User
+
+	column return_1y
+		dataType: double
+		lineageTag: b51c932d-7538-5fa9-90ea-2a9243e6127c
+		summarizeBy: none
+		sourceColumn: return_1y
+
+		annotation SummarizationSetBy = User
+
+	column max_drawdown
+		dataType: double
+		lineageTag: b98f0cc2-4e08-5b67-83f9-807b9317f865
+		summarizeBy: none
+		sourceColumn: max_drawdown
+
+		annotation SummarizationSetBy = User
+
+	partition fct_walk_forward = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "fct_walk_forward.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"window_start", type date},
+				        {"date_key", Int64.Type},
+				        {"approach", type text},
+				        {"return_1y", type number},
+				        {"max_drawdown", type number}
+				    })
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+
