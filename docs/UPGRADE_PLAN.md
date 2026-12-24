@@ -643,7 +643,7 @@ Start only after 5.1 to 5.5 are finished. Skip it if you can't get a trial. It m
 
 1. Check that you can get a Fabric trial. It needs a work or school Microsoft account. Don't enter card details or start paid capacity.
 2. Create one workspace and one Lakehouse.
-3. Upload the nine files from `data/marts/` and load each one as a table.
+3. Upload the ten files from `data/marts/` and load each one as a table.
 4. Build a small semantic model and one report page on those tables.
 5. Save screenshots of the tables, the lineage view and the report, with the date visible.
 

@@ -9,6 +9,15 @@
         "page": "1.3.101"
       },
       "type": "SharedResources"
+    },
+    "customTheme": {
+      "name": "theme_mf_analytics.json",
+      "reportVersionAtImport": {
+        "visual": "1.8.101",
+        "report": "2.0.101",
+        "page": "1.3.101"
+      },
+      "type": "RegisteredResources"
     }
   },
   "resourcePackages": [
@@ -20,6 +29,17 @@
           "name": "CY24SU10",
           "path": "BaseThemes/CY24SU10.json",
           "type": "BaseTheme"
+        }
+      ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "theme_mf_analytics.json",
+          "path": "theme_mf_analytics.json",
+          "type": "CustomTheme"
         }
       ]
     }

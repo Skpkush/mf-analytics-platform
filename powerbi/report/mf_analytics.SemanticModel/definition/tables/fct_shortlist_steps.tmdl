@@ -1,0 +1,48 @@
+/// How many funds were left after each screening step.
+table fct_shortlist_steps
+	lineageTag: 77a023fc-beb8-5644-a203-d49b6344fbf6
+
+	column step_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ad0ac406-81c2-51a8-98b5-7ab229ba4e87
+		summarizeBy: none
+		sourceColumn: step_order
+
+		annotation SummarizationSetBy = User
+
+	column step
+		dataType: string
+		lineageTag: db62295d-2f1f-5f3b-af7c-8c535dc60280
+		summarizeBy: none
+		sourceColumn: step
+		sortByColumn: step_order
+
+		annotation SummarizationSetBy = User
+
+	column funds_left
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d5ab1e06-c4bb-56c3-ac12-306f1beb7b84
+		summarizeBy: none
+		sourceColumn: funds_left
+
+		annotation SummarizationSetBy = User
+
+	partition fct_shortlist_steps = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "fct_shortlist_steps.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"step_order", Int64.Type},
+				        {"step", type text},
+				        {"funds_left", Int64.Type}
+				    })
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

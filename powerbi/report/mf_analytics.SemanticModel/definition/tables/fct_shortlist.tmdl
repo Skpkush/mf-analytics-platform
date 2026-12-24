@@ -31,6 +31,14 @@ table fct_shortlist
 
 		annotation SummarizationSetBy = User
 
+	column fund_label
+		dataType: string
+		lineageTag: 5378a473-5451-5759-af4d-258560ab64d1
+		summarizeBy: none
+		sourceColumn: fund_label
+
+		annotation SummarizationSetBy = User
+
 	column category
 		dataType: string
 		lineageTag: d9de62f9-5ba3-51b8-b9be-d3fa5c52e58c
@@ -49,6 +57,7 @@ table fct_shortlist
 
 	column score
 		dataType: double
+		formatString: 0.0
 		lineageTag: 489e2b79-1a9d-53f7-8598-2d8667cf0798
 		summarizeBy: none
 		sourceColumn: score
@@ -57,6 +66,7 @@ table fct_shortlist
 
 	column cagr_756d
 		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
 		lineageTag: efb3fe37-6694-5cf4-a30d-da23998e59e0
 		summarizeBy: none
 		sourceColumn: cagr_756d
@@ -65,6 +75,7 @@ table fct_shortlist
 
 	column volatility_756d
 		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
 		lineageTag: b4c156af-5025-558a-8173-c1b18452a80c
 		summarizeBy: none
 		sourceColumn: volatility_756d
@@ -73,6 +84,7 @@ table fct_shortlist
 
 	column max_drawdown_756d
 		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
 		lineageTag: 2065b4b3-169c-544c-b5da-1f9dad103807
 		summarizeBy: none
 		sourceColumn: max_drawdown_756d
@@ -81,6 +93,7 @@ table fct_shortlist
 
 	column beta_756d
 		dataType: double
+		formatString: 0.00
 		lineageTag: 39e83d31-c69c-5a07-b8a6-3875cf2929df
 		summarizeBy: none
 		sourceColumn: beta_756d
@@ -89,6 +102,7 @@ table fct_shortlist
 
 	column sortino_756d
 		dataType: double
+		formatString: 0.00
 		lineageTag: f949c7b7-530d-53aa-9470-3cf4f4c97c27
 		summarizeBy: none
 		sourceColumn: sortino_756d
@@ -97,6 +111,7 @@ table fct_shortlist
 
 	column downside_capture
 		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
 		lineageTag: 581446d2-ef6e-573e-9003-9513a6910d8b
 		summarizeBy: none
 		sourceColumn: downside_capture
@@ -105,6 +120,7 @@ table fct_shortlist
 
 	column consistency
 		dataType: double
+		formatString: 0%
 		lineageTag: 1d31aa2a-6132-5526-903b-a0aa5148b58f
 		summarizeBy: none
 		sourceColumn: consistency
@@ -113,6 +129,7 @@ table fct_shortlist
 
 	column weight_test_rate
 		dataType: double
+		formatString: 0%
 		lineageTag: c3bcf723-b227-535c-a303-20370e98e258
 		summarizeBy: none
 		sourceColumn: weight_test_rate
@@ -128,6 +145,7 @@ table fct_shortlist
 				        {"fund_key", Int64.Type},
 				        {"as_of_date_key", Int64.Type},
 				        {"rank", Int64.Type},
+				        {"fund_label", type text},
 				        {"category", type text},
 				        {"role", type text},
 				        {"score", type number},

@@ -29,6 +29,7 @@ UNIQUE_KEYS = {
     "fct_fund_metrics": ["fund_key"],
     "fct_nav_monthly": ["fund_key", "date_key"],
     "fct_shortlist": ["fund_key"],
+    "fct_shortlist_steps": ["step_order"],
     "fct_walk_forward": ["window_start", "approach"],
     "dim_investor_demo": ["investor_key"],
     "fct_transactions_demo": ["transaction_key"],
@@ -114,6 +115,12 @@ def test_dividend_yield_is_a_fund_type_not_a_payout(marts: dict[str, pd.DataFram
     funds = marts["dim_fund"].merge(marts["fct_fund_metrics"], on="fund_key")
     funds = funds[funds["sub_category"] == "Dividend Yield Fund"]
     assert set(funds.loc[funds["is_metric_eligible"], "option_type"]) == {"Growth"}
+
+
+def test_screening_steps_only_get_smaller(marts: dict[str, pd.DataFrame]) -> None:
+    steps = marts["fct_shortlist_steps"].sort_values("step_order")
+    assert steps["funds_left"].is_monotonic_decreasing
+    assert steps["funds_left"].iloc[-1] == len(marts["fct_shortlist"])
 
 
 def test_every_fund_has_one_clear_asset_group(marts: dict[str, pd.DataFrame]) -> None:

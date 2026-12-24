@@ -1,13 +1,13 @@
 # New Power BI report: setup (task 3.1)
 
-This is the first step of the Phase 3 rebuild. The new report reads the nine files in `data/marts/`.
+This is the first step of the Phase 3 rebuild. The new report reads the ten files in `data/marts/`.
 Ignore `dashboard_build_guide.md` here: it describes the old report.
 
 **The project already exists:** open `powerbi/report/mf_analytics.pbip`, set `DataFolder` to your own
 `data/marts` folder if it differs, and click **Refresh**. Then check the row counts in section 4.
 Sections 1 to 3 show how to build the same thing by hand.
 
-All nine queries were run in Power BI Desktop 2.153 on 2026-12-23. The row counts matched the files.
+The queries were run in Power BI Desktop 2.153 on 2026-12-23. The row counts matched the files.
 
 ## 1. Create the project
 
@@ -33,7 +33,7 @@ C:\portfolioprojects\MutualFund\data\marts\
 
 The path is saved in the project, so it will be visible in the public repo.
 
-## 3. Add the nine queries
+## 3. Add the ten queries
 
 For each query below:
 
@@ -159,6 +159,7 @@ let
         {"fund_key", Int64.Type},
         {"as_of_date_key", Int64.Type},
         {"rank", Int64.Type},
+        {"fund_label", type text},
         {"category", type text},
         {"role", type text},
         {"score", type number},
@@ -175,6 +176,20 @@ in
     Typed
 ```
 
+### fct_shortlist_steps
+
+```m
+let
+    Source = Parquet.Document(File.Contents(DataFolder & "fct_shortlist_steps.parquet")),
+    Typed = Table.TransformColumnTypes(Source, {
+        {"step_order", Int64.Type},
+        {"step", type text},
+        {"funds_left", Int64.Type}
+    })
+in
+    Typed
+```
+
 ### fct_walk_forward
 
 ```m
@@ -184,6 +199,7 @@ let
         {"window_start", type date},
         {"date_key", Int64.Type},
         {"approach", type text},
+        {"approach_order", Int64.Type},
         {"return_1y", type number},
         {"max_drawdown", type number}
     })
@@ -238,8 +254,9 @@ bottom of the window.
 | `dim_investor_demo` | 500 | 7 |
 | `fct_fund_metrics` | 14,384 | 21 |
 | `fct_nav_monthly` | 430,418 | 5 |
-| `fct_shortlist` | 5 | 14 |
-| `fct_walk_forward` | 44 | 5 |
+| `fct_shortlist` | 5 | 15 |
+| `fct_shortlist_steps` | 4 | 3 |
+| `fct_walk_forward` | 44 | 6 |
 | `fct_transactions_demo` | 35,280 | 8 |
 | `fct_holdings_demo` | 980 | 5 |
 

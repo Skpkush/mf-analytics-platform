@@ -1,0 +1,238 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
+  "name": "afabc9afa5be51ebbf99",
+  "position": {
+    "x": 840,
+    "y": 376,
+    "z": 6000,
+    "height": 324,
+    "width": 416,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "What to check before using this",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#1B2A41",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "5pt",
+                      "color": "#1B2A41"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Little evidence. ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2A41",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "The test windows overlap, so they add up to about two years.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2A41"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "5pt",
+                      "color": "#1B2A41"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "The limits do most of the work. ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2A41",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Random baskets that passed the same limits fell almost as little.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2A41"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "5pt",
+                      "color": "#1B2A41"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "No crash in this period. ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2A41",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "These funds have not been tested in a fall like 2020.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2A41"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "5pt",
+                      "color": "#1B2A41"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Gold helped. ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2A41",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Two of the five are multi-asset funds.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2A41"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "5pt",
+                      "color": "#1B2A41"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Not in this data: ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2A41",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "costs, fund size, holdings, exit load and tax.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2A41"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "5pt",
+                      "color": "#1B2A41"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Portfolio project using past data. Not investment advice.",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#5B6778"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Limits an advisor should check before using the shortlist.'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

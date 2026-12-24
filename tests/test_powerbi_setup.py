@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
+import pandas as pd
 import pyarrow.parquet as pq
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+REPORT = PROJECT_ROOT / "powerbi" / "report" / "mf_analytics.Report"
 GUIDE = PROJECT_ROOT / "docs" / "powerbi" / "new_report_setup.md"
 MARTS = PROJECT_ROOT / "data" / "marts"
 MODEL = PROJECT_ROOT / "powerbi" / "report" / "mf_analytics.SemanticModel" / "definition"
@@ -61,7 +64,7 @@ def test_relationships_are_one_way_and_match() -> None:
 def test_measures_match_their_document() -> None:
     model = (MODEL / "tables" / "_Measures.tmdl").read_text(encoding="utf-8")
     guide = (GUIDE.parent / "new_measures.md").read_text(encoding="utf-8")
-    pattern = r"\tmeasure '([^']+)' =\n(.*?)\t\tformatString"
+    pattern = r"\tmeasure '([^']+)' =\n(.*?)\t\t(?:formatString|displayFolder)"
     in_model = {
         name: " ".join(body.split())
         for name, body in re.findall(pattern, model, flags=re.DOTALL)
@@ -77,6 +80,61 @@ def test_measures_match_their_document() -> None:
 def test_demo_measures_say_so() -> None:
     model = (MODEL / "tables" / "_Measures.tmdl").read_text(encoding="utf-8")
     for name, body in re.findall(
-        r"\tmeasure '([^']+)' =\n(.*?)\t\tformatString", model, flags=re.DOTALL
+        r"\tmeasure '([^']+)' =\n(.*?)\t\t(?:formatString|displayFolder)", model, flags=re.DOTALL
     ):
         assert ("_demo" in body or "SIP Inflow" in body) == name.endswith("(Demo)")
+
+
+def _fields(node: object) -> set[tuple[str, str]]:
+    """Collect every (table, column or measure) used anywhere in a visual."""
+    found: set[tuple[str, str]] = set()
+    if isinstance(node, dict):
+        for kind in ("Column", "Measure"):
+            field = node.get(kind)
+            if isinstance(field, dict) and "Property" in field:
+                found.add((field["Expression"]["SourceRef"]["Entity"], field["Property"]))
+        for value in node.values():
+            found |= _fields(value)
+    elif isinstance(node, list):
+        for value in node:
+            found |= _fields(value)
+    return found
+
+
+def test_visuals_use_fields_that_exist_and_have_alt_text() -> None:
+    known = set()
+    for path in (MODEL / "tables").glob("*.tmdl"):
+        text = path.read_text(encoding="utf-8")
+        for quoted, plain in re.findall(
+            r"^\t(?:column|measure) (?:'([^']+)'|(\w+))", text, flags=re.MULTILINE
+        ):
+            known.add((path.stem, quoted or plain))
+    visuals = list((REPORT / "definition" / "pages").glob("*/visuals/*/visual.json"))
+    assert visuals
+    for path in visuals:
+        visual = json.loads(path.read_text(encoding="utf-8"))["visual"]
+        assert _fields(visual) <= known
+        assert visual["visualContainerObjects"]["general"][0]["properties"]["altText"]
+
+
+def test_shortlist_page_claims_still_hold() -> None:
+    """The page's titles are fixed text, so check them against the data."""
+    test = pd.read_parquet(MARTS / "fct_walk_forward.parquet").groupby("approach")
+    fall, earned = test["max_drawdown"].mean(), test["return_1y"].mean()
+    ours, peers, random = "This shortlist", "Similar funds", "Random valid baskets"
+    assert fall[ours] > fall[peers]
+    assert abs(earned[ours] - earned[peers]) < 0.005
+    assert abs(fall[ours] - fall[random]) < 0.005
+    steps = pd.read_parquet(MARTS / "fct_shortlist_steps.parquet").set_index("step")["funds_left"]
+    lost = -steps.diff()
+    assert lost.idxmax() == "Passed the risk limits"
+    funds = pd.read_parquet(MARTS / "fct_shortlist.parquet")
+    assert (funds["category"] == "Multi Asset").sum() == 2
+
+
+def test_theme_copies_match() -> None:
+    name = "theme_mf_analytics.json"
+    copy = REPORT / "StaticResources" / "RegisteredResources" / name
+    assert json.loads(copy.read_text(encoding="utf-8")) == json.loads(
+        (PROJECT_ROOT / "powerbi" / name).read_text(encoding="utf-8")
+    )

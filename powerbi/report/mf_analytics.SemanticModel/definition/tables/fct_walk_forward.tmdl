@@ -28,6 +28,17 @@ table fct_walk_forward
 		lineageTag: fd442dbf-4b39-520e-859b-9888a89449a9
 		summarizeBy: none
 		sourceColumn: approach
+		sortByColumn: approach_order
+
+		annotation SummarizationSetBy = User
+
+	column approach_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 67ac967e-4dad-5d3a-b97a-abc658979c6f
+		summarizeBy: none
+		sourceColumn: approach_order
 
 		annotation SummarizationSetBy = User
 
@@ -58,6 +69,7 @@ table fct_walk_forward
 				        {"window_start", type date},
 				        {"date_key", Int64.Type},
 				        {"approach", type text},
+				        {"approach_order", Int64.Type},
 				        {"return_1y", type number},
 				        {"max_drawdown", type number}
 				    })

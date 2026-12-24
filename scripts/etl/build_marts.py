@@ -43,6 +43,7 @@ from scripts.etl.fund_labels import (  # noqa: E402
     base_fund_name,
     plan_option,
     risk_tier,
+    short_fund_name,
     split_category,
 )
 from scripts.etl.synthetic_investors import synthetic_investors  # noqa: E402
@@ -74,6 +75,13 @@ APPROACHES = {
     "peer": "Similar funds",
     "chaser": "Top 5 by last year's return",
     "random": "Random valid baskets",
+}
+# Key in the summary's funnel section -> label shown in the report.
+SCREENING_STEPS = {
+    "direct_growth_schemes": "In suitable categories",
+    "full_3y_history": "With 3 clean years",
+    "passed_risk_gate": "Passed the risk limits",
+    "shortlisted": "Shortlisted",
 }
 
 logger = logging.getLogger("build_marts")
@@ -276,9 +284,26 @@ def build_fct_shortlist(shortlist: pd.DataFrame, summary: dict) -> pd.DataFrame:
     out["as_of_date_key"] = int(summary["as_of"].replace("-", ""))
     out["role"] = out["category"].map(ROLES)
     out["weight_test_rate"] = out["scheme_code"].map(kept)
-    return out[["fund_key", "as_of_date_key", "rank", "category", "role", "score", "cagr_756d",
-                "volatility_756d", "max_drawdown_756d", "beta_756d", "sortino_756d",
+    out["fund_label"] = out["scheme_name"].map(short_fund_name)
+    return out[["fund_key", "as_of_date_key", "rank", "fund_label", "category", "role", "score",
+                "cagr_756d", "volatility_756d", "max_drawdown_756d", "beta_756d", "sortino_756d",
                 "downside_capture", "consistency", "weight_test_rate"]]
+
+
+def build_fct_shortlist_steps(summary: dict) -> pd.DataFrame:
+    """List how many funds were left after each screening step.
+
+    Args:
+        summary: Contents of the shortlist's summary.json.
+
+    Returns:
+        step_order, step and funds_left.
+    """
+    return pd.DataFrame({
+        "step_order": range(1, len(SCREENING_STEPS) + 1),
+        "step": list(SCREENING_STEPS.values()),
+        "funds_left": [summary["funnel"][key] for key in SCREENING_STEPS],
+    })
 
 
 def build_fct_walk_forward(windows: pd.DataFrame) -> pd.DataFrame:
@@ -288,7 +313,7 @@ def build_fct_walk_forward(windows: pd.DataFrame) -> pd.DataFrame:
         windows: Contents of walk_forward.csv.
 
     Returns:
-        window_start, its date_key, approach, return_1y and max_drawdown.
+        window_start, its date_key, approach, approach_order, return_1y and max_drawdown.
     """
     start = pd.to_datetime(windows["formation"])
     parts = [
@@ -296,10 +321,11 @@ def build_fct_walk_forward(windows: pd.DataFrame) -> pd.DataFrame:
             "window_start": start,
             "date_key": date_key(start),
             "approach": label,
+            "approach_order": order,
             "return_1y": windows[f"{column}_return"],
             "max_drawdown": windows[f"{column}_drawdown"],
         })
-        for column, label in APPROACHES.items()
+        for order, (column, label) in enumerate(APPROACHES.items(), start=1)
     ]
     return pd.concat(parts).sort_values("window_start", kind="stable").reset_index(drop=True)
 
@@ -397,6 +423,7 @@ def build_all() -> dict[str, pd.DataFrame]:
         "fct_fund_metrics": build_fct_fund_metrics(navs, funds, latest, benchmark),
         "fct_nav_monthly": build_fct_nav_monthly(navs, dim_fund["scheme_code"], as_of),
         "fct_shortlist": build_fct_shortlist(shortlist, summary),
+        "fct_shortlist_steps": build_fct_shortlist_steps(summary),
         "fct_walk_forward": build_fct_walk_forward(windows),
         **build_demo_tables(transactions, navs, as_of),
     }

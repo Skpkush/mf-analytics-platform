@@ -344,6 +344,26 @@ table _Measures
 		displayFolder: Demo (synthetic)
 		lineageTag: 2a336e9a-78e0-55ec-ade7-85d7c87c6378
 
+	/// Funds left after each screening step. Use it with the step column.
+	measure 'Funds Left' =
+			SUM ( fct_shortlist_steps[funds_left] )
+		formatString: #,0
+		displayFolder: Shortlist test
+		lineageTag: 3b397e37-fa57-5e9d-bef1-bcf6db247799
+
+	/// Date of the latest NAV used for the shortlist, as text for subtitles.
+	measure 'Data As Of' =
+			"Data as of "
+			    & FORMAT (
+			        LOOKUPVALUE (
+			            dim_date[full_date],
+			            dim_date[date_key], MAX ( fct_shortlist[as_of_date_key] )
+			        ),
+			        "d MMM yyyy"
+			    )
+		displayFolder: Shortlist test
+		lineageTag: d2d1f7b7-f0ae-5cb4-92ed-82b7f06a4b6d
+
 	column placeholder
 		dataType: string
 		isHidden

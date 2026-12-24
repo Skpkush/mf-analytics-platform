@@ -17,8 +17,9 @@ The final tables for Power BI, dbt and the app, built by `scripts/etl/build_mart
 | `dim_fund` | scheme, ETF or index | 14,384 | fund_key, scheme_code, fund_name, base_fund_name, amc_name, amc_short_name, asset_group, asset_class, sub_category, plan_type, option_type, source, is_benchmark, is_live |
 | `fct_fund_metrics` | fund, latest date | 14,384 | fund_key, as_of_date_key, return and cagr for 1y/3y/5y, volatility_1y, sharpe, sortino, treynor, beta, alpha, max_drawdown_1y/3y, risk_tier, is_metric_eligible, ineligible_reason, latest_nav, latest_nav_date |
 | `fct_nav_monthly` | fund and month | 430,418 | fund_key, date_key, month_end_date, nav_date, nav_adj |
-| `fct_shortlist` | shortlisted fund | 5 | fund_key, as_of_date_key, rank, category, role, score, five `_756d` metrics, downside_capture, consistency, weight_test_rate |
-| `fct_walk_forward` | test window and approach | 44 | window_start, date_key, approach, return_1y, max_drawdown |
+| `fct_shortlist` | shortlisted fund | 5 | fund_key, as_of_date_key, rank, fund_label, category, role, score, five `_756d` metrics, downside_capture, consistency, weight_test_rate |
+| `fct_shortlist_steps` | screening step | 4 | step_order, step, funds_left |
+| `fct_walk_forward` | test window and approach | 44 | window_start, date_key, approach, approach_order, return_1y, max_drawdown |
 | `dim_investor_demo` | **synthetic** investor | 500 | investor_key, investor_id, segment, age_group, state, risk_profile, is_synthetic |
 | `fct_transactions_demo` | **synthetic** transaction | 35,280 | transaction_key, investor_key, fund_key, date_key, type, amount, units, is_synthetic |
 | `fct_holdings_demo` | **synthetic** investor and fund | 980 | investor_key, fund_key, units_held, aum_inr, is_synthetic |

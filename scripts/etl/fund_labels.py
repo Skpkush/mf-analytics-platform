@@ -124,3 +124,19 @@ def base_fund_name(name: str) -> str:
         The fund's name, e.g. 'HDFC Top 100 Fund'.
     """
     return PLAN_SPLIT.split(name, maxsplit=1)[0].strip().rstrip("-– ").strip()
+
+
+def short_fund_name(name: str) -> str:
+    """Drop the plan and option from a scheme name, and calm all-capital names.
+
+    Args:
+        name: AMFI scheme name.
+
+    Returns:
+        A shorter name for display.
+    """
+    short = re.sub(r"[\s-]+(direct|growth)\b.*$", "", name, flags=re.IGNORECASE).strip()
+    short = re.sub(r"\s+fund$", "", short, flags=re.IGNORECASE)
+    if short.isupper():
+        short = " ".join(w if len(w) <= 3 else w.capitalize() for w in short.split())
+    return short

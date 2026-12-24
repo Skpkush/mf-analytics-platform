@@ -377,6 +377,31 @@ Average Worst Fall (Test) =
 AVERAGE ( fct_walk_forward[max_drawdown] )
 ```
 
+### Funds Left
+
+Funds left after each screening step. Use it with the step column.
+
+```dax
+Funds Left =
+SUM ( fct_shortlist_steps[funds_left] )
+```
+
+### Data As Of
+
+Date of the latest NAV used for the shortlist, as text for subtitles.
+
+```dax
+Data As Of =
+"Data as of "
+    & FORMAT (
+        LOOKUPVALUE (
+            dim_date[full_date],
+            dim_date[date_key], MAX ( fct_shortlist[as_of_date_key] )
+        ),
+        "d MMM yyyy"
+    )
+```
+
 ## Demo (synthetic)
 
 ### SIP Inflow (Demo)

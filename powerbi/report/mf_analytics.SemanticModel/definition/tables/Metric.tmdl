@@ -1,0 +1,54 @@
+/// Lets a reader choose which metric a chart shows.
+table Metric
+	lineageTag: 784cac7f-00e2-5e15-9b71-96a46fc1adac
+
+	column Metric
+		dataType: string
+		lineageTag: 9f0cf7d1-0dd7-53cf-8a38-5e0b57421dac
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Metric Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Metric Fields'
+
+		annotation SummarizationSetBy = User
+
+	column 'Metric Fields'
+		dataType: string
+		isHidden
+		lineageTag: 0eed8733-939b-5d99-885c-a9612fe5d9c8
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Metric Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = User
+
+	column 'Metric Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 90ed765e-7103-5cd0-8492-a2a3270c7d74
+		summarizeBy: none
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = User
+
+	partition Metric = calculated
+		mode: import
+		source =
+				{
+				    ("1Y return", NAMEOF('_Measures'[Median CAGR 1Y]), 0),
+				    ("3Y return a year", NAMEOF('_Measures'[Median CAGR 3Y]), 1),
+				    ("5Y return a year", NAMEOF('_Measures'[Median CAGR 5Y]), 2),
+				    ("Sharpe", NAMEOF('_Measures'[Median Sharpe]), 3),
+				    ("Sortino", NAMEOF('_Measures'[Median Sortino]), 4),
+				    ("Alpha", NAMEOF('_Measures'[Median Alpha]), 5)
+				}
+
