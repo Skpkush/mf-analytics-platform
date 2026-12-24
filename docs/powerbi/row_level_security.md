@@ -37,7 +37,12 @@ These are correct results, not errors:
 
 The open model was queried as `AMC_HDFC` on 24 December 2026, and the results were compared with the same
 figures worked out in Python. All 101 figures matched, and HDFC and the index provider were the only
-houses returned. This tested the data, not the look of the pages.
+houses returned.
+
+It was also checked with **View as** in Power BI Desktop on the same day. The Nifty 50 figures still showed on
+Market Overview, Fund Finder listed only HDFC funds, and the category rank on Fund Detail was blank.
+
+![Market Overview seen as AMC_HDFC](../screenshots/rls_amc_hdfc.png)
 
 To see it in Power BI Desktop:
 
@@ -54,3 +59,4 @@ To see it in Power BI Desktop:
 - **It hides funds, not investors.** The investor list itself is not filtered. That is safe here only because
   every investor is made up. Real client data would need its own rule.
 - **Fixed titles describe the whole market.** They do not change for one fund house.
+  For example, Market Overview says equity funds lagged in 2022, but HDFC's middle equity fund did not.
