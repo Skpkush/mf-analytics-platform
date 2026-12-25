@@ -1,0 +1,226 @@
+/// One row per fund: returns, risk and ratios as decimals (0.1489 is 14.89%).
+table fct_fund_metrics
+	lineageTag: 930d9107-7899-51ce-84e4-f3d12b8240d0
+
+	column fund_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: baa3929a-0c07-53bd-8472-e51e81d46544
+		summarizeBy: none
+		sourceColumn: fund_key
+
+		annotation SummarizationSetBy = User
+
+	column as_of_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4c21ee61-5091-5641-9f44-cee311be76a2
+		summarizeBy: none
+		sourceColumn: as_of_date_key
+
+		annotation SummarizationSetBy = User
+
+	column return_1y
+		dataType: double
+		isHidden
+		lineageTag: 9b72ca5a-d79d-53eb-b5c7-2db9db60f575
+		summarizeBy: none
+		sourceColumn: return_1y
+
+		annotation SummarizationSetBy = User
+
+	column cagr_1y
+		dataType: double
+		isHidden
+		lineageTag: c9daf71f-2889-574c-b779-36f8f6d5c7df
+		summarizeBy: none
+		sourceColumn: cagr_1y
+
+		annotation SummarizationSetBy = User
+
+	column return_3y
+		dataType: double
+		isHidden
+		lineageTag: 204dfd8e-4a6b-5fed-a9d1-4cd9bfc512a5
+		summarizeBy: none
+		sourceColumn: return_3y
+
+		annotation SummarizationSetBy = User
+
+	column cagr_3y
+		dataType: double
+		isHidden
+		lineageTag: 5b3f4a04-a596-5e82-a6d5-3418acafdb93
+		summarizeBy: none
+		sourceColumn: cagr_3y
+
+		annotation SummarizationSetBy = User
+
+	column return_5y
+		dataType: double
+		isHidden
+		lineageTag: 3a53473a-fac3-56ef-a10f-c54b5f93d43e
+		summarizeBy: none
+		sourceColumn: return_5y
+
+		annotation SummarizationSetBy = User
+
+	column cagr_5y
+		dataType: double
+		isHidden
+		lineageTag: 4270359e-9601-5331-b20f-4287ee85d5b5
+		summarizeBy: none
+		sourceColumn: cagr_5y
+
+		annotation SummarizationSetBy = User
+
+	column volatility_1y
+		dataType: double
+		isHidden
+		lineageTag: e90b996f-0737-513c-b21f-6f303a5960df
+		summarizeBy: none
+		sourceColumn: volatility_1y
+
+		annotation SummarizationSetBy = User
+
+	column sharpe
+		dataType: double
+		isHidden
+		lineageTag: d49b8bdc-52e8-5717-83af-c4f261d066b6
+		summarizeBy: none
+		sourceColumn: sharpe
+
+		annotation SummarizationSetBy = User
+
+	column sortino
+		dataType: double
+		isHidden
+		lineageTag: 0ecdffb4-16eb-5924-b571-5fe7d81c5c18
+		summarizeBy: none
+		sourceColumn: sortino
+
+		annotation SummarizationSetBy = User
+
+	column beta
+		dataType: double
+		isHidden
+		lineageTag: a059bcc1-e777-5897-99c2-1edcbb493041
+		summarizeBy: none
+		sourceColumn: beta
+
+		annotation SummarizationSetBy = User
+
+	column alpha
+		dataType: double
+		isHidden
+		lineageTag: 23fc439a-6d27-5acf-b5c7-5a6d53198306
+		summarizeBy: none
+		sourceColumn: alpha
+
+		annotation SummarizationSetBy = User
+
+	column max_drawdown_1y
+		dataType: double
+		isHidden
+		lineageTag: 290cefc4-5565-5af6-b408-ac677152dcc4
+		summarizeBy: none
+		sourceColumn: max_drawdown_1y
+
+		annotation SummarizationSetBy = User
+
+	column max_drawdown_3y
+		dataType: double
+		isHidden
+		lineageTag: cbf0f4f7-954e-5b26-a7bb-12c94eccaf96
+		summarizeBy: none
+		sourceColumn: max_drawdown_3y
+
+		annotation SummarizationSetBy = User
+
+	column ineligible_reason
+		dataType: string
+		lineageTag: ec48a35d-df49-5eb3-8a1c-68ccb0092c94
+		summarizeBy: none
+		sourceColumn: ineligible_reason
+
+		annotation SummarizationSetBy = User
+
+	column is_metric_eligible
+		dataType: boolean
+		lineageTag: 04764109-89df-5c48-a56b-9c4dbab65d3b
+		summarizeBy: none
+		sourceColumn: is_metric_eligible
+
+		annotation SummarizationSetBy = User
+
+	column treynor
+		dataType: double
+		isHidden
+		lineageTag: 8592c139-d618-5efd-8669-29d70ccb7d30
+		summarizeBy: none
+		sourceColumn: treynor
+
+		annotation SummarizationSetBy = User
+
+	column risk_tier
+		dataType: string
+		lineageTag: 22bcfffa-8173-56b4-8ff3-b087d261cb97
+		summarizeBy: none
+		sourceColumn: risk_tier
+
+		annotation SummarizationSetBy = User
+
+	column latest_nav
+		dataType: double
+		lineageTag: 9ce5467a-af75-58ac-a479-36a89ad7f940
+		summarizeBy: none
+		sourceColumn: latest_nav
+
+		annotation SummarizationSetBy = User
+
+	column latest_nav_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: b7e840f6-0366-5152-81a0-489b038c3e8c
+		summarizeBy: none
+		sourceColumn: latest_nav_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition fct_fund_metrics = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "fct_fund_metrics.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"fund_key", Int64.Type},
+				        {"as_of_date_key", Int64.Type},
+				        {"return_1y", type number},
+				        {"cagr_1y", type number},
+				        {"return_3y", type number},
+				        {"cagr_3y", type number},
+				        {"return_5y", type number},
+				        {"cagr_5y", type number},
+				        {"volatility_1y", type number},
+				        {"sharpe", type number},
+				        {"sortino", type number},
+				        {"beta", type number},
+				        {"alpha", type number},
+				        {"max_drawdown_1y", type number},
+				        {"max_drawdown_3y", type number},
+				        {"ineligible_reason", type text},
+				        {"is_metric_eligible", type logical},
+				        {"treynor", type number},
+				        {"risk_tier", type text},
+				        {"latest_nav", type number},
+				        {"latest_nav_date", type date}
+				    })
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

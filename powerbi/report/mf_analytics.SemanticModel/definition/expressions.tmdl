@@ -1,0 +1,6 @@
+/// Folder that holds the parquet files. Change it to your own path. It must end with a backslash.
+expression DataFolder = "C:\portfolioprojects\MutualFund\data\marts\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: a7898d50-d027-5533-ae05-3230ab59de03
+
+	annotation PBI_ResultType = Text
+

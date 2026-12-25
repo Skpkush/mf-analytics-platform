@@ -1,0 +1,6 @@
+/// Demonstration role: HDFC funds only, plus the market indices so Nifty 50 comparisons still work.
+role AMC_HDFC
+	modelPermission: read
+
+	tablePermission dim_fund = [amc_short_name] = "HDFC" || [is_benchmark] = TRUE ()
+

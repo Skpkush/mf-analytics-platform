@@ -160,9 +160,9 @@ def fetch_batch(
     Returns:
         Combined DataFrame with all tickers
     """
-    logger.info(f"=" * 60)
+    logger.info("=" * 60)
     logger.info(f"Fetching {len(tickers)} {label} from {start} to {end}")
-    logger.info(f"=" * 60)
+    logger.info("=" * 60)
 
     all_dfs: List[pd.DataFrame] = []
     success_count = 0
@@ -179,9 +179,9 @@ def fetch_batch(
         else:
             fail_count += 1
 
-    logger.info(f"-" * 60)
+    logger.info("-" * 60)
     logger.info(f"{label} summary: {success_count} success / {fail_count} failed")
-    logger.info(f"-" * 60)
+    logger.info("-" * 60)
 
     if not all_dfs:
         logger.error(f"No data fetched for {label}!")
@@ -206,7 +206,7 @@ def print_summary(df: pd.DataFrame, label: str) -> None:
         logger.warning(f"{label} dataframe is empty")
         return
 
-    logger.info(f"")
+    logger.info("")
     logger.info(f"📊 {label} Summary")
     logger.info(f"   Rows           : {len(df):,}")
     logger.info(f"   Unique tickers : {df['ticker'].nunique()}")

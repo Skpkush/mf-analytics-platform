@@ -1,0 +1,72 @@
+/// Last split-adjusted NAV of each month for each fund.
+table fct_nav_monthly
+	lineageTag: ea0152f8-cb3c-526c-beb8-da5a2a77a58b
+
+	column fund_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2bed8a47-3a4d-5c35-8d61-0c9968f820d4
+		summarizeBy: none
+		sourceColumn: fund_key
+
+		annotation SummarizationSetBy = User
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2cab427d-adf7-5dee-92d6-db297ebd3cb9
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = User
+
+	column month_end_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: cf1624cd-091f-5a8d-b08f-0c5925492b3c
+		summarizeBy: none
+		sourceColumn: month_end_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column nav_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: d398482b-37b9-548a-b2c8-e643ab709fac
+		summarizeBy: none
+		sourceColumn: nav_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column nav_adj
+		dataType: double
+		isHidden
+		lineageTag: a8c01714-0d39-5862-a2e2-07d365ed958f
+		summarizeBy: none
+		sourceColumn: nav_adj
+
+		annotation SummarizationSetBy = User
+
+	partition fct_nav_monthly = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "fct_nav_monthly.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"fund_key", Int64.Type},
+				        {"date_key", Int64.Type},
+				        {"month_end_date", type date},
+				        {"nav_date", type date},
+				        {"nav_adj", type number}
+				    })
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

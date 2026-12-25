@@ -41,6 +41,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from scripts.etl.fund_labels import base_fund_name  # noqa: E402
 from scripts.etl.synthetic_investors import synthetic_investors  # noqa: E402
+
 DATA_PROCESSED = PROJECT_ROOT / "data" / "processed"
 DATA_RAW = PROJECT_ROOT / "data" / "raw"
 LOG_DIR = PROJECT_ROOT / "logs"

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "27bbbee657e05f80bcce",
+  "displayName": "Hover details",
+  "displayOption": "ActualSize",
+  "height": 240,
+  "width": 320,
+  "type": "Tooltip",
+  "visibility": "HiddenInViewMode",
+  "pageBinding": {
+    "name": "2427902dba735ca59189",
+    "type": "Tooltip",
+    "referenceScope": "Default"
+  }
+}

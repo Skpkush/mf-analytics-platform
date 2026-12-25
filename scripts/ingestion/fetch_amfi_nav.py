@@ -23,11 +23,9 @@ Usage:
 
 import argparse
 import logging
-import re
 import sys
 import time
 from datetime import datetime, timedelta
-from io import StringIO
 from pathlib import Path
 from typing import Optional
 
@@ -298,7 +296,7 @@ def fetch_amfi_historical(
                 all_chunks.append(df_chunk)
                 logger.info(f"    {len(df_chunk):,} rows")
             else:
-                logger.warning(f"    Empty chunk")
+                logger.warning("    Empty chunk")
 
             time.sleep(2)
 

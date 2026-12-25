@@ -1,0 +1,98 @@
+/// SYNTHETIC. Made-up transactions for the demo page.
+table fct_transactions_demo
+	lineageTag: aea504a6-661b-58c2-92ea-3171b09b6be4
+
+	column transaction_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7cbf4633-df1d-5fde-b6f0-85265f4619a1
+		summarizeBy: none
+		sourceColumn: transaction_key
+
+		annotation SummarizationSetBy = User
+
+	column investor_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0394d5a2-342e-5a45-80bd-40289dc82bf4
+		summarizeBy: none
+		sourceColumn: investor_key
+
+		annotation SummarizationSetBy = User
+
+	column fund_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 568e750a-4c93-5d69-87ec-ebc8bf4a15a0
+		summarizeBy: none
+		sourceColumn: fund_key
+
+		annotation SummarizationSetBy = User
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 90531cce-7284-51b0-8e12-14bd3e7f9012
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = User
+
+	column type
+		dataType: string
+		lineageTag: adefe321-8062-5046-a5f1-ab0e0c5777a3
+		summarizeBy: none
+		sourceColumn: type
+
+		annotation SummarizationSetBy = User
+
+	column amount
+		dataType: double
+		isHidden
+		lineageTag: 2d931906-bf26-5dca-ad4f-d519a630d175
+		summarizeBy: none
+		sourceColumn: amount
+
+		annotation SummarizationSetBy = User
+
+	column units
+		dataType: double
+		isHidden
+		lineageTag: 7e8e8a83-ae74-56be-9581-78a11b710a7d
+		summarizeBy: none
+		sourceColumn: units
+
+		annotation SummarizationSetBy = User
+
+	column is_synthetic
+		dataType: boolean
+		lineageTag: d1243fcf-dc2f-5a7b-b56e-24dd8907fa93
+		summarizeBy: none
+		sourceColumn: is_synthetic
+
+		annotation SummarizationSetBy = User
+
+	partition fct_transactions_demo = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "fct_transactions_demo.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"transaction_key", Int64.Type},
+				        {"investor_key", Int64.Type},
+				        {"fund_key", Int64.Type},
+				        {"date_key", Int64.Type},
+				        {"type", type text},
+				        {"amount", type number},
+				        {"units", type number},
+				        {"is_synthetic", type logical}
+				    })
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

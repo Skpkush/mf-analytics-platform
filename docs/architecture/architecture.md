@@ -30,7 +30,7 @@ graph TB
     end
 
     subgraph "Presentation Layer"
-        PBI[Power BI Dashboard<br/>4 Pages]
+        PBI[Power BI Report<br/>9 Pages]
         ST[Streamlit App<br/>Client-Facing]
     end
 
@@ -116,10 +116,11 @@ All fetches were run by hand. Nothing refreshes daily.
 - **Band:** 80%
 
 ### 10. BI Layer (Power BI)
-- **Mode:** Import mode. The source database is gone, so the data can't be refreshed.
-- **Pages:** 4 (Executive, Performance, Investor, Risk)
-- **Measures:** 37 DAX measures
-- **Distribution:** PBIX file in this repo
+- **Mode:** Import mode, from the parquet files in `data/marts/`. To refresh, set the `DataFolder` parameter to that folder.
+- **Pages:** 9 (Summary, Market Overview, Sector Analysis, Fund Finder, Risk, Cost, Advisor Shortlist, Fund Detail, Investor Demo), plus a hover card
+- **Measures:** 67 DAX measures
+- **Security:** the `AMC_HDFC` role limits a fund house to its own funds
+- **Distribution:** PBIX file and PBIP text files in this repo
 
 ### 11. Application Layer (Streamlit)
 - **Framework:** Streamlit 1.58
@@ -137,7 +138,7 @@ All fetches were run by hand. Nothing refreshes daily.
 1. Python scripts fetched AMFI and Yahoo Finance data into `data/raw/`.
 2. Python cleaned it and loaded the star schema, first in PostgreSQL and then in Azure SQL.
 3. Python calculated the metrics.
-4. Power BI imported the results, and the Streamlit app reads a snapshot of them.
+4. Power BI and the Streamlit app both read the final tables in `data/marts/`.
 
 **Intended daily schedule (designed, never ran):** ingestion at 05:00 IST, Blob upload at 05:30, ADF copy at 06:00, fact loads at 06:15, metrics at 07:00 and report refresh at 07:30.
 
@@ -171,7 +172,6 @@ All fetches were run by hand. Nothing refreshes daily.
 
 - Monte Carlo simulation for portfolio risk
 - Efficient Frontier optimization
-- Row-Level Security in Power BI
 - Investor churn ML model
 - Real-time NAV streaming via Event Hubs
 - Mobile app (React Native + same SQL backend)

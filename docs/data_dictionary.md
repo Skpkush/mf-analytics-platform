@@ -14,11 +14,15 @@ The final tables for Power BI, dbt and the app, built by `scripts/etl/build_mart
 | File | One row per | Rows | Columns |
 |---|---|---:|---|
 | `dim_date` | day, 2015 to 2030 | 5,844 | date_key, full_date, month_start, month_label, year, financial_year, financial_quarter |
-| `dim_fund` | scheme, ETF or index | 14,384 | fund_key, scheme_code, fund_name, base_fund_name, amc_name, amc_short_name, asset_class, sub_category, plan_type, option_type, source, is_benchmark, is_live |
+| `dim_fund` | scheme, ETF or index | 14,384 | fund_key, scheme_code, fund_name, base_fund_name, fund_label, amc_name, amc_short_name, asset_group, asset_class, sub_category, sector, plan_type, plan_group, option_type, source, is_benchmark, is_live |
 | `fct_fund_metrics` | fund, latest date | 14,384 | fund_key, as_of_date_key, return and cagr for 1y/3y/5y, volatility_1y, sharpe, sortino, treynor, beta, alpha, max_drawdown_1y/3y, risk_tier, is_metric_eligible, ineligible_reason, latest_nav, latest_nav_date |
+| `fct_fund_year` | fund and calendar year | 13,279 | fund_key, year, year_label, year_return |
+| `fct_market_months` | fund | 2,478 | fund_key, months_rising, months_falling, return_rising, return_falling |
+| `fct_plan_gap` | Direct and Regular pair | 1,332 | fund_key, regular_fund_key, gap_1y, gap_3y, gap_5y |
 | `fct_nav_monthly` | fund and month | 430,418 | fund_key, date_key, month_end_date, nav_date, nav_adj |
-| `fct_shortlist` | shortlisted fund | 5 | fund_key, as_of_date_key, rank, category, role, score, five `_756d` metrics, downside_capture, consistency, weight_test_rate |
-| `fct_walk_forward` | test window and approach | 44 | window_start, date_key, approach, return_1y, max_drawdown |
+| `fct_shortlist` | shortlisted fund | 5 | fund_key, as_of_date_key, rank, fund_label, category, role, score, five `_756d` metrics, downside_capture, consistency, weight_test_rate |
+| `fct_shortlist_steps` | screening step | 4 | step_order, step, funds_left |
+| `fct_walk_forward` | test window and approach | 44 | window_start, date_key, approach, approach_order, return_1y, max_drawdown |
 | `dim_investor_demo` | **synthetic** investor | 500 | investor_key, investor_id, segment, age_group, state, risk_profile, is_synthetic |
 | `fct_transactions_demo` | **synthetic** transaction | 35,280 | transaction_key, investor_key, fund_key, date_key, type, amount, units, is_synthetic |
 | `fct_holdings_demo` | **synthetic** investor and fund | 980 | investor_key, fund_key, units_held, aum_inr, is_synthetic |
@@ -26,6 +30,7 @@ The final tables for Power BI, dbt and the app, built by `scripts/etl/build_mart
 **Good to know**
 
 - **Units:** returns, volatility, drawdown, alpha and Treynor are decimals, so 0.1489 is 14.89%. The app converts them to percentages for display.
+- **`asset_group`** puts every fund in one of eight clear groups. Use it instead of `asset_class`, where AMFI's old and new names overlap.
 - **`fund_key`** is the AMFI code. For a Yahoo ticker it is a fixed number made from the ticker's text, always above 1,000,000,000.
 - **Averages:** filter on `is_metric_eligible`. It leaves out closed funds, IDCW plans, funds with too few NAVs, and Yahoo prices. `ineligible_reason` says which.
 - **ETFs that appear twice:** some, such as Gold BeES, have an AMFI NAV (`source` = amfi) and a Yahoo market price (`source` = yahoo_etf). Only the AMFI row can be eligible.

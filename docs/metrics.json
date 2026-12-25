@@ -21,17 +21,17 @@
   "build": {
     "dim_tables": 5,
     "fact_tables": 4,
-    "dax_measures": 37,
-    "powerbi_pages": 4,
+    "dax_measures": 67,
+    "powerbi_pages": 9,
     "streamlit_pages": 7
   },
   "synthetic_investor_data": {
     "investors": 500,
     "transactions": 35280
   },
-  "powerbi_snapshot": {
-    "funds": 4961,
-    "amcs": 52
+  "powerbi_report": {
+    "funds": 3287,
+    "amcs": 45
   },
   "moderate_risk_shortlist": {
     "as_of": "2026-05-27",

@@ -1,0 +1,67 @@
+/// SYNTHETIC. Made-up holdings for the demo page.
+table fct_holdings_demo
+	lineageTag: bcbce5ec-3310-5d79-9c2f-d6b837cf18f6
+
+	column investor_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 70829211-8539-5fbb-a845-367295419da9
+		summarizeBy: none
+		sourceColumn: investor_key
+
+		annotation SummarizationSetBy = User
+
+	column fund_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e8d9acb5-02be-5cbc-ae3b-ce938a04e0a4
+		summarizeBy: none
+		sourceColumn: fund_key
+
+		annotation SummarizationSetBy = User
+
+	column units_held
+		dataType: double
+		isHidden
+		lineageTag: 24706a85-e973-5071-b45a-195c198d9c9d
+		summarizeBy: none
+		sourceColumn: units_held
+
+		annotation SummarizationSetBy = User
+
+	column aum_inr
+		dataType: double
+		isHidden
+		lineageTag: 6b9cf2c8-e7c0-58c3-9670-9a68d28bbd7f
+		summarizeBy: none
+		sourceColumn: aum_inr
+
+		annotation SummarizationSetBy = User
+
+	column is_synthetic
+		dataType: boolean
+		lineageTag: be9ef4a4-666d-509d-ad99-44ee3d65be4b
+		summarizeBy: none
+		sourceColumn: is_synthetic
+
+		annotation SummarizationSetBy = User
+
+	partition fct_holdings_demo = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "fct_holdings_demo.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"investor_key", Int64.Type},
+				        {"fund_key", Int64.Type},
+				        {"units_held", type number},
+				        {"aum_inr", type number},
+				        {"is_synthetic", type logical}
+				    })
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

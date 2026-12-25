@@ -28,11 +28,9 @@ import logging
 import sys
 from datetime import datetime
 from pathlib import Path
-from typing import Optional
 
 import numpy as np
 import pandas as pd
-
 from data_quality import generate_quality_report, log_quality_report
 
 # ----------------------------------------------------------------

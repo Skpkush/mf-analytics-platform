@@ -44,6 +44,9 @@ logs/
 *.tmp
 powerbi/_*_stage/
 powerbi/mf_analytics_dashboard_p[123].pbix
+# Local data cache and settings of Power BI projects (.pbip)
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
 
 # OS
 .DS_Store

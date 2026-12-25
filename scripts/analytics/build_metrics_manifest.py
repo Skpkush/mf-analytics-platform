@@ -41,18 +41,18 @@ SNAPSHOT_FILE = latest_file(DATA_RAW, "amfi_nav_current_*.parquet")
 HISTORY_FILE = latest_file(DATA_RAW, "amfi_nav_history_*.parquet")
 YAHOO_FILE = PROJECT_ROOT / "data" / "app" / "nav_series.parquet"
 TRANSACTIONS_FILE = latest_file(DATA_PROCESSED, "transactions_clean_*.parquet")
-DAX_FILE = PROJECT_ROOT / "docs" / "powerbi" / "dax_measures.md"
+REPORT_DIR = PROJECT_ROOT / "powerbi" / "report"
+REPORT_PAGES_DIR = REPORT_DIR / "mf_analytics.Report" / "definition" / "pages"
+MEASURES_FILE = (
+    REPORT_DIR / "mf_analytics.SemanticModel" / "definition" / "tables" / "_Measures.tmdl"
+)
+MARTS_DIR = PROJECT_ROOT / "data" / "marts"
 DDL_DIR = PROJECT_ROOT / "scripts" / "sql" / "ddl"
 PAGES_DIR = PROJECT_ROOT / "streamlit" / "views"
 
 ETF_SOURCE = "yahoo_etf"
 BENCHMARK_SOURCE = "yahoo_benchmark"
-POWERBI_PAGES = 4
-
-# Read from the published .pbix screenshots. The Azure SQL table behind them
-# is gone, so these two cannot be recomputed from the repo.
-DASHBOARD_FUNDS = 4961
-DASHBOARD_AMCS = 52
+HIDDEN_PAGE = "HiddenInViewMode"
 
 README_START = "<!-- metrics:start -->"
 README_END = "<!-- metrics:end -->"
@@ -104,6 +104,29 @@ def nav_counts() -> dict[str, object]:
     }
 
 
+def powerbi_pages() -> int:
+    """Count the pages a reader can open, leaving out the hidden hover card."""
+    pages = [json.loads(p.read_text("utf-8")) for p in REPORT_PAGES_DIR.glob("*/page.json")]
+    return sum(page.get("visibility") != HIDDEN_PAGE for page in pages)
+
+
+def powerbi_fund_counts() -> dict[str, int]:
+    """Count the funds the Power BI report covers, across Direct, Regular and ETF.
+
+    Returns:
+        Funds that pass the data checks, and their fund houses.
+    """
+    labels = pd.read_parquet(
+        MARTS_DIR / "dim_fund.parquet", columns=["fund_key", "amc_short_name", "is_benchmark"]
+    )
+    metrics = pd.read_parquet(
+        MARTS_DIR / "fct_fund_metrics.parquet", columns=["fund_key", "is_metric_eligible"]
+    )
+    funds = metrics.merge(labels, on="fund_key")
+    funds = funds[funds["is_metric_eligible"] & ~funds["is_benchmark"]]
+    return {"funds": int(len(funds)), "amcs": int(funds["amc_short_name"].nunique())}
+
+
 def build_counts() -> dict[str, int]:
     """Count what was built, directly from repo files.
 
@@ -111,12 +134,12 @@ def build_counts() -> dict[str, int]:
         Star-schema, DAX, dashboard and app page counts.
     """
     ddl = [path.name for path in DDL_DIR.glob("*.sql")]
-    dax_text = DAX_FILE.read_text(encoding="utf-8")
+    model_text = MEASURES_FILE.read_text(encoding="utf-8")
     return {
         "dim_tables": sum("_dim_" in name for name in ddl),
         "fact_tables": sum("_fact_" in name for name in ddl),
-        "dax_measures": len(re.findall(r"^### \[", dax_text, flags=re.MULTILINE)),
-        "powerbi_pages": POWERBI_PAGES,
+        "dax_measures": len(re.findall(r"^\tmeasure ", model_text, flags=re.MULTILINE)),
+        "powerbi_pages": powerbi_pages(),
         "streamlit_pages": len(list(PAGES_DIR.glob("*.py"))) + 1,
     }
 
@@ -145,7 +168,7 @@ def build_manifest() -> dict[str, object]:
         "app_time_series_tickers": 16,
         "build": build_counts(),
         "synthetic_investor_data": demo_data_counts(),
-        "powerbi_snapshot": {"funds": DASHBOARD_FUNDS, "amcs": DASHBOARD_AMCS},
+        "powerbi_report": powerbi_fund_counts(),
         "moderate_risk_shortlist": shortlist,
         "trend_backtest": backtest,
     }
@@ -161,7 +184,7 @@ def render_readme_block(m: dict[str, object]) -> str:
         Markdown table without the marker comments.
     """
     uni, nav, build, demo = m["universe"], m["nav"], m["build"], m["synthetic_investor_data"]
-    snap = m["powerbi_snapshot"]
+    report = m["powerbi_report"]
     bt = m["trend_backtest"]["horizons"]["90d"]
     sl = m["moderate_risk_shortlist"]
     wf = sl["walk_forward"]
@@ -178,14 +201,14 @@ def render_readme_block(m: dict[str, object]) -> str:
         ("Star schema", f"{build['dim_tables']} dimension + {build['fact_tables']} fact tables",
          f"`Dim_Fund` holds {uni['dim_fund_rows']:,} rows: listed schemes + ETFs + indices"),
         ("Power BI", f"{build['powerbi_pages']} pages, {build['dax_measures']} DAX measures",
-         f"Screenshots show {snap['funds']:,} funds / {snap['amcs']} AMCs, the set with metrics when it was built"),
+         f"{report['funds']:,} funds from {report['amcs']} fund houses that pass the data checks"),
         ("Streamlit app", f"{build['streamlit_pages']} pages", "Runs from a repo snapshot, no database needed"),
         ("Moderate-risk shortlist", f"{funnel['direct_growth_schemes']} → {funnel['passed_risk_gate']} → {funnel['shortlisted']} funds",
          f"Average drawdown {wf['shortlist_drawdown_pct']}% vs {wf['peer_drawdown_pct']}% for peers, {wf['windows']} test windows"),
         ("Trend model check", f"{bt['mape_prophet']}% vs {bt['mape_no_change']}% error at 90 days",
          f"Prophet vs a no-change baseline; {bt['band_coverage_pct']}% coverage from its 80% band"),
         ("Investor data", f"{demo['investors']} investors, {demo['transactions']:,} transactions",
-         "**Synthetic**, used for the Investor Analytics demo page only"),
+         "**Synthetic**, used for the Investor Demo page only"),
     ]
     lines = ["| Metric | Value | Basis |", "|---|---|---|"]
     lines += [f"| **{name}** | {value} | {basis} |" for name, value, basis in rows]

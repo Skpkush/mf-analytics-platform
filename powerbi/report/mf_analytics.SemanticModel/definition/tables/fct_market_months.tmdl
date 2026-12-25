@@ -1,0 +1,67 @@
+/// Each fund's average monthly return in months when the Nifty 50 rose and fell.
+table fct_market_months
+	lineageTag: bc9e3f4b-8eb2-5a22-8bae-f661f1acd464
+
+	column fund_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: fb56dffa-ca5b-58ec-9817-93c87f8202ba
+		summarizeBy: none
+		sourceColumn: fund_key
+
+		annotation SummarizationSetBy = User
+
+	column months_rising
+		dataType: int64
+		formatString: 0
+		lineageTag: 1dfc3368-4959-5d57-bd42-8a94de2884f0
+		summarizeBy: none
+		sourceColumn: months_rising
+
+		annotation SummarizationSetBy = User
+
+	column months_falling
+		dataType: int64
+		formatString: 0
+		lineageTag: de51bbb6-1c93-5b6f-92af-e2b3231dcf3e
+		summarizeBy: none
+		sourceColumn: months_falling
+
+		annotation SummarizationSetBy = User
+
+	column return_rising
+		dataType: double
+		isHidden
+		lineageTag: 5932d5a3-6da8-52ef-810f-c5880b0ec2bb
+		summarizeBy: none
+		sourceColumn: return_rising
+
+		annotation SummarizationSetBy = User
+
+	column return_falling
+		dataType: double
+		isHidden
+		lineageTag: abaff64b-04e9-5095-bf64-2142f4313335
+		summarizeBy: none
+		sourceColumn: return_falling
+
+		annotation SummarizationSetBy = User
+
+	partition fct_market_months = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "fct_market_months.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"fund_key", Int64.Type},
+				        {"months_rising", Int64.Type},
+				        {"months_falling", Int64.Type},
+				        {"return_rising", type number},
+				        {"return_falling", type number}
+				    })
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

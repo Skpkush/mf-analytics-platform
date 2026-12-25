@@ -1,0 +1,81 @@
+/// SYNTHETIC. Made-up investors for the demo page. No real people.
+table dim_investor_demo
+	lineageTag: c5f8d2bc-1c24-537e-af81-fceb8339fd58
+
+	column investor_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3e65b981-e41b-5439-ba0d-a2e756750949
+		summarizeBy: none
+		sourceColumn: investor_key
+
+		annotation SummarizationSetBy = User
+
+	column investor_id
+		dataType: string
+		lineageTag: 64c5d201-88c4-52fc-afbf-bbea1fed70e2
+		summarizeBy: none
+		sourceColumn: investor_id
+
+		annotation SummarizationSetBy = User
+
+	column segment
+		dataType: string
+		lineageTag: 821ae8a1-fe6c-5eb4-967c-9b671512f43f
+		summarizeBy: none
+		sourceColumn: segment
+
+		annotation SummarizationSetBy = User
+
+	column age_group
+		dataType: string
+		lineageTag: 52b198f8-3eb4-59d4-9752-43e2e3679203
+		summarizeBy: none
+		sourceColumn: age_group
+
+		annotation SummarizationSetBy = User
+
+	column state
+		dataType: string
+		lineageTag: ee53f2f8-48ff-5ef2-9cfb-e65a08648772
+		summarizeBy: none
+		sourceColumn: state
+
+		annotation SummarizationSetBy = User
+
+	column risk_profile
+		dataType: string
+		lineageTag: 73536745-c906-53f0-9e81-5eeeb870d2dc
+		summarizeBy: none
+		sourceColumn: risk_profile
+
+		annotation SummarizationSetBy = User
+
+	column is_synthetic
+		dataType: boolean
+		lineageTag: a50481a4-ce15-50ab-88b0-45532f0ced39
+		summarizeBy: none
+		sourceColumn: is_synthetic
+
+		annotation SummarizationSetBy = User
+
+	partition dim_investor_demo = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "dim_investor_demo.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"investor_key", Int64.Type},
+				        {"investor_id", type text},
+				        {"segment", type text},
+				        {"age_group", type text},
+				        {"state", type text},
+				        {"risk_profile", type text},
+				        {"is_synthetic", type logical}
+				    })
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

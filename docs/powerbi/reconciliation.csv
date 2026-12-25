@@ -1,0 +1,73 @@
+﻿page,choice,card,sql_value,powerbi_value
+Summary,No filter on this page,"Equity funds that beat the Nifty, 5Y",96%,96%
+Summary,No filter on this page,"Extra return a year, Direct equity, 3Y",1.29%,1.29%
+Summary,No filter on this page,"Healthcare funds, 3Y return a year",25.1%,25.1%
+Summary,No filter on this page,"Technology funds, 3Y return a year",1.7%,1.7%
+Market Overview,As opened (Direct and ETF),Funds counted,"1,746","1,746"
+Market Overview,As opened (Direct and ETF),"Nifty 50, 5Y return a year",9.0%,9.0%
+Market Overview,As opened (Direct and ETF),"Middle equity fund, 5Y return a year",14.8%,14.8%
+Market Overview,As opened (Direct and ETF),Equity funds that beat it over 5Y,96%,96%
+Market Overview,Direct only,Funds counted,"1,493","1,493"
+Market Overview,Direct only,"Nifty 50, 5Y return a year",9.0%,9.0%
+Market Overview,Direct only,"Middle equity fund, 5Y return a year",14.8%,14.8%
+Market Overview,Direct only,Equity funds that beat it over 5Y,96%,96%
+Market Overview,Regular only,Funds counted,"1,541","1,541"
+Market Overview,Regular only,"Nifty 50, 5Y return a year",9.0%,9.0%
+Market Overview,Regular only,"Middle equity fund, 5Y return a year",13.6%,13.6%
+Market Overview,Regular only,Equity funds that beat it over 5Y,92%,92%
+Market Overview,All three plans,Funds counted,"3,287","3,287"
+Market Overview,All three plans,"Nifty 50, 5Y return a year",9.0%,9.0%
+Market Overview,All three plans,"Middle equity fund, 5Y return a year",14.2%,14.2%
+Market Overview,All three plans,Equity funds that beat it over 5Y,94%,94%
+Risk,As opened (Direct and ETF),"Middle equity fund, worst fall",-19.4%,-19.4%
+Risk,As opened (Direct and ETF),"Middle hybrid fund, worst fall",-7.8%,-7.8%
+Risk,As opened (Direct and ETF),"Nifty 50, worst fall",-15.8%,-15.8%
+Risk,As opened (Direct and ETF),Equity funds that fell further,91%,91%
+Risk,Direct only,"Middle equity fund, worst fall",-19.4%,-19.4%
+Risk,Direct only,"Middle hybrid fund, worst fall",-7.8%,-7.8%
+Risk,Direct only,"Nifty 50, worst fall",-15.8%,-15.8%
+Risk,Direct only,Equity funds that fell further,91%,91%
+Risk,Regular only,"Middle equity fund, worst fall",-19.9%,-19.9%
+Risk,Regular only,"Middle hybrid fund, worst fall",-8.2%,-8.2%
+Risk,Regular only,"Nifty 50, worst fall",-15.8%,-15.8%
+Risk,Regular only,Equity funds that fell further,93%,93%
+Risk,All three plans,"Middle equity fund, worst fall",-19.6%,-19.6%
+Risk,All three plans,"Middle hybrid fund, worst fall",-8.1%,-8.1%
+Risk,All three plans,"Nifty 50, worst fall",-15.8%,-15.8%
+Risk,All three plans,Equity funds that fell further,92%,92%
+Cost,As opened (Equity),"Extra a year from Direct, 3Y",1.29%,1.29%
+Cost,As opened (Equity),"Extra a year from Direct, 5Y",1.24%,1.24%
+Cost,As opened (Equity),Extra on ₹1 lakh after 5 years,"10,480","₹10,480"
+Cost,As opened (Equity),"Fund pairs compared, 3Y",337,337
+Cost,Debt,"Extra a year from Direct, 3Y",0.36%,0.36%
+Cost,Debt,"Extra a year from Direct, 5Y",0.44%,0.44%
+Cost,Debt,Extra on ₹1 lakh after 5 years,"2,762","₹2,762"
+Cost,Debt,"Fund pairs compared, 3Y",304,304
+Cost,Hybrid,"Extra a year from Direct, 3Y",1.19%,1.19%
+Cost,Hybrid,"Extra a year from Direct, 5Y",1.09%,1.09%
+Cost,Hybrid,Extra on ₹1 lakh after 5 years,"7,894","₹7,894"
+Cost,Hybrid,"Fund pairs compared, 3Y",116,116
+Cost,All asset groups,"Extra a year from Direct, 3Y",0.78%,0.78%
+Cost,All asset groups,"Extra a year from Direct, 5Y",0.87%,0.87%
+Cost,All asset groups,Extra on ₹1 lakh after 5 years,"6,428","₹6,428"
+Cost,All asset groups,"Fund pairs compared, 3Y","1,011","1,011"
+Fund Detail,Parag Parikh Conservative Hybrid,3Y return a year,10.3%,10.3%
+Fund Detail,Parag Parikh Conservative Hybrid,Worst fall in 3 years,-2.2%,-2.2%
+Fund Detail,Parag Parikh Conservative Hybrid,"Volatility, last year",2.5%,2.5%
+Fund Detail,Parag Parikh Conservative Hybrid,Sharpe rank in its category,8 of 17,8 of 17
+Fund Detail,HDFC Mid Cap,3Y return a year,23.6%,23.6%
+Fund Detail,HDFC Mid Cap,Worst fall in 3 years,-16.8%,-16.8%
+Fund Detail,HDFC Mid Cap,"Volatility, last year",13.7%,13.7%
+Fund Detail,HDFC Mid Cap,Sharpe rank in its category,20 of 30,20 of 30
+Fund Detail,Aditya Birla Sun Life BSE Sensex ETF,3Y return a year,7.9%,7.9%
+Fund Detail,Aditya Birla Sun Life BSE Sensex ETF,Worst fall in 3 years,-16.0%,-16.0%
+Fund Detail,Aditya Birla Sun Life BSE Sensex ETF,"Volatility, last year",12.9%,12.9%
+Fund Detail,Aditya Birla Sun Life BSE Sensex ETF,Sharpe rank in its category,179 of 222,179 of 222
+Fund Detail,Samco Active Momentum,3Y return a year,blank,blank
+Fund Detail,Samco Active Momentum,Worst fall in 3 years,blank,blank
+Fund Detail,Samco Active Momentum,"Volatility, last year",13.6%,13.6%
+Fund Detail,Samco Active Momentum,Sharpe rank in its category,120 of 210,120 of 210
+Investor Demo,No filter on this page,Investors (synthetic),500,500
+Investor Demo,No filter on this page,Money held (synthetic),"240,464,098","₹24,04,64,098"
+Investor Demo,No filter on this page,Average holding (synthetic),"480,928","₹4,80,928"
+Investor Demo,No filter on this page,"SIP growth, 2025 (synthetic)",0.6%,+0.6%

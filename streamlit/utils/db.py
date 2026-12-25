@@ -29,10 +29,11 @@ import os
 from pathlib import Path
 
 import pandas as pd
-import streamlit as st
 from dotenv import load_dotenv
 from sqlalchemy import URL, bindparam, create_engine, text
 from sqlalchemy.engine import Engine
+
+import streamlit as st
 
 from . import snapshot
 

@@ -12,10 +12,18 @@ import pytest
 from scripts.etl.build_marts import (
     APPROACHES,
     build_dim_date,
+    build_fct_fund_year,
+    build_fct_market_months,
     build_fct_nav_monthly,
     fund_key,
 )
-from scripts.etl.fund_labels import base_fund_name
+from scripts.etl.fund_labels import (
+    asset_group,
+    base_fund_name,
+    plan_group,
+    plan_option,
+    sector,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "streamlit"))
@@ -27,8 +35,12 @@ UNIQUE_KEYS = {
     "dim_date": ["date_key"],
     "dim_fund": ["fund_key"],
     "fct_fund_metrics": ["fund_key"],
+    "fct_fund_year": ["fund_key", "year"],
+    "fct_market_months": ["fund_key"],
+    "fct_plan_gap": ["fund_key"],
     "fct_nav_monthly": ["fund_key", "date_key"],
     "fct_shortlist": ["fund_key"],
+    "fct_shortlist_steps": ["step_order"],
     "fct_walk_forward": ["window_start", "approach"],
     "dim_investor_demo": ["investor_key"],
     "fct_transactions_demo": ["transaction_key"],
@@ -104,6 +116,112 @@ def test_monthly_nav_keeps_the_last_nav_of_each_month() -> None:
 def test_base_name_drops_plan_and_option() -> None:
     assert base_fund_name("HDFC Top 100 Fund - Direct Plan - Growth Option") == "HDFC Top 100 Fund"
     assert base_fund_name("Nifty 50") == "Nifty 50"
+
+
+def test_dividend_yield_is_a_fund_type_not_a_payout(marts: dict[str, pd.DataFrame]) -> None:
+    assert plan_option("HDFC Dividend Yield Fund - Growth Plan") == ("Regular", "Growth")
+    assert plan_option("HDFC Dividend Yield Fund - IDCW Plan") == ("Regular", "IDCW")
+    assert plan_option("Some Fund - Direct Plan - Dividend Payout") == ("Direct", "IDCW")
+    assert base_fund_name("UTI-Dividend Yield Fund.-Growth") == "UTI-Dividend Yield Fund."
+    funds = marts["dim_fund"].merge(marts["fct_fund_metrics"], on="fund_key")
+    funds = funds[funds["sub_category"] == "Dividend Yield Fund"]
+    assert set(funds.loc[funds["is_metric_eligible"], "option_type"]) == {"Growth"}
+
+
+def test_screening_steps_only_get_smaller(marts: dict[str, pd.DataFrame]) -> None:
+    steps = marts["fct_shortlist_steps"].sort_values("step_order")
+    assert steps["funds_left"].is_monotonic_decreasing
+    assert steps["funds_left"].iloc[-1] == len(marts["fct_shortlist"])
+
+
+def test_etfs_are_not_called_regular_plans(marts: dict[str, pd.DataFrame]) -> None:
+    funds = marts["dim_fund"]
+    assert set(funds["plan_group"]) == {"Direct", "Regular", "ETF", "Index"}
+    assert set(funds.loc[funds["asset_group"] == "Gold", "plan_group"]) == {"ETF"}
+    assert plan_group("Regular", "Other  ETFs") == "ETF"
+    assert plan_group("Direct", "FoF Domestic") == "Direct"
+    assert plan_group("Regular", None) == "Regular"
+    other = funds[~funds["plan_group"].isin(["ETF", "Index"])]
+    assert (other["plan_group"] == other["plan_type"]).all()
+
+
+@pytest.mark.parametrize(("name", "expected"), [
+    ("SBI Nifty PSU Bank ETF", "Banking & finance"),
+    ("SBI COMMA Fund", "Energy & materials"),
+    ("Navi NiftyIT Index Fund", "Technology"),
+    ("DSP India T.I.G.E.R. Fund", "Infrastructure"),
+    ("Bank of India Consumption Fund", "Consumption"),
+    ("Kotak CRISIL-IBX Financial Services 3-6 Months Debt Index Fund", None),
+    ("ITI Nifty 50 Index Fund", None),
+])
+def test_sector_comes_from_the_fund_name(name: str, expected: str | None) -> None:
+    assert sector(name, "Index funds and ETFs", "Index Funds") == expected
+
+
+def test_only_theme_and_index_funds_get_a_sector() -> None:
+    assert sector("Bank of India Business Cycle Fund", "Equity", "Sectoral/ Thematic") \
+        == "Broad theme"
+    assert sector("HDFC Banking and PSU Debt Fund", "Debt", "Banking and PSU Fund") is None
+    assert sector("ICICI Prudential Large Cap Fund", "Equity", "Large Cap Fund") is None
+
+
+def test_every_theme_fund_has_a_sector(marts: dict[str, pd.DataFrame]) -> None:
+    funds = marts["dim_fund"]
+    theme = (funds["asset_group"] == "Equity") & (
+        funds["sub_category"].fillna("").str.contains("Thematic")
+    )
+    assert funds.loc[theme, "sector"].notna().all()
+
+
+def test_fund_years_start_from_a_december_price() -> None:
+    monthly = pd.DataFrame({
+        "fund_key": [1, 1, 1, 1, 2, 2],
+        "date_key": [20231231, 20241231, 20250630, 20260531, 20240630, 20241231],
+        "nav_adj": [10.0, 12.0, 15.0, 18.0, 5.0, 6.0],
+    })
+    out = build_fct_fund_year(monthly, pd.Series([1, 2]))
+    # Fund 1 stops in June 2025, so 2025 and 2026 have no fair yearly return.
+    assert out[["fund_key", "year"]].to_numpy().tolist() == [[1, 2024]]
+    assert out["year_return"].iloc[0] == pytest.approx(0.2)
+
+
+def test_market_months_follow_the_index() -> None:
+    dates = [int(f"{2021 + n // 12}{n % 12 + 1:02d}28") for n in range(37)]
+    index = [100.0]
+    for n in range(36):
+        index.append(index[-1] * (1.10 if n % 2 else 0.95))
+    monthly = pd.concat([
+        pd.DataFrame({"fund_key": key, "date_key": dates, "nav_adj": nav})
+        for key, nav in ((9, index), (1, [value * 2 for value in index]))
+    ])
+    out = build_fct_market_months(monthly, pd.Series([1]), 9).set_index("fund_key")
+    assert out.loc[1, ["months_rising", "months_falling"]].tolist() == [18, 18]
+    assert out.loc[1, "return_rising"] == pytest.approx(0.10)
+    assert out.loc[1, "return_falling"] == pytest.approx(-0.05)
+
+
+def test_plan_gap_pairs_are_the_same_fund(marts: dict[str, pd.DataFrame]) -> None:
+    funds = marts["dim_fund"].set_index("fund_key")
+    gap = marts["fct_plan_gap"]
+    direct, regular = funds.loc[gap["fund_key"]], funds.loc[gap["regular_fund_key"]]
+    assert set(direct["plan_group"]) == {"Direct"}
+    assert set(regular["plan_group"]) == {"Regular"}
+    assert (direct["amc_name"].to_numpy() == regular["amc_name"].to_numpy()).all()
+    assert gap["regular_fund_key"].is_unique
+    # Both plans hold the same shares, so a Direct plan should not really earn less.
+    assert (gap["gap_3y"].dropna() > -0.001).all()
+
+
+def test_every_fund_has_one_clear_asset_group(marts: dict[str, pd.DataFrame]) -> None:
+    funds = marts["dim_fund"]
+    assert set(funds["asset_group"]) == {
+        "Equity", "Debt", "Hybrid", "Gold", "Index funds and ETFs", "Fund of funds",
+        "Solution oriented", "Benchmark index",
+    }
+    assert set(funds.loc[funds["is_benchmark"], "asset_group"]) == {"Benchmark index"}
+    assert asset_group("Other Scheme", "Other  ETFs") == "Index funds and ETFs"
+    with pytest.raises(ValueError, match="No asset group"):
+        asset_group("New Scheme", None)
 
 
 def test_investor_tables_are_marked_synthetic(marts: dict[str, pd.DataFrame]) -> None:

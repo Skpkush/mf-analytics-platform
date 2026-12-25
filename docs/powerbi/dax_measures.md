@@ -1,6 +1,6 @@
 # DAX Measures — Mutual Fund Analytics Platform
 
-**Power BI file:** `powerbi/mf_analytics_dashboard_p4.pbix`
+**Power BI file:** `powerbi/mf_analytics_dashboard_p4.pbix`, the earlier 4-page report, now only in Git history
 **Data model:** Import mode, loaded from Azure SQL during the 2026 trial. That database no longer exists, so Refresh will fail.
 **Measures table:** `Executive_measures` (single table, all measures)
 **Total measures:** 37

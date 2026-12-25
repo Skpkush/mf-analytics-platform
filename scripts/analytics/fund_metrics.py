@@ -52,7 +52,10 @@ MIN_STD = 1e-10  # Below this, returns are constant apart from rounding.
 UNRESOLVED_FLAGS = ("needs_review", "exclude_reviewed")
 CASH_PATTERN = r"liquid|overnight|money market"
 ETF_PATTERN = r"\bETFs?\b"
-NOT_GROWTH_PATTERN = r"idcw|dividend|bonus|payout|reinvest|income distribution|segregated"
+# "Dividend Yield" is a kind of equity fund, not a payout option.
+NOT_GROWTH_PATTERN = (
+    r"idcw|dividend(?!\s+yield)|bonus|payout|reinvest|income distribution|segregated"
+)
 
 logger = logging.getLogger("fund_metrics")
 

@@ -21,6 +21,7 @@ import pandas as pd
 import plotly.graph_objects as go
 
 import streamlit as st
+from scripts.etl.fund_labels import short_fund_name
 
 from .charts import NO_SHARPE_CLASSES
 
@@ -165,22 +166,6 @@ def rupees(amount: float) -> str:
     head, tail = digits[:-3], digits[-3:]
     groups = re.sub(r"(?<=\d)(?=(\d{2})+$)", ",", head)
     return ("-" if round(amount) < 0 else "") + "₹" + (f"{groups},{tail}" if head else tail)
-
-
-def short_fund_name(name: str) -> str:
-    """Drop the plan and option from a scheme name, and calm all-capital names.
-
-    Args:
-        name: AMFI scheme name.
-
-    Returns:
-        A shorter name for display.
-    """
-    short = re.sub(r"[\s-]+(direct|growth)\b.*$", "", name, flags=re.IGNORECASE).strip()
-    short = re.sub(r"\s+fund$", "", short, flags=re.IGNORECASE)
-    if short.isupper():
-        short = " ".join(w if len(w) <= 3 else w.capitalize() for w in short.split())
-    return short
 
 
 def shortlist_table(shortlist: pd.DataFrame, appearance: dict[str, float] | None = None) -> None:

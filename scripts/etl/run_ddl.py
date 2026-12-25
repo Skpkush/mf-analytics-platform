@@ -15,12 +15,12 @@ Requires LOCAL_DB_* vars in .env (copy from .env.example).
 
 import argparse
 import logging
+import os
 import sys
 from pathlib import Path
 
 import psycopg2
 from dotenv import load_dotenv
-import os
 
 # ----------------------------------------------------------------
 # Configuration

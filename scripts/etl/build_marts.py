@@ -39,9 +39,14 @@ from scripts.etl.fund_labels import (  # noqa: E402
     DEFAULT_ETF_ASSET_CLASS,
     ETF_AMC,
     ETF_ASSET_CLASS,
+    asset_group,
     base_fund_name,
+    fund_label,
+    plan_group,
     plan_option,
     risk_tier,
+    sector,
+    short_fund_name,
     split_category,
 )
 from scripts.etl.synthetic_investors import synthetic_investors  # noqa: E402
@@ -56,6 +61,7 @@ FINANCIAL_YEAR_START_MONTH = 4
 TICKER_KEY_START = 1_000_000_000  # Far above any AMFI code, and still fits a 32-bit integer.
 TICKER_KEY_RANGE = 1_000_000_000
 BENCHMARK_SOURCE = "yahoo_benchmark"
+GARBLED_APOSTROPHE = "\u00e2\u0080\u0099"
 INDEX_OWNER = "NSE/BSE"
 YAHOO_REASON = "market price, not a NAV"
 MIN_UNITS = 0.0001
@@ -73,6 +79,16 @@ APPROACHES = {
     "peer": "Similar funds",
     "chaser": "Top 5 by last year's return",
     "random": "Random valid baskets",
+}
+DECEMBER = 12
+MIN_PHASE_MONTHS = 36
+NIFTY_50 = "^NSEI"
+# Key in the summary's funnel section -> label shown in the report.
+SCREENING_STEPS = {
+    "direct_growth_schemes": "In suitable categories",
+    "full_3y_history": "With 3 clean years",
+    "passed_risk_gate": "Passed the risk limits",
+    "shortlisted": "Shortlisted",
 }
 
 logger = logging.getLogger("build_marts")
@@ -133,7 +149,8 @@ def build_dim_fund(amfi: pd.DataFrame, yahoo: pd.DataFrame) -> pd.DataFrame:
         "amc_name": amfi["amc"],
         "amc_short_name": amfi["amc"].str.replace(" Mutual Fund", "", regex=False),
         "asset_class": split.str[0],
-        "sub_category": split.str[1],
+        # AMFI sends the apostrophe in "Children's Fund" as three garbled characters.
+        "sub_category": split.str[1].str.replace(GARBLED_APOSTROPHE, "'", regex=False),
         "plan_type": plans.str[0],
         "option_type": plans.str[1],
         "source": "amfi",
@@ -161,6 +178,27 @@ def build_dim_fund(amfi: pd.DataFrame, yahoo: pd.DataFrame) -> pd.DataFrame:
     })
     out = pd.concat([schemes, tickers], ignore_index=True)
     out.insert(0, "fund_key", out["scheme_code"].map(fund_key))
+    groups = [
+        asset_group(name, detail if isinstance(detail, str) else None)
+        for name, detail in zip(out["asset_class"], out["sub_category"], strict=True)
+    ]
+    out.insert(out.columns.get_loc("asset_class"), "asset_group", groups)
+    sectors = [
+        sector(name, group, detail if isinstance(detail, str) else None)
+        for name, group, detail in zip(
+            out["base_fund_name"], out["asset_group"], out["sub_category"], strict=True)
+    ]
+    out.insert(out.columns.get_loc("sub_category") + 1, "sector", sectors)
+    plans = [
+        plan_group(plan, detail if isinstance(detail, str) else None)
+        for plan, detail in zip(out["plan_type"], out["sub_category"], strict=True)
+    ]
+    out.insert(out.columns.get_loc("option_type"), "plan_group", plans)
+    labels = [
+        fund_label(name, group)
+        for name, group in zip(out["fund_name"], out["plan_group"], strict=True)
+    ]
+    out.insert(out.columns.get_loc("base_fund_name") + 1, "fund_label", labels)
     return out.sort_values("fund_key").reset_index(drop=True)
 
 
@@ -250,6 +288,96 @@ def build_fct_nav_monthly(
     return out.sort_values(["fund_key", "date_key"]).reset_index(drop=True)
 
 
+def build_fct_fund_year(monthly: pd.DataFrame, usable: pd.Series) -> pd.DataFrame:
+    """Work out each fund's return in each calendar year.
+
+    A year needs a price at the end of the year before, so a fund's first part-year is
+    left out. The last year runs only up to the newest price.
+
+    Args:
+        monthly: Output of `build_fct_nav_monthly`.
+        usable: fund_key values to keep.
+
+    Returns:
+        fund_key, year, year_label and year_return.
+    """
+    rows = monthly[monthly["fund_key"].isin(usable)].sort_values(["fund_key", "date_key"])
+    ends = rows.assign(year=rows["date_key"] // 10_000).groupby(["fund_key", "year"]).tail(1)
+    by_fund = ends.groupby("fund_key")
+    out = ends[["fund_key", "year"]].copy()
+    out["year_return"] = ends["nav_adj"] / by_fund["nav_adj"].shift() - 1
+    follows = (ends["year"] - by_fund["year"].shift()) == 1
+    # The earlier price must be a December one, and so must the later one in a full year.
+    from_december = by_fund["date_key"].shift() // 100 % 100 == DECEMBER
+    newest = rows["date_key"].max() // 100
+    to_end = (ends["date_key"] // 100 % 100 == DECEMBER) | (ends["date_key"] // 100 == newest)
+    out = out[follows & from_december & to_end]
+    last = pd.Timestamp(str(rows["date_key"].max()))
+    part = f"{last.year} to {last:%b}" if last.month != DECEMBER else str(last.year)
+    out.insert(2, "year_label", out["year"].astype(str).where(out["year"] != last.year, part))
+    return out.sort_values(["fund_key", "year"]).reset_index(drop=True)
+
+
+def build_fct_market_months(
+    monthly: pd.DataFrame, usable: pd.Series, benchmark_key: int
+) -> pd.DataFrame:
+    """Average each fund's monthly return in months when the Nifty 50 rose and fell.
+
+    Args:
+        monthly: Output of `build_fct_nav_monthly`.
+        usable: fund_key values to keep.
+        benchmark_key: fund_key of the Nifty 50.
+
+    Returns:
+        fund_key, months counted and average return for each kind of month. Funds with
+        fewer than MIN_PHASE_MONTHS months are left out.
+    """
+    wanted = monthly[monthly["fund_key"].isin([*usable, benchmark_key])]
+    prices = wanted.pivot(index="date_key", columns="fund_key", values="nav_adj").sort_index()
+    returns = prices.pct_change(fill_method=None)
+    rose = returns[benchmark_key] > 0
+    fell = returns[benchmark_key] < 0
+    out = pd.DataFrame({
+        "months_rising": returns[rose].count(),
+        "months_falling": returns[fell].count(),
+        "return_rising": returns[rose].mean(),
+        "return_falling": returns[fell].mean(),
+    })
+    out = out[out["months_rising"] + out["months_falling"] >= MIN_PHASE_MONTHS]
+    return out.rename_axis("fund_key").reset_index()
+
+
+def build_fct_plan_gap(dim_fund: pd.DataFrame, metrics: pd.DataFrame) -> pd.DataFrame:
+    """Match each Direct plan to the Regular plan of the same fund and compare returns.
+
+    Both plans hold the same portfolio, so the gap is mostly the distributor's commission.
+
+    Args:
+        dim_fund: Output of `build_dim_fund`.
+        metrics: Output of `build_fct_fund_metrics`.
+
+    Returns:
+        One row per pair: fund_key of the Direct plan, regular_fund_key and the gap in
+        yearly return over 1, 3 and 5 years. Names that match more than once are left out.
+    """
+    funds = dim_fund.merge(metrics[metrics["is_metric_eligible"]], on="fund_key")
+    funds["match"] = (
+        funds["base_fund_name"].str.lower().str.replace(r"[^a-z0-9]", "", regex=True)
+    )
+    keys = ["match", "amc_name", "sub_category"]
+    columns = ["fund_key", *keys, "cagr_1y", "cagr_3y", "cagr_5y"]
+    direct, regular = (
+        funds.loc[funds["plan_group"] == plan, columns].drop_duplicates(keys, keep=False)
+        for plan in ("Direct", "Regular")
+    )
+    pairs = direct.merge(regular, on=keys, suffixes=("", "_regular"), validate="one_to_one")
+    out = pairs[["fund_key"]].copy()
+    out["regular_fund_key"] = pairs["fund_key_regular"]
+    for years in (1, 3, 5):
+        out[f"gap_{years}y"] = pairs[f"cagr_{years}y"] - pairs[f"cagr_{years}y_regular"]
+    return out.sort_values("fund_key").reset_index(drop=True)
+
+
 def build_fct_shortlist(shortlist: pd.DataFrame, summary: dict) -> pd.DataFrame:
     """Reshape the five shortlisted funds.
 
@@ -270,9 +398,26 @@ def build_fct_shortlist(shortlist: pd.DataFrame, summary: dict) -> pd.DataFrame:
     out["as_of_date_key"] = int(summary["as_of"].replace("-", ""))
     out["role"] = out["category"].map(ROLES)
     out["weight_test_rate"] = out["scheme_code"].map(kept)
-    return out[["fund_key", "as_of_date_key", "rank", "category", "role", "score", "cagr_756d",
-                "volatility_756d", "max_drawdown_756d", "beta_756d", "sortino_756d",
+    out["fund_label"] = out["scheme_name"].map(short_fund_name)
+    return out[["fund_key", "as_of_date_key", "rank", "fund_label", "category", "role", "score",
+                "cagr_756d", "volatility_756d", "max_drawdown_756d", "beta_756d", "sortino_756d",
                 "downside_capture", "consistency", "weight_test_rate"]]
+
+
+def build_fct_shortlist_steps(summary: dict) -> pd.DataFrame:
+    """List how many funds were left after each screening step.
+
+    Args:
+        summary: Contents of the shortlist's summary.json.
+
+    Returns:
+        step_order, step and funds_left.
+    """
+    return pd.DataFrame({
+        "step_order": range(1, len(SCREENING_STEPS) + 1),
+        "step": list(SCREENING_STEPS.values()),
+        "funds_left": [summary["funnel"][key] for key in SCREENING_STEPS],
+    })
 
 
 def build_fct_walk_forward(windows: pd.DataFrame) -> pd.DataFrame:
@@ -282,7 +427,7 @@ def build_fct_walk_forward(windows: pd.DataFrame) -> pd.DataFrame:
         windows: Contents of walk_forward.csv.
 
     Returns:
-        window_start, its date_key, approach, return_1y and max_drawdown.
+        window_start, its date_key, approach, approach_order, return_1y and max_drawdown.
     """
     start = pd.to_datetime(windows["formation"])
     parts = [
@@ -290,10 +435,11 @@ def build_fct_walk_forward(windows: pd.DataFrame) -> pd.DataFrame:
             "window_start": start,
             "date_key": date_key(start),
             "approach": label,
+            "approach_order": order,
             "return_1y": windows[f"{column}_return"],
             "max_drawdown": windows[f"{column}_drawdown"],
         })
-        for column, label in APPROACHES.items()
+        for order, (column, label) in enumerate(APPROACHES.items(), start=1)
     ]
     return pd.concat(parts).sort_values("window_start", kind="stable").reset_index(drop=True)
 
@@ -385,12 +531,20 @@ def build_all() -> dict[str, pd.DataFrame]:
     latest = newest.groupby("ticker").agg(
         latest_nav=("nav", "last"), latest_nav_date=("date", "last")
     )
+    metrics = build_fct_fund_metrics(navs, funds, latest, benchmark)
+    monthly = build_fct_nav_monthly(navs, dim_fund["scheme_code"], as_of)
+    index_keys = dim_fund.loc[dim_fund["is_benchmark"], "fund_key"]
+    usable = pd.concat([metrics.loc[metrics["is_metric_eligible"], "fund_key"], index_keys])
     return {
         "dim_date": build_dim_date(),
         "dim_fund": dim_fund,
-        "fct_fund_metrics": build_fct_fund_metrics(navs, funds, latest, benchmark),
-        "fct_nav_monthly": build_fct_nav_monthly(navs, dim_fund["scheme_code"], as_of),
+        "fct_fund_metrics": metrics,
+        "fct_fund_year": build_fct_fund_year(monthly, usable),
+        "fct_market_months": build_fct_market_months(monthly, usable, fund_key(NIFTY_50)),
+        "fct_nav_monthly": monthly,
+        "fct_plan_gap": build_fct_plan_gap(dim_fund, metrics),
         "fct_shortlist": build_fct_shortlist(shortlist, summary),
+        "fct_shortlist_steps": build_fct_shortlist_steps(summary),
         "fct_walk_forward": build_fct_walk_forward(windows),
         **build_demo_tables(transactions, navs, as_of),
     }

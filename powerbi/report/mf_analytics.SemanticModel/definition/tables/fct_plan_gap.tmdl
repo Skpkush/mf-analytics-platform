@@ -1,0 +1,68 @@
+/// How much more a Direct plan earned a year than the Regular plan of the same fund.
+table fct_plan_gap
+	lineageTag: 1b8b316d-3443-5b1b-92c4-322f85366fc1
+
+	column fund_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ad20ff10-be2e-5f74-b978-4ff26abd1788
+		summarizeBy: none
+		sourceColumn: fund_key
+
+		annotation SummarizationSetBy = User
+
+	column regular_fund_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a5fbb4c5-95c8-5d97-be87-f8fd3b0e4730
+		summarizeBy: none
+		sourceColumn: regular_fund_key
+
+		annotation SummarizationSetBy = User
+
+	column gap_1y
+		dataType: double
+		isHidden
+		lineageTag: 45bcec88-a26b-50e3-a35c-1150e0470486
+		summarizeBy: none
+		sourceColumn: gap_1y
+
+		annotation SummarizationSetBy = User
+
+	column gap_3y
+		dataType: double
+		isHidden
+		lineageTag: 119384fc-50a0-5a13-a87e-5dcaf3b091e6
+		summarizeBy: none
+		sourceColumn: gap_3y
+
+		annotation SummarizationSetBy = User
+
+	column gap_5y
+		dataType: double
+		isHidden
+		lineageTag: deb48000-8fff-5115-8484-6e9aa599ef35
+		summarizeBy: none
+		sourceColumn: gap_5y
+
+		annotation SummarizationSetBy = User
+
+	partition fct_plan_gap = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "fct_plan_gap.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"fund_key", Int64.Type},
+				        {"regular_fund_key", Int64.Type},
+				        {"gap_1y", type number},
+				        {"gap_3y", type number},
+				        {"gap_5y", type number}
+				    })
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+
