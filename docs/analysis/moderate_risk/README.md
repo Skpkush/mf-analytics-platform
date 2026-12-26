@@ -14,7 +14,7 @@
 
 The equal-weight basket returned 13.0% a year over about three years, with a worst fall of −5.2%. The Nifty 50's worst fall in the same window was −15.8%. Average beta is 0.31, near the cautious end of the moderate band.
 
-**What this result means:** the method's edge is smaller falls, not higher returns. Treat funds 1, 3 and 5 as the steadier core, and funds 2 and 4 as swappable for a close alternative.
+**What this result means:** the shortlist fell less than similar funds, but did not earn clearly more. A later [stress test](stress_test.md) found that the smaller falls relied on funds holding gold. Treat funds 1, 3 and 5 as the steadier core, and funds 2 and 4 as swappable for a close alternative.
 
 ## How the list was built
 
@@ -47,6 +47,8 @@ Each month from June 2024 to April 2025, the method used only earlier data to pi
 
 The 11 windows overlap, so this is about two years of evidence. It is not 11 independent tests.
 
+**This table flatters the shortlist a little.** It compares a basket of five funds with single peers, and spreading money over five funds softens a fall by itself. The [stress test](stress_test.md) compares it with random five-fund baskets instead.
+
 ## How stable is the list?
 
 - **Score weights:** across 500 random weightings, 3.3 of the 5 funds stayed on average.
@@ -56,7 +58,7 @@ The 11 windows overlap, so this is about two years of evidence. It is not 11 ind
 
 ## What an advisor must still check
 
-- **Gold exposure:** two of the five are multi-asset funds, and gold rose sharply in this window. That tailwind may not repeat.
+- **Gold exposure:** two of the five are multi-asset funds, and gold rose sharply in this window. That tailwind may not repeat. Without gold-holding funds, the method fell as much as similar baskets ([stress test](stress_test.md)).
 - **No severe crash in the window:** the Nifty's worst fall was −15.8%. These funds have not been tested here against a 2020-style shock.
 - **Short records:** WhiteOak Multi Asset and Franklin Balanced Advantage have short histories, close to the 3-year minimum.
 - **Missing data:** NAV data has no expense ratio detail, AUM, holdings, credit quality, manager tenure, exit load or tax treatment.
@@ -78,6 +80,7 @@ The numbers were rebuilt with one metrics module and dated RBI repo rates. The f
 ```bash
 python scripts/transformation/adjust_nav.py
 python scripts/analytics/moderate_risk_shortlist.py
+python -m scripts.analytics.shortlist_stress_test
 ```
 
 Outputs: [`shortlist.csv`](shortlist.csv), [`walk_forward.csv`](walk_forward.csv), [`summary.json`](summary.json).

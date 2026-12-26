@@ -140,3 +140,8 @@ def shortlist() -> pd.DataFrame:
 def shortlist_summary() -> dict[str, object]:
     """Return the shortlist funnel, backtest and sensitivity results."""
     return json.loads((SHORTLIST_DIR / "summary.json").read_text(encoding="utf-8"))
+
+
+def stress_test() -> dict[str, dict[str, float]]:
+    """Return the results of the harder tests of the shortlist."""
+    return json.loads((SHORTLIST_DIR / "stress_test.json").read_text(encoding="utf-8"))

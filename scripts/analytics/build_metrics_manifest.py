@@ -161,6 +161,7 @@ def build_manifest() -> dict[str, object]:
         Manifest dictionary.
     """
     shortlist = json.loads((ANALYSIS_DIR / "moderate_risk" / "summary.json").read_text("utf-8"))
+    stress = json.loads((ANALYSIS_DIR / "moderate_risk" / "stress_test.json").read_text("utf-8"))
     backtest = json.loads((ANALYSIS_DIR / "trend_backtest" / "summary.json").read_text("utf-8"))
     return {
         "universe": universe_counts(),
@@ -170,6 +171,7 @@ def build_manifest() -> dict[str, object]:
         "synthetic_investor_data": demo_data_counts(),
         "powerbi_report": powerbi_fund_counts(),
         "moderate_risk_shortlist": shortlist,
+        "shortlist_stress_test": stress,
         "trend_backtest": backtest,
     }
 
