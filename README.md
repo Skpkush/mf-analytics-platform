@@ -12,7 +12,11 @@ Starting from 179 Direct-Growth schemes in seven suitable categories, the screen
 | Same-category peers | 9.45% | −4.70% |
 | Top 5 by last year's return | 7.96% | −6.16% |
 
-**The finding:** the edge is smaller falls, not higher returns. Its return was almost the same as peers, 0.02 percentage points higher, while the worst fall was shallower in all 11 overlapping test windows. The full answer, method and limits are in [`docs/analysis/moderate_risk/`](docs/analysis/moderate_risk/README.md), and in the app's Advisor Shortlist page. This is a historical analysis, not investment advice.
+**The finding:** the edge is smaller falls, not higher returns. Its return was almost the same as peers, 0.02 percentage points higher, while the worst fall was shallower in all 11 overlapping test windows.
+
+**How far to trust it:** I then tried to break the result with weekly start dates and fairer comparisons. Against random baskets with the same category mix, the average gap in worst fall was 0.83 points. Without the funds that behaved like they held at least 10% gold, it was 0.01 points. So the smaller falls relied on funds holding gold while gold was rising. [See the stress test](docs/analysis/moderate_risk/stress_test.md).
+
+The full answer, method and limits are in [`docs/analysis/moderate_risk/`](docs/analysis/moderate_risk/README.md), and in the app's Advisor Shortlist page. This is a historical analysis, not investment advice.
 
 ---
 
@@ -291,7 +295,7 @@ mf-analytics-platform/
 │   ├── data_dictionary.md    # Schema + field definitions
 │   └── metrics.json          # Numbers of record
 ├── notebooks/
-│   └── 01_data_exploration.ipynb  # EDA notebook
+│   └── 01_data_exploration.ipynb  # Data exploration, with saved charts
 ├── powerbi/
 │   ├── mf_analytics_dashboard.pbix     # 9-page report (Git LFS)
 │   ├── report/                         # The same report as text files (PBIP)

@@ -100,6 +100,7 @@ def overview() -> None:
         numbers = snapshot.manifest()
         shortlist = snapshot.shortlist()
         summary = snapshot.shortlist_summary()
+        stress = snapshot.stress_test()
     except (OSError, ValueError) as exc:
         st.error(f"Could not load the saved results: {exc}")
         st.stop()
@@ -108,7 +109,7 @@ def overview() -> None:
     ui.page_header(
         "Which five funds suit a moderate-risk client?",
         f"A rule-based screen of {funnel['direct_growth_schemes']} Indian mutual fund schemes. "
-        "**Its edge is smaller falls, not higher returns.**",
+        "**The five fell less than similar funds, but that relied on gold.**",
         summary["as_of"],
     )
     ui.shortlist_table(shortlist)
@@ -132,7 +133,9 @@ def overview() -> None:
             f"{test['peer_return_pct']:.2f}%."
         )
         st.markdown(
-            "**Main limitation:** the test windows overlap, so this is about two years of "
+            "**Main limitation:** without funds that behaved like they held gold, the worst fall "
+            f"was {abs(stress['without_gold_10']['shortlist_fall_pct']):.1f}%, the same as similar "
+            "baskets. The test windows also overlap, so this is about two years of "
             "evidence. It does not include a crash like 2020."
         )
 

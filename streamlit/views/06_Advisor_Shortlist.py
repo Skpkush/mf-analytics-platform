@@ -44,16 +44,47 @@ def _backtest_table(test: dict[str, float]) -> None:
     )
 
 
+def _stress_test(stress: dict[str, dict[str, float]]) -> None:
+    """Show how the smaller fall changes under harder tests.
+
+    Args:
+        stress: The saved results of the stress test.
+    """
+    st.subheader("What happens under harder tests?", anchor=False)
+    fair, no_gold = stress["all_funds"], stress["without_gold_10"]
+    st.markdown(
+        f"Tested again from {fair['starts']} weekly start dates, against random five-fund "
+        "baskets with the same category mix. The gap is how much less the shortlist fell. "
+        "Gold funds here means funds that moved as if they held at least 10% gold."
+    )
+    st.dataframe(
+        pd.DataFrame({
+            "Test": ["All funds", "Without gold funds"],
+            "Shortlist fell": [r["shortlist_fall_pct"] for r in (fair, no_gold)],
+            "Similar baskets fell": [r["fair_fall_pct"] for r in (fair, no_gold)],
+            "Gap, points": [r["gap_to_fair_pts"] for r in (fair, no_gold)],
+        }),
+        column_config={
+            "Shortlist fell": st.column_config.NumberColumn(format="%.2f%%"),
+            "Similar baskets fell": st.column_config.NumberColumn(format="%.2f%%"),
+            "Gap, points": st.column_config.NumberColumn(format="%.2f"),
+        },
+        width="stretch", hide_index=True,
+    )
+
+
 def main() -> None:
     """Render the page."""
     shortlist, summary = snapshot.shortlist(), snapshot.shortlist_summary()
     funnel, test = summary["funnel"], summary["walk_forward"]
     weights = summary["weight_sensitivity"]
+    stress = snapshot.stress_test()
 
     ui.page_header(
         "Advisor Shortlist",
         "Which five funds should an advisor consider for a moderate-risk client? "
-        "**These five fell less than similar funds, but did not earn clearly more.**",
+        "**They fell less than similar funds, but that relied on gold, and they did not earn "
+        "clearly more.**",
         summary["as_of"],
     )
     ui.shortlist_table(shortlist, weights["appearance_rate"])
@@ -82,12 +113,14 @@ def main() -> None:
         "overlap, so treat this as about two years of evidence, not eleven."
     )
     _backtest_table(test)
+    _stress_test(stress)
 
     st.header("What an advisor must still check", anchor=False)
     st.markdown(
         f"- **The list is not fixed.** Across {weights['trials']} random score weightings, "
         f"{weights['mean_overlap_of_5']:.1f} of 5 funds stayed on average.\n"
-        "- **Two funds are multi-asset**, and gold helped that category in this window.\n"
+        "- **Two funds are multi-asset and moved as if they hold gold**, which rose "
+        "sharply in this window.\n"
         "- **The Nifty's worst fall here was mild** "
         f"({summary['nifty']['max_drawdown_pct']}%), so these funds have not faced a 2020-style "
         "crash.\n"
