@@ -295,7 +295,7 @@ mf-analytics-platform/
 │   ├── data_dictionary.md    # Schema + field definitions
 │   └── metrics.json          # Numbers of record
 ├── notebooks/
-│   └── 01_data_exploration.ipynb  # EDA notebook
+│   └── 01_data_exploration.ipynb  # Data exploration, with saved charts
 ├── powerbi/
 │   ├── mf_analytics_dashboard.pbix     # 9-page report (Git LFS)
 │   ├── report/                         # The same report as text files (PBIP)
