@@ -1,0 +1,12 @@
+-- Question 1: What are the top 3 funds by 3-year return in each category?
+--
+-- Count only funds where:
+--   is_metric_eligible is true, is_benchmark is false,
+--   plan_type is 'Direct', and both the category and 3-year return are filled in.
+--
+-- Show: sub_category, fund_label, cagr_3y, and the position (1, 2 or 3).
+-- Sort by category, then position.
+--
+-- Tables: dim_fund (names, category, plan) and fct_fund_metrics (returns).
+-- They join on fund_key.
+
