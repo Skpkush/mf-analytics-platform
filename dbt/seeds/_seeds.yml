@@ -1,0 +1,20 @@
+version: 2
+
+seeds:
+  - name: category_mapping
+    description: Each AMFI category split into its parts, with this project's asset group.
+    columns:
+      - name: amfi_category
+        data_tests: [not_null, unique]
+      - name: asset_group
+        data_tests: [not_null]
+  - name: nav_break_decisions
+    description: The owner's decision on each large NAV move. Read from data/reference.
+    columns:
+      - name: row_id
+        data_tests: [not_null, unique]
+  - name: risk_free_rate
+    description: RBI repo rate changes, as decimals per year. Read from data/reference.
+    columns:
+      - name: effective_date
+        data_tests: [not_null, unique]

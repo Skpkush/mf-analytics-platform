@@ -1,0 +1,49 @@
+# Run dbt from inside this folder, because the paths below start here:
+#   cd dbt
+#   ../venv-dbt/Scripts/dbt build --profiles-dir .
+name: mf_analytics
+version: "1.0.0"
+profile: mf_analytics
+require-dbt-version: [">=1.12.0", "<2.0.0"]
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+# The two reference files stay in data/reference, where the Python code reads them too.
+seed-paths: ["seeds", "../data/reference"]
+target-path: "target"
+clean-targets: ["target"]
+
+flags:
+  send_anonymous_usage_stats: false
+
+vars:
+  data_dir: "../data"
+
+models:
+  mf_analytics:
+    staging:
+      +schema: staging
+      +materialized: view
+
+seeds:
+  mf_analytics:
+    +schema: reference
+    category_mapping:
+      +column_types:
+        amfi_category: varchar
+        asset_class: varchar
+        sub_category: varchar
+        asset_group: varchar
+    nav_break_decisions:
+      +column_types:
+        row_id: varchar
+        group: varchar
+        source_url: varchar
+        decision_note: varchar
+        scheme_code: varchar
+        date: varchar
+    risk_free_rate:
+      +column_types:
+        effective_date: varchar
+        annual_rate: double
+        source_url: varchar

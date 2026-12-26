@@ -74,3 +74,10 @@ models/*.pkl
 !**/secrets.toml.example
 # Rebuilt by scripts/transformation/adjust_nav.py, too large for git
 data/processed/nav_adjusted.parquet
+
+# dbt: its own environment, build output and local database
+venv-dbt/
+dbt/target/
+dbt/logs/
+data/dbt/*
+!data/dbt/.gitkeep
