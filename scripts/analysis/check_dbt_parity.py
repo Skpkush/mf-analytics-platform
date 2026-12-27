@@ -6,26 +6,35 @@ dbt may only replace the Python scripts once its results are the same. This
 compares every row both ways, so a missing, extra or changed row is counted.
 Copied values must be identical. Calculated values may differ by rounding only.
 
-Run `dbt build` first. Nothing is written except to the screen.
+dbt makes data/marts and nav_adjusted.parquet, so neither is used as the Python side.
+Adjusted NAVs and final tables are calculated again from the raw files. With
+--published, dbt's tables are compared with the files in data/marts instead, which
+shows whether the published files are up to date.
+
+Run `dbt build` first. Nothing is written except to the screen and a temporary folder.
 
 Usage:
     python -m scripts.analysis.check_dbt_parity
+    python -m scripts.analysis.check_dbt_parity --published
 ================================================================
 """
 
 from __future__ import annotations
 
+import argparse
 import logging
 import os
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
 import duckdb
 import pandas as pd
 
+from scripts.analysis.profile_nav_breaks import load_history
 from scripts.analytics.fund_metrics import daily_returns, latest_file, load_benchmark
-from scripts.etl.build_marts import combine_navs
-from scripts.transformation.adjust_nav import drop_bad_ticks
+from scripts.etl.build_marts import build_all, combine_navs
+from scripts.transformation.adjust_nav import adjust, drop_bad_ticks, load_decisions
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DBT_DIR = PROJECT_ROOT / "dbt"
@@ -34,14 +43,26 @@ RAW_DIR = PROJECT_ROOT / "data" / "raw"
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
 REFERENCE_DIR = PROJECT_ROOT / "data" / "reference"
 MARTS_DIR = PROJECT_ROOT / "data" / "marts"
-TRAIL_FILE = PROJECT_ROOT / "docs" / "analysis" / "data_quality" / "nav_adjustments.csv"
-TRAIL_DECIMALS = 6  # The trail file is rounded to this many places.
 ROUNDING = 1e-12  # Largest difference, relative for values above 1, that is only rounding.
-COPIED_METRICS = ("ineligible_reason", "is_metric_eligible", "latest_nav", "latest_nav_date")
 METRICS = (
     "return_1y", "cagr_1y", "return_3y", "cagr_3y", "return_5y", "cagr_5y", "volatility_1y",
     "sharpe", "sortino", "beta", "alpha", "max_drawdown_1y", "max_drawdown_3y", "treynor",
 )
+MART_KEYS = {
+    "dim_date": ("date_key",),
+    "dim_fund": ("fund_key",),
+    "dim_investor_demo": ("investor_key",),
+    "fct_fund_metrics": ("fund_key",),
+    "fct_fund_year": ("fund_key", "year"),
+    "fct_holdings_demo": ("investor_key", "fund_key"),
+    "fct_market_months": ("fund_key",),
+    "fct_nav_monthly": ("fund_key", "date_key"),
+    "fct_plan_gap": ("fund_key",),
+    "fct_shortlist": ("fund_key",),
+    "fct_shortlist_steps": ("step_order",),
+    "fct_transactions_demo": ("transaction_key",),
+    "fct_walk_forward": ("window_start", "approach_order"),
+}
 GARBLED_APOSTROPHE = "\u00e2\u0080\u0099"
 
 logger = logging.getLogger("check_dbt_parity")
@@ -197,30 +218,39 @@ def python_returns(adjusted: pd.DataFrame, yahoo: pd.DataFrame) -> pd.DataFrame:
     })
 
 
-def adjustment_checks(connection: duckdb.DuckDBPyConnection) -> list[Comparison]:
+def adjustment_checks(
+    connection: duckdb.DuckDBPyConnection, adjusted: pd.DataFrame, trail: pd.DataFrame
+) -> list[Comparison]:
     """Compare the split fixes and daily returns with the Python results.
 
     Args:
-        connection: Open database. The Python returns are added as a view.
+        connection: Open database. The Python results are added as views.
+        adjusted: First output of `adjust_nav.adjust`.
+        trail: Second output of `adjust_nav.adjust`.
 
     Returns:
         One comparison per model.
     """
-    adjusted_file = PROCESSED_DIR / "nav_adjusted.parquet"
     yahoo = pd.read_parquet(latest_file(PROCESSED_DIR, "nav_yahoo_clean_*.parquet"))
-    connection.register("python_returns", python_returns(pd.read_parquet(adjusted_file), yahoo))
+    connection.register("python_returns", python_returns(adjusted, yahoo))
+    connection.register("python_adjusted", adjusted)
+    connection.register("python_trail", trail)
     return [
         Comparison(
             "int_nav_breaks",
-            f"SELECT row_id, action, split_factor, ratio FROM read_csv('{TRAIL_FILE.as_posix()}')",
-            "SELECT scheme_code || '_' || STRFTIME(nav_date, '%Y%m%d'), action, "
-            f"ROUND(split_factor, {TRAIL_DECIMALS}), ROUND(ratio, {TRAIL_DECIMALS}) "
-            "FROM intermediate.int_nav_breaks",
+            "SELECT row_id, action, ratio, "
+            "CASE WHEN NOT ISNAN(split_factor) THEN split_factor END AS split_factor "
+            "FROM python_trail WHERE action NOT LIKE 'bad_tick%'",
+            "SELECT scheme_code || '_' || STRFTIME(nav_date, '%Y%m%d') AS row_id, action, ratio, "
+            "split_factor FROM intermediate.int_nav_breaks",
+            keys=("row_id",),
+            close=("ratio", "split_factor"),
         ),
         Comparison(
             "int_nav_adjusted",
-            "SELECT scheme_code, date::DATE AS nav_date, nav_raw, nav_adj, adjustment_factor, "
-            f"quality_flag FROM '{adjusted_file.as_posix()}'",
+            "SELECT scheme_code, date::DATE AS nav_date, nav_raw, "
+            "CASE WHEN NOT ISNAN(nav_adj) THEN nav_adj END AS nav_adj, adjustment_factor, "
+            "quality_flag FROM python_adjusted",
             "SELECT scheme_code, nav_date, nav_raw, nav_adj, adjustment_factor, quality_flag "
             "FROM intermediate.int_nav_adjusted",
             keys=("scheme_code", "nav_date"),
@@ -239,43 +269,85 @@ def adjustment_checks(connection: duckdb.DuckDBPyConnection) -> list[Comparison]
     ]
 
 
-def metric_check() -> Comparison:
-    """Compare every metric and eligibility reason with the published table.
+def mart_checks(connection: duckdb.DuckDBPyConnection, folder: Path) -> list[Comparison]:
+    """Compare the 13 final tables, and their column names, order and types.
+
+    Args:
+        connection: Open database.
+        folder: Folder with one parquet file per table, built by Python.
 
     Returns:
-        The comparison, one row per fund.
+        One comparison per table, and one for all the columns together.
     """
-    columns = ", ".join((*COPIED_METRICS, *METRICS))
-    metrics = (MARTS_DIR / "fct_fund_metrics.parquet").as_posix()
-    funds = (MARTS_DIR / "dim_fund.parquet").as_posix()
-    return Comparison(
-        "int_fund_metrics",
-        "SELECT scheme_code, STRPTIME(as_of_date_key::VARCHAR, '%Y%m%d')::DATE AS as_of_date, "
-        f"{columns} FROM '{metrics}' JOIN '{funds}' USING (fund_key)",
-        f"SELECT scheme_code, as_of_date, {columns} FROM intermediate.int_fund_metrics "
-        "JOIN intermediate.int_fund_list USING (scheme_code)",
-        keys=("scheme_code",),
-        close=METRICS,
-    )
+    checks, expected_columns, actual_columns = [], [], []
+    for name, keys in MART_KEYS.items():
+        expected = f"SELECT * FROM '{(folder / name).as_posix()}.parquet'"
+        actual = f"SELECT * FROM marts.{name}"
+        described = connection.sql(f"DESCRIBE {expected}").fetchall()
+        close = tuple(row[0] for row in described if row[1] == "DOUBLE")
+        checks.append(Comparison(name, expected, actual, keys, close))
+        for query, parts in ((expected, expected_columns), (actual, actual_columns)):
+            parts += [
+                f"('{name}', {place}, '{row[0]}', '{row[1]}')"
+                for place, row in enumerate(connection.sql(f"DESCRIBE {query}").fetchall())
+            ]
+    return [
+        Comparison(
+            "columns and types",
+            f"SELECT * FROM (VALUES {', '.join(expected_columns)})",
+            f"SELECT * FROM (VALUES {', '.join(actual_columns)})",
+        ),
+        *checks,
+    ]
+
+
+def write_python_marts(folder: Path, adjusted: pd.DataFrame) -> None:
+    """Build the final tables with Python into a folder.
+
+    Args:
+        folder: Existing folder for the parquet files.
+        adjusted: First output of `adjust_nav.adjust`.
+    """
+    for name, table in build_all(adjusted).items():
+        table.to_parquet(folder / f"{name}.parquet", index=False)
 
 
 def main() -> None:
     """Run every comparison and stop with an error if one differs."""
+    parser = argparse.ArgumentParser(description="Compare dbt's tables with Python's")
+    parser.add_argument(
+        "--published", action="store_true", help="compare the final tables with data/marts"
+    )
+    published = parser.parse_args().published
     logging.basicConfig(level=logging.INFO, format="%(levelname)-7s %(message)s")
     if not DATABASE.exists():
         logger.error("%s does not exist. Run dbt build first.", DATABASE)
         raise SystemExit(1)
     os.chdir(DBT_DIR)  # dbt's views hold paths that start from its own folder.
     failed = 0
-    with duckdb.connect(str(DATABASE), read_only=True) as connection:
-        for check in [*staging_checks(), *adjustment_checks(connection), metric_check()]:
+    side = "file" if published else "python"
+    with (
+        tempfile.TemporaryDirectory() as temporary,
+        duckdb.connect(str(DATABASE), read_only=True) as connection,
+    ):
+        marts = MARTS_DIR if published else Path(temporary)
+        if published:
+            checks = mart_checks(connection, marts)
+        else:
+            adjusted, trail = adjust(load_history(), load_decisions())
+            write_python_marts(marts, adjusted)
+            checks = [
+                *staging_checks(), *adjustment_checks(connection, adjusted, trail),
+                *mart_checks(connection, marts),
+            ]
+        for check in checks:
             result = compare(connection, check)
             failed += not result.matches
             logger.log(
                 logging.INFO if result.matches else logging.ERROR,
-                "%-24s python %9s | dbt %9s | only python %s | only dbt %s",
-                result.name, f"{result.expected_rows:,}", f"{result.actual_rows:,}",
-                f"{result.only_expected:,}", f"{result.only_actual:,}",
+                "%-24s %s %9s | dbt %9s | only %s %s | only dbt %s",
+                result.name, side, f"{result.expected_rows:,}", f"{result.actual_rows:,}",
+                side, f"{result.only_expected:,}", f"{result.only_actual:,}",
             )
     if failed:
         logger.error("%s comparisons differ", failed)

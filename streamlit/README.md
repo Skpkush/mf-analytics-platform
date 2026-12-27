@@ -18,7 +18,7 @@ No database is needed.
 
 > **Data scope:** in the app, 11 ETFs and 5 indices carry a NAV time series and
 > computed metrics, and other schemes show one NAV. The app reads `data/marts/` and `data/app/`
-> (rebuild with `build_marts.py` and `build_app_snapshot.py` in `scripts/etl/`). Data coverage figures come from `docs/metrics.json`.
+> (rebuild the first with dbt, as the main README shows, and the second with `scripts/etl/build_app_snapshot.py`). Data coverage figures come from `docs/metrics.json`.
 
 ## Architecture
 

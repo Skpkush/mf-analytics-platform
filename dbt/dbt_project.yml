@@ -9,6 +9,7 @@ require-dbt-version: [">=1.12.0", "<2.0.0"]
 model-paths: ["models"]
 macro-paths: ["macros"]
 # The two reference files stay in data/reference, where the Python code reads them too.
+snapshot-paths: ["snapshots"]
 seed-paths: ["seeds", "../data/reference"]
 target-path: "target"
 clean-targets: ["target"]
@@ -18,6 +19,7 @@ flags:
 
 vars:
   data_dir: "../data"
+  shortlist_dir: "../docs/analysis/moderate_risk"
   # The same limits as profile_nav_breaks.py and adjust_nav.py. A pytest compares them.
   break_threshold: 0.20        # A one-day move this large is looked at.
   split_sizes: [2, 5, 10, 20, 50, 100, 1000]
@@ -45,6 +47,19 @@ models:
     intermediate:
       +schema: intermediate
       +materialized: table
+    marts:
+      +schema: marts
+      +materialized: table
+      +contract:
+        enforced: true  # A changed column name or type stops the build.
+
+snapshots:
+  mf_analytics:
+    +schema: snapshots
+
+# The database is a local file that can be deleted, so the category history is kept
+# in data/snapshots too, and put back when the database is new.
+on-run-start: "{{ restore_snapshot('snap_fund_category') }}"
 
 seeds:
   mf_analytics:

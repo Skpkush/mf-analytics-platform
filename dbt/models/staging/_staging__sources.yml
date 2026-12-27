@@ -26,7 +26,27 @@ sources:
     description: Synthetic data made by this project. No real investors.
     config:
       meta:
-        external_location: "read_parquet('{{ var(\"data_dir\") }}/processed/{name}_*.parquet', filename = true)"
+        external_location: "read_parquet('{{ var(\"data_dir\") }}/processed/{name}_*.parquet', filename = true, file_row_number = true)"
     tables:
       - name: transactions_clean
         description: Synthetic SIP, lumpsum and redemption rows. Only the cleaned file is kept.
+
+  - name: shortlist
+    description: Results of scripts/analytics/moderate_risk_shortlist.py, which stays in Python.
+    tables:
+      - name: shortlist
+        description: The five funds with their scores.
+        config:
+          meta:
+            external_location: >-
+              read_csv('{{ var("shortlist_dir") }}/{name}.csv', types = {{ "{{" }}'scheme_code': 'VARCHAR'{{ "}}" }})
+      - name: walk_forward
+        description: One row per walk-forward window.
+        config:
+          meta:
+            external_location: read_csv('{{ var("shortlist_dir") }}/{name}.csv')
+      - name: summary
+        description: Screening counts and test results.
+        config:
+          meta:
+            external_location: read_json_objects('{{ var("shortlist_dir") }}/{name}.json', format = 'unstructured')

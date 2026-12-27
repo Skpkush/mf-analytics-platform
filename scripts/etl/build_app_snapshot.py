@@ -1,6 +1,6 @@
 """Write the daily price series behind the app's charts.
 
-The app reads everything else from data/marts/, built by build_marts.py. The
+The app reads everything else from data/marts/, built by dbt. The
 marts hold monthly NAVs only, which are too coarse for the app's charts.
 
 Input:  data/processed/nav_yahoo_clean_*.parquet

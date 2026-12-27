@@ -5,7 +5,7 @@ Offline data layer
 Serves the same shapes as utils/db.py from files committed to the
 repo, so the app still works when the hosted database is down.
 
-Rebuild with:  python scripts/etl/build_marts.py
+Rebuild with:  dbt build and dbt run-operation publish (see README.md)
                python scripts/etl/build_app_snapshot.py  (daily prices)
 ================================================================
 """

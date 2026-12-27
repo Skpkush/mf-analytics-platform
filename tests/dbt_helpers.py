@@ -36,6 +36,11 @@ class Project:
             (self.data / name).mkdir(parents=True)
         rates = ROOT / "data" / "reference" / "risk_free_rate.csv"
         shutil.copy(rates, self.data / "reference")
+        self._save_decisions(pd.Series(dtype=object))
+
+    def _save_decisions(self, decisions: pd.Series) -> None:
+        rows = pd.DataFrame({"row_id": decisions.index, "decision": decisions.to_numpy()})
+        rows.to_csv(self.data / "reference" / "nav_break_decisions.csv", index=False)
 
     def build(
         self,
@@ -50,12 +55,18 @@ class Project:
         """
         self.loads += 1
         history.to_parquet(self.data / "raw" / f"amfi_nav_history_2024030{self.loads}.parquet")
-        rows = pd.DataFrame({"row_id": decisions.index, "decision": decisions.to_numpy()})
-        rows.to_csv(self.data / "reference" / "nav_break_decisions.csv", index=False)
-        arguments = [find_dbt(), command, "--profiles-dir", ".", "-s", f"+{target}"]
+        self._save_decisions(decisions)
+        arguments = ["-s", f"+{target}"]
         if command == "build":  # Skip tests that also need a table outside this selection.
             arguments += ["--indirect-selection", "cautious"]
-        return subprocess.run(arguments, cwd=self.dbt, capture_output=True, text=True, timeout=120)
+        return self.dbt_command(command, *arguments)
+
+    def dbt_command(self, *arguments: str) -> subprocess.CompletedProcess:
+        """Run one dbt command in this copy."""
+        return subprocess.run(
+            [find_dbt(), *arguments, "--profiles-dir", "."],
+            cwd=self.dbt, capture_output=True, text=True, timeout=120,
+        )
 
     def differences(self, expected: pd.DataFrame) -> int:
         """Count the rows that differ from the Python result."""

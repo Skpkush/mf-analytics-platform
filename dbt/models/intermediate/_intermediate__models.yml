@@ -76,3 +76,17 @@ models:
     columns:
       - name: scheme_code
         data_tests: [not_null, unique]
+
+  - name: int_fund_labels
+    description: Short names, plans, sectors and groups, from scripts/etl/fund_labels.py.
+    columns:
+      - name: scheme_code
+        data_tests: [not_null, unique]
+      - name: fund_key
+        data_tests: [not_null, unique]
+
+  - name: int_comparable_funds
+    description: Funds that can be compared, plus the indexes.
+
+  - name: int_demo_investors
+    description: SYNTHETIC. Made-up details for each demo investor.

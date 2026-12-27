@@ -258,15 +258,34 @@ python scripts/analytics/metrics_risk_adjusted.py  # Sharpe, Sortino, Treynor (T
 ```bash
 python scripts/ml/nav_trend.py --list                       # funds with enough history
 python scripts/ml/nav_trend.py --fund-code NIFTYBEES.NS     # trend plus 30/60/90-day scenario
-python scripts/transformation/adjust_nav.py                 # fix unit splits and bad prices
-python scripts/etl/build_app_snapshot.py                    # daily prices for the app's charts
 python scripts/ml/backtest_nav_trend.py                     # is the trend a usable prediction?
+```
+
+### 6. Build the final tables with dbt
+
+dbt fixes unit splits, calculates every metric and makes the 13 tables in `data/marts/`. It has its own environment, because it needs an older `protobuf` than the app.
+
+```bash
+python -m venv venv-dbt
+venv-dbt/Scripts/python -m pip install -r requirements-dbt.txt   # venv-dbt/bin/python on Mac or Linux
+
+cd dbt                                                           # dbt must run from this folder
+../venv-dbt/Scripts/dbt build --profiles-dir .                   # build and test every table
+../venv-dbt/Scripts/dbt run-operation publish --profiles-dir . --args "{folder: ../data}"
+cd ..
+
+python -m scripts.analysis.check_dbt_parity                      # compare with the Python version
+```
+
+The shortlist stays in Python and reads dbt's adjusted prices. When it changes, run `dbt build` and `publish` again:
+
+```bash
 python scripts/analytics/moderate_risk_shortlist.py         # the 5-fund business question
-python scripts/etl/build_marts.py                           # final tables in data/marts/
+python scripts/etl/build_app_snapshot.py                    # daily prices for the app's charts
 python scripts/analytics/build_metrics_manifest.py          # refresh docs/metrics.json + README table
 ```
 
-### 6. Explore the dashboard & app
+### 7. Explore the dashboard & app
 
 - **Power BI:** open `powerbi/mf_analytics_dashboard.pbix`. The data is inside the file, so it opens without a database. To refresh it, first set the `DataFolder` parameter to your own `data/marts` folder.
 - **Streamlit:** `streamlit run streamlit/app.py` → open `http://localhost:8501` (no database needed, it reads the repo snapshot; deploy notes in [`streamlit/README.md`](streamlit/README.md)).
@@ -285,7 +304,10 @@ mf-analytics-platform/
 ├── data/
 │   ├── raw/                  # AMFI + Yahoo source parquet
 │   ├── processed/            # Cleaned, transformed data
+│   ├── marts/                # 13 final tables, made by dbt
+│   ├── snapshots/            # History of fund category changes
 │   └── app/                  # Snapshot the Streamlit app runs from
+├── dbt/                      # dbt project: staging, intermediate, marts, tests
 ├── docs/
 │   ├── analysis/             # Moderate-risk shortlist + trend backtest
 │   ├── architecture/         # Architecture diagrams + Mermaid
@@ -329,6 +351,7 @@ mf-analytics-platform/
 ├── CLAUDE.md                 # Claude Code project context
 ├── PROJECT_PLAN.md           # Week-by-week execution plan
 ├── requirements.txt          # Full Python dependencies
+├── requirements-dbt.txt      # dbt only, in its own environment
 └── README.md
 ```
 

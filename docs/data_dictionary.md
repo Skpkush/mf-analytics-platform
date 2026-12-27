@@ -9,7 +9,7 @@
 
 ## Published marts (`data/marts/`)
 
-The final tables for Power BI, dbt and the app, built by `scripts/etl/build_marts.py`. The Streamlit app reads its metrics, fund list and shortlist from here.
+The final tables for Power BI and the app, built by the dbt project in `dbt/`. If a column's name or type changes, the dbt build stops. `scripts/analysis/check_dbt_parity.py` compares every table with a separate Python version. The Streamlit app reads its metrics, fund list and shortlist from here.
 
 | File | One row per | Rows | Columns |
 |---|---|---:|---|

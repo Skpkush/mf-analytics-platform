@@ -1,0 +1,344 @@
+version: 2
+
+# Locked columns. If a name or type changes, the build stops before Power BI or the app break.
+models:
+  - name: dim_date
+    description: "One row per day, 2015 to 2030."
+    config:
+      meta:
+        sort_by: date_key
+    columns:
+      - name: date_key
+        data_type: integer
+        constraints:
+          - type: not_null
+      - name: full_date
+        data_type: timestamp
+      - name: month_start
+        data_type: timestamp
+      - name: month_label
+        data_type: varchar
+      - name: year
+        data_type: integer
+      - name: financial_year
+        data_type: varchar
+      - name: financial_quarter
+        data_type: varchar
+
+  - name: dim_fund
+    description: "One row per AMFI scheme, Yahoo ETF or index."
+    config:
+      meta:
+        sort_by: fund_key
+    columns:
+      - name: fund_key
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: scheme_code
+        data_type: varchar
+      - name: fund_name
+        data_type: varchar
+      - name: base_fund_name
+        data_type: varchar
+      - name: fund_label
+        data_type: varchar
+      - name: amc_name
+        data_type: varchar
+      - name: amc_short_name
+        data_type: varchar
+      - name: asset_group
+        data_type: varchar
+      - name: asset_class
+        data_type: varchar
+      - name: sub_category
+        data_type: varchar
+      - name: sector
+        data_type: varchar
+      - name: plan_type
+        data_type: varchar
+      - name: plan_group
+        data_type: varchar
+      - name: option_type
+        data_type: varchar
+      - name: source
+        data_type: varchar
+      - name: is_benchmark
+        data_type: boolean
+      - name: is_live
+        data_type: boolean
+
+  - name: dim_investor_demo
+    description: "SYNTHETIC. One row per made-up investor."
+    config:
+      meta:
+        sort_by: investor_key
+    columns:
+      - name: investor_key
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: investor_id
+        data_type: varchar
+      - name: segment
+        data_type: varchar
+      - name: age_group
+        data_type: varchar
+      - name: state
+        data_type: varchar
+      - name: risk_profile
+        data_type: varchar
+      - name: is_synthetic
+        data_type: boolean
+
+  - name: fct_fund_metrics
+    description: "One row per fund with its latest metrics, as decimals."
+    config:
+      meta:
+        sort_by: fund_key
+    columns:
+      - name: fund_key
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: as_of_date_key
+        data_type: integer
+      - name: return_1y
+        data_type: double
+      - name: cagr_1y
+        data_type: double
+      - name: return_3y
+        data_type: double
+      - name: cagr_3y
+        data_type: double
+      - name: return_5y
+        data_type: double
+      - name: cagr_5y
+        data_type: double
+      - name: volatility_1y
+        data_type: double
+      - name: sharpe
+        data_type: double
+      - name: sortino
+        data_type: double
+      - name: beta
+        data_type: double
+      - name: alpha
+        data_type: double
+      - name: max_drawdown_1y
+        data_type: double
+      - name: max_drawdown_3y
+        data_type: double
+      - name: ineligible_reason
+        data_type: varchar
+      - name: is_metric_eligible
+        data_type: boolean
+      - name: treynor
+        data_type: double
+      - name: risk_tier
+        data_type: varchar
+      - name: latest_nav
+        data_type: double
+      - name: latest_nav_date
+        data_type: timestamp
+
+  - name: fct_fund_year
+    description: "One row per comparable fund and calendar year."
+    config:
+      meta:
+        sort_by: fund_key, year
+    columns:
+      - name: fund_key
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: year
+        data_type: integer
+        constraints:
+          - type: not_null
+      - name: year_label
+        data_type: varchar
+      - name: year_return
+        data_type: double
+
+  - name: fct_holdings_demo
+    description: "SYNTHETIC. One row per investor and fund held."
+    config:
+      meta:
+        sort_by: investor_key, fund_key
+    columns:
+      - name: investor_key
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: fund_key
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: units_held
+        data_type: double
+      - name: aum_inr
+        data_type: double
+      - name: is_synthetic
+        data_type: boolean
+
+  - name: fct_market_months
+    description: "One row per fund, with its average return in rising and falling months."
+    config:
+      meta:
+        sort_by: fund_key
+    columns:
+      - name: fund_key
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: months_rising
+        data_type: bigint
+      - name: months_falling
+        data_type: bigint
+      - name: return_rising
+        data_type: double
+      - name: return_falling
+        data_type: double
+
+  - name: fct_nav_monthly
+    description: "One row per fund and month, with the last adjusted NAV of the month."
+    config:
+      meta:
+        sort_by: fund_key, date_key
+    columns:
+      - name: fund_key
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: date_key
+        data_type: integer
+        constraints:
+          - type: not_null
+      - name: month_end_date
+        data_type: timestamp
+      - name: nav_date
+        data_type: timestamp
+      - name: nav_adj
+        data_type: double
+
+  - name: fct_plan_gap
+    description: "One row per matched Direct and Regular plan."
+    config:
+      meta:
+        sort_by: fund_key
+    columns:
+      - name: fund_key
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: regular_fund_key
+        data_type: bigint
+      - name: gap_1y
+        data_type: double
+      - name: gap_3y
+        data_type: double
+      - name: gap_5y
+        data_type: double
+
+  - name: fct_shortlist
+    description: "The five shortlisted funds."
+    config:
+      meta:
+        sort_by: rank
+    columns:
+      - name: fund_key
+        data_type: bigint
+      - name: as_of_date_key
+        data_type: bigint
+      - name: rank
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: fund_label
+        data_type: varchar
+      - name: category
+        data_type: varchar
+      - name: role
+        data_type: varchar
+      - name: score
+        data_type: double
+      - name: cagr_756d
+        data_type: double
+      - name: volatility_756d
+        data_type: double
+      - name: max_drawdown_756d
+        data_type: double
+      - name: beta_756d
+        data_type: double
+      - name: sortino_756d
+        data_type: double
+      - name: downside_capture
+        data_type: double
+      - name: consistency
+        data_type: double
+      - name: weight_test_rate
+        data_type: double
+
+  - name: fct_shortlist_steps
+    description: "Funds left after each screening step."
+    config:
+      meta:
+        sort_by: step_order
+    columns:
+      - name: step_order
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: step
+        data_type: varchar
+      - name: funds_left
+        data_type: bigint
+
+  - name: fct_transactions_demo
+    description: "SYNTHETIC. One row per made-up transaction."
+    config:
+      meta:
+        sort_by: transaction_key
+    columns:
+      - name: transaction_key
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: investor_key
+        data_type: bigint
+      - name: fund_key
+        data_type: bigint
+      - name: date_key
+        data_type: integer
+      - name: type
+        data_type: varchar
+      - name: amount
+        data_type: double
+      - name: units
+        data_type: double
+      - name: is_synthetic
+        data_type: boolean
+
+  - name: fct_walk_forward
+    description: "One row per start date and approach."
+    config:
+      meta:
+        sort_by: window_start, approach_order
+    columns:
+      - name: window_start
+        data_type: timestamp
+        constraints:
+          - type: not_null
+      - name: date_key
+        data_type: integer
+      - name: approach
+        data_type: varchar
+      - name: approach_order
+        data_type: bigint
+        constraints:
+          - type: not_null
+      - name: return_1y
+        data_type: double
+      - name: max_drawdown
+        data_type: double

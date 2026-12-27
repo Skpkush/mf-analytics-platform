@@ -10,6 +10,9 @@ A person's decision in data/reference/nav_break_decisions.csv always wins.
 Where there is none, clear splits and bad prices are handled by rule and
 flagged `_auto`. Everything else is flagged `needs_review`.
 
+dbt follows the same rules in int_nav_adjusted and normally writes the first file.
+check_dbt_parity.py compares the two.
+
 Outputs:
     data/processed/nav_adjusted.parquet             every NAV (not in git)
     docs/analysis/data_quality/nav_adjustments.csv  one row per large move
