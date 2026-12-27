@@ -12,7 +12,7 @@
     {%- for node in graph.nodes.values() | sort(attribute='name')
         if node.resource_type == 'model' and node.schema == 'marts' -%}
         {% do write_parquet(
-            'SELECT * FROM marts.' ~ node.name ~ ' ORDER BY ' ~ node.config.meta.sort_by,
+            'SELECT * FROM marts.' ~ node.name ~ ' ORDER BY ' ~ node.config.meta.publish_order,
             folder ~ '/marts/' ~ node.name
         ) %}
     {%- endfor -%}

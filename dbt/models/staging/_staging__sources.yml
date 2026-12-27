@@ -9,8 +9,16 @@ sources:
     tables:
       - name: amfi_nav_history
         description: Every NAV since June 2021, one row per scheme and date.
+        # A separate check:  dbt source freshness --profiles-dir .
+        # The longest break between Nifty 50 dates so far is 5 days, so weekends and holidays pass.
+        config: &daily_file
+          loaded_at_field: date
+          freshness:
+            warn_after: {count: 6, period: day}
+            error_after: {count: 10, period: day}
       - name: amfi_nav_current
         description: The latest AMFI list, one row per scheme, with its category.
+        config: *daily_file
 
   - name: yahoo
     description: Prices downloaded from Yahoo Finance.
@@ -21,6 +29,7 @@ sources:
         description: Market prices of some ETFs.
       - name: yahoo_benchmark
         description: Index levels. The Nifty 50 dates are the project's trading calendar.
+        config: *daily_file
 
   - name: demo
     description: Synthetic data made by this project. No real investors.

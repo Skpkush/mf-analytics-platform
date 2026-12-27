@@ -6,339 +6,729 @@ models:
     description: "One row per day, 2015 to 2030."
     config:
       meta:
-        sort_by: date_key
+        publish_order: date_key
     columns:
       - name: date_key
+        description: "The day as a number, such as 20260527."
         data_type: integer
+        data_tests:
+          - unique
         constraints:
           - type: not_null
       - name: full_date
+        description: "The day."
         data_type: timestamp
       - name: month_start
+        description: "First day of the month."
         data_type: timestamp
       - name: month_label
+        description: "Month and year, such as May 2026."
         data_type: varchar
       - name: year
+        description: "Calendar year."
         data_type: integer
       - name: financial_year
+        description: "Indian financial year, April to March, such as FY2026-27."
         data_type: varchar
       - name: financial_quarter
+        description: "Quarter of the Indian financial year. Q1FY27 is April to June 2026."
         data_type: varchar
 
   - name: dim_fund
     description: "One row per AMFI scheme, Yahoo ETF or index."
     config:
       meta:
-        sort_by: fund_key
+        publish_order: fund_key
     columns:
       - name: fund_key
+        description: "The AMFI code. For a Yahoo ticker, a fixed number made from its text, above 1,000,000,000."
         data_type: bigint
+        data_tests:
+          - unique
+          - relationships:
+              arguments:
+                to: ref('fct_fund_metrics')
+                field: fund_key
         constraints:
           - type: not_null
       - name: scheme_code
+        description: "The AMFI code or Yahoo ticker, as text."
         data_type: varchar
+        data_tests:
+          - not_null
+          - unique
       - name: fund_name
+        description: "Full name from the source."
         data_type: varchar
+        data_tests:
+          - not_null
       - name: base_fund_name
+        description: "Name without the plan and payout option, so plans of one fund share it."
         data_type: varchar
       - name: fund_label
+        description: "Short name for charts, with the plan where it matters."
         data_type: varchar
+        data_tests:
+          - not_null
       - name: amc_name
+        description: "Fund house, or the index group for an index."
         data_type: varchar
       - name: amc_short_name
+        description: "Fund house without the words Mutual Fund."
         data_type: varchar
       - name: asset_group
+        description: "One of eight clear groups. Use this one to compare funds."
         data_type: varchar
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Debt", "Equity", "Index funds and ETFs", "Hybrid", "Fund of funds", "Solution oriented", "Gold", "Benchmark index"]
       - name: asset_class
+        description: "AMFI's broad class. Its old and new names overlap, so prefer asset_group."
         data_type: varchar
       - name: sub_category
+        description: "AMFI's detailed category. Empty for old schemes that have none."
         data_type: varchar
       - name: sector
+        description: "Sector or theme, taken from words in the fund's name. Empty when there is none."
         data_type: varchar
       - name: plan_type
+        description: "Plan found in the name, before index funds and ETFs are separated."
         data_type: varchar
       - name: plan_group
+        description: "Direct, Regular, ETF or Index."
         data_type: varchar
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Direct", "Regular", "ETF", "Index"]
       - name: option_type
+        description: "Growth or IDCW. Empty when the name has neither."
         data_type: varchar
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Growth", "IDCW"]
       - name: source
+        description: "Where prices come from: AMFI NAVs, Yahoo ETF prices or Yahoo index levels."
         data_type: varchar
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["amfi", "yahoo_etf", "yahoo_benchmark"]
       - name: is_benchmark
+        description: "True for the five market indices."
         data_type: boolean
       - name: is_live
+        description: "True when AMFI has a NAV in its latest month. Always true for Yahoo tickers."
         data_type: boolean
+        data_tests:
+          - not_null
 
   - name: dim_investor_demo
     description: "SYNTHETIC. One row per made-up investor."
     config:
       meta:
-        sort_by: investor_key
+        publish_order: investor_key
     columns:
       - name: investor_key
+        description: "The made-up investor's number."
         data_type: bigint
+        data_tests:
+          - unique
         constraints:
           - type: not_null
       - name: investor_id
+        description: "The investor's ID, such as INV followed by the number."
         data_type: varchar
       - name: segment
+        description: "Retail, HNI (wealthy individual) or Institutional."
         data_type: varchar
       - name: age_group
+        description: "Age band."
         data_type: varchar
       - name: state
+        description: "Indian state."
         data_type: varchar
       - name: risk_profile
+        description: "Conservative, Moderate or Aggressive."
         data_type: varchar
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Conservative", "Moderate", "Aggressive"]
       - name: is_synthetic
+        description: "Always true, because the data is synthetic."
         data_type: boolean
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [true]
+                quote: false
 
   - name: fct_fund_metrics
     description: "One row per fund with its latest metrics, as decimals."
     config:
       meta:
-        sort_by: fund_key
+        publish_order: fund_key
     columns:
       - name: fund_key
+        description: "The fund. Matches `dim_fund`."
         data_type: bigint
+        data_tests:
+          - unique
+          - relationships:
+              arguments:
+                to: ref('dim_fund')
+                field: fund_key
         constraints:
           - type: not_null
       - name: as_of_date_key
+        description: "The day every metric is measured on. Matches `dim_date`."
         data_type: integer
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
       - name: return_1y
+        description: "Total return over 1 year, as a decimal. Empty with too little history."
         data_type: double
+        data_tests:
+          - not_null:
+              config:
+                where: is_metric_eligible
+          - in_range:
+              arguments:
+                min_value: -1
+                max_value: 3
       - name: cagr_1y
+        description: "Return per year over 1 year, as a decimal."
         data_type: double
+        data_tests:
+          - in_range:
+              arguments:
+                min_value: -1
+                max_value: 3
       - name: return_3y
+        description: "Total return over 3 years, as a decimal. Empty with too little history."
         data_type: double
+        data_tests:
+          - in_range:
+              arguments:
+                min_value: -1
       - name: cagr_3y
+        description: "Return per year over 3 years, as a decimal."
         data_type: double
+        data_tests:
+          - in_range:
+              arguments:
+                min_value: -1
+                max_value: 3
       - name: return_5y
+        description: "Total return over 5 years, as a decimal. Empty with too little history."
         data_type: double
+        data_tests:
+          - in_range:
+              arguments:
+                min_value: -1
       - name: cagr_5y
+        description: "Return per year over 5 years, as a decimal."
         data_type: double
+        data_tests:
+          - in_range:
+              arguments:
+                min_value: -1
+                max_value: 3
       - name: volatility_1y
+        description: "How much daily returns varied over one year, scaled to a year, as a decimal."
         data_type: double
+        data_tests:
+          - not_null:
+              config:
+                where: is_metric_eligible
+          - in_range:
+              arguments:
+                min_value: 0
       - name: sharpe
+        description: "One-year return above the repo rate for each unit of volatility. Empty for cash funds."
         data_type: double
       - name: sortino
+        description: "Like Sharpe, but counts only the days below the repo rate as risk."
         data_type: double
       - name: beta
+        description: "How much the fund moved for each 1% move in the Nifty 50, over 3 years."
         data_type: double
       - name: alpha
+        description: "Yearly return above what beta predicts, over 3 years, as a decimal."
         data_type: double
       - name: max_drawdown_1y
+        description: "Largest fall from a peak in one year, as a negative decimal."
         data_type: double
+        data_tests:
+          - in_range:
+              arguments:
+                min_value: -1
+                max_value: 0
       - name: max_drawdown_3y
+        description: "Largest fall from a peak in 3 years, as a negative decimal."
         data_type: double
+        data_tests:
+          - in_range:
+              arguments:
+                min_value: -1
+                max_value: 0
       - name: ineligible_reason
+        description: "Why the fund is left out of comparisons. Empty text means it is included."
         data_type: varchar
       - name: is_metric_eligible
+        description: "True when the fund can be compared. Filter on this for averages and rankings."
         data_type: boolean
+        data_tests:
+          - not_null
       - name: treynor
+        description: "One-year return above the repo rate for each unit of beta, as a decimal."
         data_type: double
       - name: risk_tier
+        description: "Risk level from one-year volatility, with limits at 5%, 10%, 18% and 30%."
         data_type: varchar
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Very Low", "Low", "Medium", "High", "Very High"]
       - name: latest_nav
+        description: "Latest published NAV, or price for a Yahoo ticker."
         data_type: double
+        data_tests:
+          - not_null
       - name: latest_nav_date
+        description: "Day of the latest NAV."
         data_type: timestamp
 
   - name: fct_fund_year
     description: "One row per comparable fund and calendar year."
     config:
       meta:
-        sort_by: fund_key, year
+        publish_order: fund_key, year
+    data_tests:
+      - unique_together:
+          arguments:
+            columns: [fund_key, year]
     columns:
       - name: fund_key
+        description: "The fund. Matches `dim_fund`."
         data_type: bigint
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_fund')
+                field: fund_key
         constraints:
           - type: not_null
       - name: year
+        description: "Calendar year."
         data_type: integer
         constraints:
           - type: not_null
       - name: year_label
+        description: "The year, or a label such as 2026 to May when it isn't finished."
         data_type: varchar
       - name: year_return
+        description: "Return in the year, as a decimal. The latest year may be part of a year."
         data_type: double
+        data_tests:
+          - not_null
+          - in_range:
+              arguments:
+                min_value: -1
+                max_value: 3
 
   - name: fct_holdings_demo
     description: "SYNTHETIC. One row per investor and fund held."
     config:
       meta:
-        sort_by: investor_key, fund_key
+        publish_order: investor_key, fund_key
+    data_tests:
+      - unique_together:
+          arguments:
+            columns: [investor_key, fund_key]
     columns:
       - name: investor_key
+        description: "The made-up investor. Matches `dim_investor_demo`."
         data_type: bigint
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_investor_demo')
+                field: investor_key
         constraints:
           - type: not_null
       - name: fund_key
+        description: "The fund. Matches `dim_fund`."
         data_type: bigint
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_fund')
+                field: fund_key
         constraints:
           - type: not_null
       - name: units_held
+        description: "Units bought minus units sold."
         data_type: double
+        data_tests:
+          - in_range:
+              arguments:
+                min_value: 0
       - name: aum_inr
+        description: "Value in rupees at the latest adjusted NAV."
         data_type: double
+        data_tests:
+          - not_null
+          - in_range:
+              arguments:
+                min_value: 0
       - name: is_synthetic
+        description: "Always true, because the data is synthetic."
         data_type: boolean
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [true]
+                quote: false
 
   - name: fct_market_months
     description: "One row per fund, with its average return in rising and falling months."
     config:
       meta:
-        sort_by: fund_key
+        publish_order: fund_key
     columns:
       - name: fund_key
+        description: "The fund. Matches `dim_fund`."
         data_type: bigint
+        data_tests:
+          - unique
+          - relationships:
+              arguments:
+                to: ref('dim_fund')
+                field: fund_key
         constraints:
           - type: not_null
       - name: months_rising
+        description: "Months counted in which the Nifty 50 rose."
         data_type: bigint
       - name: months_falling
+        description: "Months counted in which the Nifty 50 fell."
         data_type: bigint
       - name: return_rising
+        description: "Average monthly return when the Nifty 50 rose, as a decimal."
         data_type: double
+        data_tests:
+          - not_null
       - name: return_falling
+        description: "Average monthly return when the Nifty 50 fell, as a decimal."
         data_type: double
+        data_tests:
+          - not_null
 
   - name: fct_nav_monthly
     description: "One row per fund and month, with the last adjusted NAV of the month."
     config:
       meta:
-        sort_by: fund_key, date_key
+        publish_order: fund_key, date_key
+    data_tests:
+      - unique_together:
+          arguments:
+            columns: [fund_key, date_key]
     columns:
       - name: fund_key
+        description: "The fund. Matches `dim_fund`."
         data_type: bigint
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_fund')
+                field: fund_key
         constraints:
           - type: not_null
       - name: date_key
+        description: "Last calendar day of the month. Matches `dim_date`."
         data_type: integer
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
         constraints:
           - type: not_null
       - name: month_end_date
+        description: "Last calendar day of the month."
         data_type: timestamp
       - name: nav_date
+        description: "Day the NAV belongs to, which can be before the month end."
         data_type: timestamp
       - name: nav_adj
+        description: "NAV after unit splits are fixed, so months can be compared."
         data_type: double
+        data_tests:
+          - not_null
+          - in_range:
+              arguments:
+                min_value: 0
 
   - name: fct_plan_gap
     description: "One row per matched Direct and Regular plan."
     config:
       meta:
-        sort_by: fund_key
+        publish_order: fund_key
     columns:
       - name: fund_key
+        description: "The Direct plan. Matches `dim_fund`."
         data_type: bigint
+        data_tests:
+          - unique
+          - relationships:
+              arguments:
+                to: ref('dim_fund')
+                field: fund_key
         constraints:
           - type: not_null
       - name: regular_fund_key
+        description: "The Regular plan of the same fund. Matches `dim_fund`."
         data_type: bigint
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('dim_fund')
+                field: fund_key
       - name: gap_1y
+        description: "Direct minus Regular return per year over 1 year, as a decimal."
         data_type: double
       - name: gap_3y
+        description: "Direct minus Regular return per year over 3 years, as a decimal."
         data_type: double
       - name: gap_5y
+        description: "Direct minus Regular return per year over 5 years, as a decimal."
         data_type: double
 
   - name: fct_shortlist
     description: "The five shortlisted funds."
     config:
       meta:
-        sort_by: rank
+        publish_order: rank
     columns:
       - name: fund_key
+        description: "The fund. Matches `dim_fund`."
         data_type: bigint
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('dim_fund')
+                field: fund_key
       - name: as_of_date_key
+        description: "The day the shortlist was made for."
         data_type: bigint
       - name: rank
+        description: "Position in the shortlist, 1 to 5."
         data_type: bigint
+        data_tests:
+          - unique
         constraints:
           - type: not_null
       - name: fund_label
+        description: "Short fund name."
         data_type: varchar
       - name: category
+        description: "Category used by the screen."
         data_type: varchar
       - name: role
+        description: "What the fund does in the basket, such as Stabiliser."
         data_type: varchar
+        data_tests:
+          - not_null
       - name: score
+        description: "Score from 0 to 100 against funds that passed the risk limits."
         data_type: double
       - name: cagr_756d
+        description: "Return per year over 756 trading days, as a decimal."
         data_type: double
       - name: volatility_756d
+        description: "Yearly volatility over 756 trading days, as a decimal."
         data_type: double
       - name: max_drawdown_756d
+        description: "Largest fall over 756 trading days, as a negative decimal."
         data_type: double
+        data_tests:
+          - in_range:
+              arguments:
+                min_value: -1
+                max_value: 0
       - name: beta_756d
+        description: "Beta against the Nifty 50 over 756 trading days."
         data_type: double
       - name: sortino_756d
+        description: "Sortino ratio over 756 trading days."
         data_type: double
       - name: downside_capture
+        description: "Average fund return divided by the Nifty 50's, on days the Nifty 50 fell. Lower is safer."
         data_type: double
       - name: consistency
+        description: "Share of one-year periods in which the fund beat its category's median."
         data_type: double
+        data_tests:
+          - in_range:
+              arguments:
+                min_value: 0
+                max_value: 1
       - name: weight_test_rate
+        description: "Share of tests with random score weights in which the fund stayed on the shortlist."
         data_type: double
+        data_tests:
+          - in_range:
+              arguments:
+                min_value: 0
+                max_value: 1
 
   - name: fct_shortlist_steps
     description: "Funds left after each screening step."
     config:
       meta:
-        sort_by: step_order
+        publish_order: step_order
     columns:
       - name: step_order
+        description: "Order of the step."
         data_type: bigint
+        data_tests:
+          - unique
         constraints:
           - type: not_null
       - name: step
+        description: "Name of the screening step."
         data_type: varchar
       - name: funds_left
+        description: "Funds left after the step."
         data_type: bigint
+        data_tests:
+          - not_null
 
   - name: fct_transactions_demo
     description: "SYNTHETIC. One row per made-up transaction."
     config:
       meta:
-        sort_by: transaction_key
+        publish_order: transaction_key
     columns:
       - name: transaction_key
+        description: "Number of the made-up transaction, in date order."
         data_type: bigint
+        data_tests:
+          - unique
         constraints:
           - type: not_null
       - name: investor_key
+        description: "The made-up investor. Matches `dim_investor_demo`."
         data_type: bigint
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_investor_demo')
+                field: investor_key
       - name: fund_key
+        description: "The fund. Matches `dim_fund`."
         data_type: bigint
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_fund')
+                field: fund_key
       - name: date_key
+        description: "Day of the transaction. Matches `dim_date`."
         data_type: integer
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
       - name: type
+        description: "SIP, Lumpsum or Redemption."
         data_type: varchar
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["SIP", "Lumpsum", "Redemption"]
       - name: amount
+        description: "Rupees. Positive for redemptions too, so use type to subtract them."
         data_type: double
+        data_tests:
+          - in_range:
+              arguments:
+                min_value: 0
       - name: units
+        description: "Units. Positive for redemptions too."
         data_type: double
       - name: is_synthetic
+        description: "Always true, because the data is synthetic."
         data_type: boolean
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [true]
+                quote: false
 
   - name: fct_walk_forward
     description: "One row per start date and approach."
     config:
       meta:
-        sort_by: window_start, approach_order
+        publish_order: window_start, approach_order
+    data_tests:
+      - unique_together:
+          arguments:
+            columns: [window_start, approach_order]
     columns:
       - name: window_start
+        description: "First day of the test year."
         data_type: timestamp
         constraints:
           - type: not_null
       - name: date_key
+        description: "First day of the test year. Matches `dim_date`."
         data_type: integer
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
       - name: approach
+        description: "How the funds were picked: this shortlist, or one of three alternatives."
         data_type: varchar
       - name: approach_order
+        description: "Order of the approaches in charts."
         data_type: bigint
         constraints:
           - type: not_null
       - name: return_1y
+        description: "Return in the year after the start date, as a decimal."
         data_type: double
       - name: max_drawdown
+        description: "Largest fall in that year, as a negative decimal."
         data_type: double
+        data_tests:
+          - in_range:
+              arguments:
+                min_value: -1
+                max_value: 0

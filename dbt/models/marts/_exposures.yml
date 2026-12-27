@@ -1,0 +1,41 @@
+version: 2
+
+# Who reads the final tables. `dbt ls -s +exposure:streamlit_app` lists everything the app needs.
+exposures:
+  - name: power_bi_report
+    label: Power BI report
+    type: dashboard
+    maturity: high
+    description: >
+      The advisor report in powerbi/report. It imports all 13 files in data/marts.
+      The investor pages use synthetic data.
+    owner: &owner
+      name: Sumit Kumar Prajapat
+    depends_on:
+      - ref('dim_date')
+      - ref('dim_fund')
+      - ref('dim_investor_demo')
+      - ref('fct_fund_metrics')
+      - ref('fct_fund_year')
+      - ref('fct_holdings_demo')
+      - ref('fct_market_months')
+      - ref('fct_nav_monthly')
+      - ref('fct_plan_gap')
+      - ref('fct_shortlist')
+      - ref('fct_shortlist_steps')
+      - ref('fct_transactions_demo')
+      - ref('fct_walk_forward')
+
+  - name: streamlit_app
+    label: Streamlit app
+    type: application
+    maturity: high
+    url: https://mf-analytics-platform-nmndaxxuzmzhckvswpue3h.streamlit.app/
+    description: >
+      The public app in streamlit/. Its daily price charts read data/app, which
+      build_app_snapshot.py makes from the raw files.
+    owner: *owner
+    depends_on:
+      - ref('dim_fund')
+      - ref('fct_fund_metrics')
+      - ref('fct_shortlist')

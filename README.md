@@ -272,6 +272,8 @@ venv-dbt/Scripts/python -m pip install -r requirements-dbt.txt   # venv-dbt/bin/
 cd dbt                                                           # dbt must run from this folder
 ../venv-dbt/Scripts/dbt build --profiles-dir .                   # build and test every table
 ../venv-dbt/Scripts/dbt run-operation publish --profiles-dir . --args "{folder: ../data}"
+../venv-dbt/Scripts/dbt source freshness --profiles-dir .        # fails when the NAVs are more than 10 days old
+../venv-dbt/Scripts/dbt docs generate --profiles-dir .           # table docs; open them with "dbt docs serve"
 cd ..
 
 python -m scripts.analysis.check_dbt_parity                      # compare with the Python version
