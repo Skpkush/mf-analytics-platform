@@ -30,6 +30,7 @@ A portfolio project on Indian mutual fund data: Python ingestion, a star schema,
 
 **🔴 Live Demo:** [mf-analytics-platform.streamlit.app](https://mf-analytics-platform-nmndaxxuzmzhckvswpue3h.streamlit.app/)
 
+[![Checks](https://github.com/Skpkush/mf-analytics-platform/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Skpkush/mf-analytics-platform/actions/workflows/ci.yml)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit%20Cloud-FF4B4B?logo=streamlit&logoColor=white)](https://mf-analytics-platform-nmndaxxuzmzhckvswpue3h.streamlit.app/)
 ![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
 ![Pandas](https://img.shields.io/badge/pandas-3.x-150458?logo=pandas&logoColor=white)

@@ -1,0 +1,87 @@
+# Checks every pull request, and main after each merge.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FAIL_ON_SKIP: "1"  # A skipped test must not look like a passed one. See tests/conftest.py.
+  PYTHONUTF8: "1"
+
+jobs:
+  tests:
+    name: Code style and Python tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install packages
+        run: pip install -r requirements.txt
+      - name: Check code style
+        run: ruff check .
+      # The dbt job runs the files left out here, because they need dbt or its results.
+      - name: Run Python tests
+        run: >
+          python -m pytest -q
+          --ignore-glob="tests/test_dbt_*.py"
+          --ignore=tests/test_shortlist_stress_test.py
+
+  dbt:
+    name: dbt build and data tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dbt.txt
+      # dbt needs an older protobuf than the app, so it has its own environment.
+      - name: Install packages
+        run: |
+          pip install -r requirements.txt
+          python -m venv venv-dbt
+          venv-dbt/bin/pip install -r requirements-dbt.txt
+      - name: Build and test every table
+        working-directory: dbt
+        run: ../venv-dbt/bin/dbt build --profiles-dir .
+      - name: Check that data/marts is up to date
+        run: python -m scripts.analysis.check_dbt_parity --published
+      - name: Compare every table with the Python version
+        if: github.event_name != 'pull_request'  # Slow, so it runs after a merge or by hand.
+        run: python -m scripts.analysis.check_dbt_parity
+      - name: Write the files that the tests read
+        working-directory: dbt
+        run: >
+          ../venv-dbt/bin/dbt run-operation publish --profiles-dir .
+          --args "{folder: ../data}"
+      - name: Run Python tests that need dbt
+        run: python -m pytest -q tests/test_dbt_*.py tests/test_shortlist_stress_test.py
+      - name: Save dbt logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: dbt-logs
+          path: |
+            dbt/logs/
+            dbt/target/run_results.json
+          if-no-files-found: ignore
+          retention-days: 14
