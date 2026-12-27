@@ -1,0 +1,52 @@
+version: 2
+
+models:
+  - name: int_nav_moved_funds
+    description: Funds with at least one one-day move above 20%.
+    columns:
+      - name: scheme_code
+        data_tests: [not_null, unique]
+
+  - name: int_nav_bad_prices
+    description: NAVs ignored as bad prices, by rule or by a person.
+
+  - name: int_nav_breaks
+    description: Each large move, whether it looks like a split, and what was done.
+
+  - name: int_nav_adjusted
+    description: >
+      One row per scheme and NAV date. nav_adj is comparable over time. Loads only new
+      days, and rebuilds a fund from its first day when a split changes its history.
+    columns:
+      - name: scheme_code
+        data_tests: [not_null]
+      - name: adjustment_factor
+        data_tests: [not_null]
+      - name: quality_flag
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - ok
+                  - no_nav
+                  - needs_review
+                  - split_auto
+                  - split_reviewed
+                  - real_reviewed
+                  - exclude_reviewed
+                  - bad_tick_auto
+                  - bad_tick_reviewed
+
+  - name: int_trading_days
+    description: Nifty 50 trading days with the index level and the RBI repo rate.
+    columns:
+      - name: trading_date
+        data_tests: [not_null, unique]
+      - name: annual_rate
+        data_tests: [not_null]
+
+  - name: int_fund_navs
+    description: AMFI NAVs and Yahoo prices in one list.
+
+  - name: int_daily_returns
+    description: Daily return per fund on Nifty 50 trading days, as a decimal.

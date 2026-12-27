@@ -4,6 +4,7 @@ Analysis: Compare dbt's tables with the Python pipeline (Task 5.1)
 ================================================================
 dbt may only replace the Python scripts once its results are the same. This
 compares every row both ways, so a missing, extra or changed row is counted.
+Copied values must be identical. Calculated values may differ by rounding only.
 
 Run `dbt build` first. Nothing is written except to the screen.
 
@@ -20,8 +21,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import duckdb
+import pandas as pd
 
-from scripts.analytics.fund_metrics import latest_file
+from scripts.analytics.fund_metrics import daily_returns, latest_file, load_benchmark
+from scripts.etl.build_marts import combine_navs
+from scripts.transformation.adjust_nav import drop_bad_ticks
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DBT_DIR = PROJECT_ROOT / "dbt"
@@ -29,6 +33,9 @@ DATABASE = PROJECT_ROOT / "data" / "dbt" / "mf_analytics.duckdb"
 RAW_DIR = PROJECT_ROOT / "data" / "raw"
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
 REFERENCE_DIR = PROJECT_ROOT / "data" / "reference"
+TRAIL_FILE = PROJECT_ROOT / "docs" / "analysis" / "data_quality" / "nav_adjustments.csv"
+TRAIL_DECIMALS = 6  # The trail file is rounded to this many places.
+ROUNDING = 1e-12  # Largest difference, relative for values above 1, that is only rounding.
 GARBLED_APOSTROPHE = "\u00e2\u0080\u0099"
 
 logger = logging.getLogger("check_dbt_parity")
@@ -36,11 +43,17 @@ logger = logging.getLogger("check_dbt_parity")
 
 @dataclass(frozen=True)
 class Comparison:
-    """Two queries that must return the same rows."""
+    """Two queries that must return the same rows.
+
+    `close` names calculated columns, which may differ by ROUNDING. The rows are
+    then matched on `keys`, and every other column must still be identical.
+    """
 
     name: str
     expected: str
     actual: str
+    keys: tuple[str, ...] = ()
+    close: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -72,12 +85,28 @@ def compare(connection: duckdb.DuckDBPyConnection, check: Comparison) -> Outcome
     def count(query: str) -> int:
         return connection.sql(f"SELECT COUNT(*) FROM ({query})").fetchall()[0][0]
 
+    def only_in(left: str, right: str) -> int:
+        if not check.close:
+            return count(f"({left}) EXCEPT ALL ({right})")
+        columns = connection.sql(f"SELECT * FROM ({left}) LIMIT 0").columns
+        same = [
+            f"(l.{name} IS NOT DISTINCT FROM r.{name} OR COALESCE(ABS(l.{name} - r.{name}) "
+            f"<= {ROUNDING} * GREATEST(1, ABS(l.{name})), FALSE))"
+            if name in check.close else f"l.{name} IS NOT DISTINCT FROM r.{name}"
+            for name in columns if name not in check.keys
+        ]
+        matched = " AND ".join(f"l.{name} = r.{name}" for name in check.keys)
+        return count(
+            f"SELECT 1 FROM ({left}) AS l LEFT JOIN ({right}) AS r ON {matched} "
+            f"WHERE r.{check.keys[0]} IS NULL OR NOT ({' AND '.join(same)})"
+        )
+
     return Outcome(
         check.name,
         count(check.expected),
         count(check.actual),
-        count(f"({check.expected}) EXCEPT ALL ({check.actual})"),
-        count(f"({check.actual}) EXCEPT ALL ({check.expected})"),
+        only_in(check.expected, check.actual),
+        only_in(check.actual, check.expected),
     )
 
 
@@ -136,6 +165,74 @@ def staging_checks() -> list[Comparison]:
     ]
 
 
+def python_returns(adjusted: pd.DataFrame, yahoo: pd.DataFrame) -> pd.DataFrame:
+    """Calculate daily returns with fund_metrics.py, for every fund.
+
+    Args:
+        adjusted: Output of `adjust_nav.adjust`.
+        yahoo: Clean Yahoo prices.
+
+    Returns:
+        scheme_code, nav_date, daily_return and follows_trading_day, one row per NAV
+        on a trading day.
+    """
+    calendar = load_benchmark().index
+    navs = combine_navs(adjusted, drop_bad_ticks(yahoo))
+    navs = navs[navs["nav_adj"].notna() & navs["date"].isin(calendar)]
+    panel = navs.pivot(index="date", columns="scheme_code", values="nav_adj").reindex(calendar)
+    returns = daily_returns(panel).to_numpy()
+    follows = panel.shift().notna().to_numpy()
+    rows, columns = panel.notna().to_numpy().nonzero()
+    return pd.DataFrame({
+        "scheme_code": panel.columns.to_numpy()[columns],
+        "nav_date": panel.index.to_numpy()[rows],
+        "daily_return": returns[rows, columns],
+        "follows_trading_day": follows[rows, columns],
+    })
+
+
+def adjustment_checks(connection: duckdb.DuckDBPyConnection) -> list[Comparison]:
+    """Compare the split fixes and daily returns with the Python results.
+
+    Args:
+        connection: Open database. The Python returns are added as a view.
+
+    Returns:
+        One comparison per model.
+    """
+    adjusted_file = PROCESSED_DIR / "nav_adjusted.parquet"
+    yahoo = pd.read_parquet(latest_file(PROCESSED_DIR, "nav_yahoo_clean_*.parquet"))
+    connection.register("python_returns", python_returns(pd.read_parquet(adjusted_file), yahoo))
+    return [
+        Comparison(
+            "int_nav_breaks",
+            f"SELECT row_id, action, split_factor, ratio FROM read_csv('{TRAIL_FILE.as_posix()}')",
+            "SELECT scheme_code || '_' || STRFTIME(nav_date, '%Y%m%d'), action, "
+            f"ROUND(split_factor, {TRAIL_DECIMALS}), ROUND(ratio, {TRAIL_DECIMALS}) "
+            "FROM intermediate.int_nav_breaks",
+        ),
+        Comparison(
+            "int_nav_adjusted",
+            "SELECT scheme_code, date::DATE AS nav_date, nav_raw, nav_adj, adjustment_factor, "
+            f"quality_flag FROM '{adjusted_file.as_posix()}'",
+            "SELECT scheme_code, nav_date, nav_raw, nav_adj, adjustment_factor, quality_flag "
+            "FROM intermediate.int_nav_adjusted",
+            keys=("scheme_code", "nav_date"),
+            close=("nav_adj", "adjustment_factor"),
+        ),
+        Comparison(
+            "int_daily_returns",
+            "SELECT scheme_code, nav_date::DATE AS nav_date, "
+            "CASE WHEN NOT ISNAN(daily_return) THEN daily_return END AS daily_return, "
+            "follows_trading_day FROM python_returns",
+            "SELECT scheme_code, nav_date, daily_return, follows_trading_day "
+            "FROM intermediate.int_daily_returns",
+            keys=("scheme_code", "nav_date"),
+            close=("daily_return",),
+        ),
+    ]
+
+
 def main() -> None:
     """Run every comparison and stop with an error if one differs."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)-7s %(message)s")
@@ -145,7 +242,7 @@ def main() -> None:
     os.chdir(DBT_DIR)  # dbt's views hold paths that start from its own folder.
     failed = 0
     with duckdb.connect(str(DATABASE), read_only=True) as connection:
-        for check in staging_checks():
+        for check in staging_checks() + adjustment_checks(connection):
             result = compare(connection, check)
             failed += not result.matches
             logger.log(

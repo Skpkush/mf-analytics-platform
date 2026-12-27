@@ -18,12 +18,24 @@ flags:
 
 vars:
   data_dir: "../data"
+  # The same limits as profile_nav_breaks.py and adjust_nav.py. A pytest compares them.
+  break_threshold: 0.20        # A one-day move this large is looked at.
+  split_sizes: [2, 5, 10, 20, 50, 100, 1000]
+  split_tolerance: 0.05        # Largest relative distance that still looks like a split.
+  hold_days: 5                 # NAV dates that must stay at the new level.
+  live_within_days: 10         # A live fund has a NAV this close to the end of the file.
+  bad_tick_move: 0.50          # A one-day move this large can be a bad price.
+  max_bad_run: 5               # NAV dates a bad price may last.
+  benchmark_ticker: "^NSEI"    # Nifty 50. Its dates are the trading calendar.
 
 models:
   mf_analytics:
     staging:
       +schema: staging
       +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: table
 
 seeds:
   mf_analytics:
@@ -38,6 +50,7 @@ seeds:
       +column_types:
         row_id: varchar
         group: varchar
+        decision: varchar
         source_url: varchar
         decision_note: varchar
         scheme_code: varchar

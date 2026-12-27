@@ -45,3 +45,18 @@ models:
               arguments:
                 to: ref('stg_amfi__schemes')
                 field: scheme_code
+
+  - name: stg_reference__nav_break_decisions
+    description: One row per decision a person made on a NAV.
+    columns:
+      - name: decision
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [split, bad_tick, real, exclude]
+
+  - name: stg_reference__risk_free_rate
+    description: One row per RBI repo rate change.
+    columns:
+      - name: effective_date
+        data_tests: [not_null, unique]
