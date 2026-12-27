@@ -50,3 +50,29 @@ models:
 
   - name: int_daily_returns
     description: Daily return per fund on Nifty 50 trading days, as a decimal.
+
+  - name: int_as_of_date
+    description: One row with the day that every metric is measured on.
+
+  - name: int_fund_list
+    description: One row per AMFI scheme, Yahoo ETF or index, with its latest price.
+    columns:
+      - name: scheme_code
+        data_tests: [not_null, unique]
+
+  - name: int_fund_eligibility
+    description: Whether each fund can be compared, and the first reason if it can't.
+    columns:
+      - name: scheme_code
+        data_tests: [not_null, unique]
+      - name: is_metric_eligible
+        data_tests: [not_null]
+
+  - name: int_fund_windows
+    description: Start and end NAV of each live fund's 1, 3 and 5 year window.
+
+  - name: int_fund_metrics
+    description: One row per fund with every metric. Returns and alpha are decimals.
+    columns:
+      - name: scheme_code
+        data_tests: [not_null, unique]

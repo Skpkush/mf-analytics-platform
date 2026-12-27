@@ -33,9 +33,15 @@ DATABASE = PROJECT_ROOT / "data" / "dbt" / "mf_analytics.duckdb"
 RAW_DIR = PROJECT_ROOT / "data" / "raw"
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
 REFERENCE_DIR = PROJECT_ROOT / "data" / "reference"
+MARTS_DIR = PROJECT_ROOT / "data" / "marts"
 TRAIL_FILE = PROJECT_ROOT / "docs" / "analysis" / "data_quality" / "nav_adjustments.csv"
 TRAIL_DECIMALS = 6  # The trail file is rounded to this many places.
 ROUNDING = 1e-12  # Largest difference, relative for values above 1, that is only rounding.
+COPIED_METRICS = ("ineligible_reason", "is_metric_eligible", "latest_nav", "latest_nav_date")
+METRICS = (
+    "return_1y", "cagr_1y", "return_3y", "cagr_3y", "return_5y", "cagr_5y", "volatility_1y",
+    "sharpe", "sortino", "beta", "alpha", "max_drawdown_1y", "max_drawdown_3y", "treynor",
+)
 GARBLED_APOSTROPHE = "\u00e2\u0080\u0099"
 
 logger = logging.getLogger("check_dbt_parity")
@@ -233,6 +239,26 @@ def adjustment_checks(connection: duckdb.DuckDBPyConnection) -> list[Comparison]
     ]
 
 
+def metric_check() -> Comparison:
+    """Compare every metric and eligibility reason with the published table.
+
+    Returns:
+        The comparison, one row per fund.
+    """
+    columns = ", ".join((*COPIED_METRICS, *METRICS))
+    metrics = (MARTS_DIR / "fct_fund_metrics.parquet").as_posix()
+    funds = (MARTS_DIR / "dim_fund.parquet").as_posix()
+    return Comparison(
+        "int_fund_metrics",
+        "SELECT scheme_code, STRPTIME(as_of_date_key::VARCHAR, '%Y%m%d')::DATE AS as_of_date, "
+        f"{columns} FROM '{metrics}' JOIN '{funds}' USING (fund_key)",
+        f"SELECT scheme_code, as_of_date, {columns} FROM intermediate.int_fund_metrics "
+        "JOIN intermediate.int_fund_list USING (scheme_code)",
+        keys=("scheme_code",),
+        close=METRICS,
+    )
+
+
 def main() -> None:
     """Run every comparison and stop with an error if one differs."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)-7s %(message)s")
@@ -242,7 +268,7 @@ def main() -> None:
     os.chdir(DBT_DIR)  # dbt's views hold paths that start from its own folder.
     failed = 0
     with duckdb.connect(str(DATABASE), read_only=True) as connection:
-        for check in staging_checks() + adjustment_checks(connection):
+        for check in [*staging_checks(), *adjustment_checks(connection), metric_check()]:
             result = compare(connection, check)
             failed += not result.matches
             logger.log(

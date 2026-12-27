@@ -27,6 +27,15 @@ vars:
   bad_tick_move: 0.50          # A one-day move this large can be a bad price.
   max_bad_run: 5               # NAV dates a bad price may last.
   benchmark_ticker: "^NSEI"    # Nifty 50. Its dates are the trading calendar.
+  # The same limits as fund_metrics.py. The same pytest compares them.
+  trading_days: 252
+  days_per_year: 365.25
+  min_returns: {1: 200, 3: 550, 5: 1000}  # Fewer daily returns than this gives no result.
+  max_start_gap_days: 30       # Furthest the first NAV may be from the exact start.
+  risk_years: 1                # Volatility, Sharpe and Sortino.
+  market_years: 3              # Beta and alpha.
+  min_coverage: 0.95
+  min_std: 0.0000000001        # Below this, returns are constant apart from rounding.
 
 models:
   mf_analytics:

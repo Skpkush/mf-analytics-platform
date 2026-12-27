@@ -12,6 +12,7 @@ import pytest
 
 from scripts.analysis import profile_nav_breaks
 from scripts.analysis.check_dbt_parity import GARBLED_APOSTROPHE, Comparison, compare
+from scripts.analytics import fund_metrics
 from scripts.analytics.fund_metrics import latest_file
 from scripts.etl.fund_labels import asset_group, split_category
 from scripts.transformation import adjust_nav
@@ -60,6 +61,10 @@ def test_dbt_and_python_use_the_same_limits() -> None:
     """The limits are written in two places, so a change in one must fail here."""
     text = (DBT / "dbt_project.yml").read_text(encoding="utf-8")
     limits = dict(re.findall(r"^  (\w+): (\[.*?\]|[\d.]+)", text, re.M))
+    minimums = re.search(r"^  min_returns: \{(.*?)\}", text, re.M).group(1)
+    pairs = [pair.split(":") for pair in minimums.split(",")]
+    assert {int(years): int(count) for years, count in pairs} == fund_metrics.MIN_RETURNS
+    assert profile_nav_breaks.LIVE_WITHIN_DAYS == fund_metrics.LIVE_WITHIN.days
     assert limits.pop("split_sizes") == str(list(profile_nav_breaks.SPLIT_SIZES))
     assert {name: float(value) for name, value in limits.items()} == {
         "break_threshold": profile_nav_breaks.BREAK_THRESHOLD,
@@ -68,6 +73,13 @@ def test_dbt_and_python_use_the_same_limits() -> None:
         "live_within_days": profile_nav_breaks.LIVE_WITHIN_DAYS,
         "bad_tick_move": adjust_nav.BAD_TICK_MOVE,
         "max_bad_run": adjust_nav.MAX_BAD_RUN,
+        "trading_days": fund_metrics.TRADING_DAYS,
+        "days_per_year": fund_metrics.DAYS_PER_YEAR,
+        "max_start_gap_days": fund_metrics.MAX_START_GAP.days,
+        "risk_years": fund_metrics.RISK_YEARS,
+        "market_years": fund_metrics.MARKET_YEARS,
+        "min_coverage": fund_metrics.MIN_COVERAGE,
+        "min_std": fund_metrics.MIN_STD,
     }
 
 
