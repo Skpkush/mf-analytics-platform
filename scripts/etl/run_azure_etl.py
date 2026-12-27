@@ -506,7 +506,8 @@ def _show_views(conn: pyodbc.Connection) -> None:
          "SELECT TOP 5 fund_name, cagr_1y, cagr_5y, sharpe_ratio, risk_tier_placeholder "
          "FROM (SELECT fp.fund_name, fp.cagr_1y, fp.cagr_5y, fp.sharpe_ratio, "
          "      CASE WHEN fp.std_dev_1y < 10 THEN 'Low' "
-         "           WHEN fp.std_dev_1y < 18 THEN 'Medium' ELSE 'High' END AS risk_tier_placeholder "
+         "           WHEN fp.std_dev_1y < 18 THEN 'Medium' ELSE 'High' "
+         "END AS risk_tier_placeholder "
          "      FROM dbo.vw_fund_performance fp WHERE fp.cagr_5y IS NOT NULL) t "
          "ORDER BY cagr_5y DESC"),
         ("vw_risk_summary",
@@ -525,7 +526,9 @@ def _show_views(conn: pyodbc.Connection) -> None:
                 log.info("  " + " | ".join(f"{c:<22}" for c in cols))
                 log.info("  " + "-" * (25 * len(cols)))
                 for row in cur.fetchall():
-                    log.info("  " + " | ".join(f"{str(v) if v is not None else 'NULL':<22}" for v in row))
+                    log.info("  " + " | ".join(
+                        f"{str(v) if v is not None else 'NULL':<22}" for v in row
+                    ))
         except Exception as exc:
             log.error(f"  View {view_name} error: {exc}")
 

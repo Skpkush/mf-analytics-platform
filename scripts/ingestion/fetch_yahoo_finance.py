@@ -196,7 +196,9 @@ def save_parquet(df: pd.DataFrame, filename: str) -> Path:
     date_stamp = datetime.now().strftime("%Y%m%d")
     output_path = DATA_RAW / f"{filename}_{date_stamp}.parquet"
     df.to_parquet(output_path, engine="pyarrow", index=False)
-    logger.info(f"Saved: {output_path} ({len(df):,} rows, {output_path.stat().st_size / 1024:.1f} KB)")
+    logger.info(
+        f"Saved: {output_path} ({len(df):,} rows, {output_path.stat().st_size / 1024:.1f} KB)"
+    )
     return output_path
 
 

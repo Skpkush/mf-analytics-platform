@@ -510,7 +510,8 @@ def load_dim_investor(
     """
     people = synthetic_investors(investor_ids)
     columns = [
-        "investor_id", "age_group", "city", "state", "risk_profile", "investor_segment", "kyc_status",
+        "investor_id", "age_group", "city", "state", "risk_profile", "investor_segment",
+        "kyc_status",
     ]
     records = df_to_records(people[columns])
 
@@ -544,7 +545,9 @@ def verify_dim_counts(conn: psycopg2.extensions.connection) -> None:
 # ----------------------------------------------------------------
 def main() -> None:
     parser = argparse.ArgumentParser(description="Load all dimension tables into mf_analytics")
-    parser.add_argument("--verify-only", action="store_true", help="Print counts only, skip loading")
+    parser.add_argument(
+        "--verify-only", action="store_true", help="Print counts only, skip loading"
+    )
     args = parser.parse_args()
 
     logger.info("=" * 60)

@@ -185,7 +185,9 @@ def drop_trailing_null_rows(
     trailing_null_idx = last_rows[last_rows[value_col].isna()].index
     removed = len(trailing_null_idx)
     if removed > 0:
-        logger.info(f"Dropped {removed} trailing null row(s) in '{value_col}' (unsettled market data)")
+        logger.info(
+            f"Dropped {removed} trailing null row(s) in '{value_col}' (unsettled market data)"
+        )
     return df.drop(index=trailing_null_idx).reset_index(drop=True)
 
 
