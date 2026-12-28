@@ -146,7 +146,6 @@ def staging_checks() -> list[Comparison]:
     def newest(folder: Path, pattern: str) -> str:
         return f"'{latest_file(folder, pattern).as_posix()}'"
 
-    history = newest(RAW_DIR, "amfi_nav_history_*.parquet")
     schemes = newest(PROCESSED_DIR, "nav_amfi_clean_*.parquet")
     prices = newest(PROCESSED_DIR, "nav_yahoo_clean_*.parquet")
     trades = newest(PROCESSED_DIR, "transactions_clean_*.parquet")
@@ -155,7 +154,7 @@ def staging_checks() -> list[Comparison]:
     return [
         Comparison(
             "stg_amfi__nav_history",
-            f"SELECT scheme_code, scheme_name, scheme_type, date::DATE, nav FROM {history}",
+            "SELECT scheme_code, scheme_name, scheme_type, date::DATE, nav FROM python_history",
             "SELECT scheme_code, scheme_name, amc, nav_date, nav "
             "FROM staging.stg_amfi__nav_history",
         ),
@@ -334,7 +333,9 @@ def main() -> None:
         if published:
             checks = mart_checks(connection, marts)
         else:
-            adjusted, trail = adjust(load_history(), load_decisions())
+            history = load_history()
+            connection.register("python_history", history.rename(columns={"amc": "scheme_type"}))
+            adjusted, trail = adjust(history, load_decisions())
             write_python_marts(marts, adjusted)
             checks = [
                 *staging_checks(), *adjustment_checks(connection, adjusted, trail),

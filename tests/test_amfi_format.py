@@ -127,6 +127,7 @@ def test_a_changed_file_stops_the_run(text: str, message: str) -> None:
     ("K Dividend Yield Fund", "Direct Plan", "Growth", "K Dividend Yield Fund - Direct - Growth",
      "K Dividend Yield Fund - Direct Plan - Growth"),
     ("L Fund - Direct Plan - Growth", "", "", None, "L Fund - Direct Plan - Growth"),
+    ("M Plan \u2013 Series 1", "", "", None, "M Plan - Series 1"),
 ])
 def test_full_name(name: str, plan: str, option: str, earlier: str | None, expected: str) -> None:
     """The earlier name wins when AMFI's columns contradict it or are empty."""

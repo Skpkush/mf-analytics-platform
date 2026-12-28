@@ -36,9 +36,9 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from scripts.analytics.fund_metrics import latest_file  # noqa: E402
+from scripts.ingestion.raw_files import HISTORY_PATTERN, load_nav_history  # noqa: E402
 
 RAW_DIR = PROJECT_ROOT / "data" / "raw"
-HISTORY_FILE = latest_file(RAW_DIR, "amfi_nav_history_*.parquet")
 CURRENT_FILE = latest_file(RAW_DIR, "amfi_nav_current_*.parquet")
 PERFORMANCE_FILE = PROJECT_ROOT / "data" / "app" / "fund_performance.parquet"
 OUTPUT_DIR = PROJECT_ROOT / "docs" / "analysis" / "data_quality"
@@ -62,7 +62,7 @@ logger = logging.getLogger("profile_nav_breaks")
 
 
 def load_history(
-    history_file: Path = HISTORY_FILE, current_file: Path = CURRENT_FILE
+    raw_dir: Path = RAW_DIR, current_file: Path = CURRENT_FILE
 ) -> pd.DataFrame:
     """Load the NAV history and add each fund's AMFI category.
 
@@ -71,7 +71,7 @@ def load_history(
     missing from that file.
 
     Args:
-        history_file: AMFI NAV history parquet.
+        raw_dir: Folder with the AMFI NAV history files.
         current_file: AMFI current NAV parquet.
 
     Returns:
@@ -81,8 +81,8 @@ def load_history(
         OSError: If a raw file can't be read.
     """
     try:
-        nav = pd.read_parquet(
-            history_file, columns=["scheme_code", "scheme_name", "scheme_type", "date", "nav"]
+        nav = load_nav_history(
+            raw_dir, ["scheme_code", "scheme_name", "scheme_type", "date", "nav"]
         ).rename(columns={"scheme_type": "amc"})
         current = pd.read_parquet(current_file, columns=["scheme_code", "scheme_type"])
     except OSError:
@@ -334,7 +334,7 @@ def summarise(
     )
     old_dashboard = [*gold["cagr_5y_old_pipeline"].dropna(), yahoo_gold]
     return {
-        "source_file": HISTORY_FILE.name,
+        "source_files": sorted(path.name for path in RAW_DIR.glob(HISTORY_PATTERN)),
         "nav_rows": len(history),
         "funds": int(history["scheme_code"].nunique()),
         "first_date": str(history["date"].min().date()),

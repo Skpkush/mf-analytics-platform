@@ -139,7 +139,8 @@ def full_name(name: str, plan: str, option: str, earlier: str | None = None) -> 
     parts += [
         part.strip() for part in (plan, STRAY_PLAN.sub("", option)) if part.strip(" -")
     ]
-    new = " - ".join(parts).replace("\u2019", "'")
+    # AMFI mixes curly quotes and long dashes with the plain ones.
+    new = " - ".join(parts).replace("\u2019", "'").replace("\u2013", "-")
     if not earlier:
         return new
     plan_lost = _plan(earlier) not in (None, _plan(new))
