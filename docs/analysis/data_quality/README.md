@@ -120,3 +120,14 @@ Possible sources for the hard rows and five splits are in [`source_notes.md`](so
 python scripts/analysis/profile_nav_breaks.py
 python scripts/analysis/suggest_nav_decisions.py
 ```
+
+## AMFI's new file layout (checked 27 December 2026)
+
+Between June and December 2026, AMFI moved the plan and option out of the scheme name into their own columns, and renamed its categories. `scripts/ingestion/amfi_format.py` reads both layouts and stops if a column is missing or unknown.
+
+- **NAVs are the same.** All 11,777 NAVs from 28 to 31 May 2026 match between the old and new files.
+- **Some new columns are wrong or empty.** For example, an unclaimed dividend pool is marked "Growth". A scheme code always belongs to one plan and option, so the earlier name is kept when the new columns contradict it.
+- **ETFs ignore the plan and option columns.** SBI marks its ETFs as IDCW, which would drop them from the comparisons.
+- **57 categories are new names.** [`new_amfi_categories.csv`](new_amfi_categories.csv) lists each one, where its funds were in May, and the suggested group. Eight needed a person's judgement, and the owner accepted them on 28 December 2026.
+- **AMFI files Aditya Birla Sun Life Gold ETF under Equity ETF,** so it moves from Gold to Index funds and ETFs when the new list is used.
+- **Known gap:** 8 unclaimed-money pools count as comparable funds in the May data, because their names say "Growth".

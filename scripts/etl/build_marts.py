@@ -47,12 +47,12 @@ from scripts.etl.fund_labels import (  # noqa: E402
     base_fund_name,
     fund_key,
     fund_label,
+    map_category,
     plan_group,
     plan_option,
     risk_tier,
     sector,
     short_fund_name,
-    split_category,
 )
 from scripts.etl.synthetic_investors import synthetic_investors  # noqa: E402
 from scripts.transformation.adjust_nav import drop_bad_ticks  # noqa: E402
@@ -64,7 +64,6 @@ PUBLISHED_DIR = PROJECT_ROOT / "data" / "marts"  # Written by dbt only.
 DATE_START, DATE_END = "2015-01-01", "2030-12-31"
 FINANCIAL_YEAR_START_MONTH = 4
 BENCHMARK_SOURCE = "yahoo_benchmark"
-GARBLED_APOSTROPHE = "\u00e2\u0080\u0099"
 YAHOO_REASON = "market price, not a NAV"
 MIN_UNITS = 0.0001
 ROLES = {
@@ -128,7 +127,7 @@ def build_dim_fund(amfi: pd.DataFrame, yahoo: pd.DataFrame) -> pd.DataFrame:
     Returns:
         One row per scheme_code.
     """
-    split = amfi["category"].map(split_category)
+    split = amfi["category"].map(map_category)
     plans = amfi["name"].map(plan_option)
     schemes = pd.DataFrame({
         "scheme_code": amfi["ticker"].astype(str),
@@ -137,8 +136,7 @@ def build_dim_fund(amfi: pd.DataFrame, yahoo: pd.DataFrame) -> pd.DataFrame:
         "amc_name": amfi["amc"],
         "amc_short_name": amfi["amc"].str.replace(" Mutual Fund", "", regex=False),
         "asset_class": split.str[0],
-        # AMFI sends the apostrophe in "Children's Fund" as three garbled characters.
-        "sub_category": split.str[1].str.replace(GARBLED_APOSTROPHE, "'", regex=False),
+        "sub_category": split.str[1],
         "plan_type": plans.str[0],
         "option_type": plans.str[1],
         "source": "amfi",

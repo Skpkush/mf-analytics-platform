@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+import csv
 import re
 import zlib
+from functools import lru_cache
+from pathlib import Path
 
+CATEGORY_FILE = Path(__file__).resolve().parents[2] / "dbt" / "seeds" / "category_mapping.csv"
+GARBLED_APOSTROPHE = "\u00e2\u0080\u0099"  # How older AMFI files spell the one in "Children's".
 TICKER_KEY_START = 1_000_000_000  # Far above any AMFI code, and still fits a 32-bit integer.
 TICKER_KEY_RANGE = 1_000_000_000
 INDEX_OWNER = "NSE/BSE"
@@ -25,6 +30,7 @@ ASSET_GROUPS = {
     "Liquid": "Debt",
     "Hybrid Scheme": "Hybrid",
     "Solution Oriented Scheme": "Solution oriented",
+    "Life Cycle Fund": "Solution oriented",
     "Gold": "Gold",
     "Index": "Benchmark index",
 }
@@ -107,6 +113,38 @@ def split_category(raw: str) -> tuple[str, str | None]:
     inner = match.group(1) if match else raw or "Other"
     parts = [part.strip() for part in inner.split(" - ", 1)]
     return parts[0], parts[1] if len(parts) > 1 else None
+
+
+@lru_cache(maxsize=1)
+def category_mapping() -> dict[str, tuple[str, str | None]]:
+    """Read asset class and sub-category for every AMFI category, old and new.
+
+    AMFI renamed its categories in 2026. The mapping gives both names the same labels, so
+    a fund stays in its group and can be compared with its peers.
+    """
+    with CATEGORY_FILE.open(encoding="utf-8", newline="") as file:
+        return {
+            row["amfi_category"]: (row["asset_class"], row["sub_category"] or None)
+            for row in csv.DictReader(file)
+        }
+
+
+def map_category(raw: str) -> tuple[str, str | None]:
+    """Return the asset class and sub-category of an AMFI category.
+
+    Args:
+        raw: The category as AMFI writes it.
+
+    Returns:
+        (asset class, sub-category).
+
+    Raises:
+        ValueError: If the category is not in category_mapping.csv.
+    """
+    name = raw.replace(GARBLED_APOSTROPHE, "'")
+    if name not in category_mapping():
+        raise ValueError(f"{name!r} is a new AMFI category. Add it to {CATEGORY_FILE.name}.")
+    return category_mapping()[name]
 
 
 def asset_group(asset_class: str, sub_category: str | None) -> str:
