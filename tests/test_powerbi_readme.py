@@ -65,7 +65,8 @@ def test_video_script_numbers_match_the_report() -> None:
     script = VIDEO_SCRIPT.read_text(encoding="utf-8")
     saved = pd.read_csv(ROOT / "docs" / "powerbi" / "reconciliation.csv", dtype=str)
     opening = saved[saved["choice"].str.contains("As opened|No filter")]
-    shown = opening.set_index(["page", "card"])["powerbi_value"]
+    # Values read from the report must equal these: test_powerbi_reconciliation.py checks that.
+    shown = opening.set_index(["page", "card"])["sql_value"]
     for page, card in [
         ("Summary", "Equity funds that beat the Nifty, 5Y"),
         ("Summary", "Healthcare funds, 3Y return a year"),

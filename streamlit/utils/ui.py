@@ -30,6 +30,10 @@ LIQUID_NOTE = (
     "Sharpe and Sortino are not shown for liquid funds. They barely move, so dividing by "
     "volatility gives a meaningless number."
 )
+MISSING_RISK_NOTE = (
+    "Risk figures are not shown for {names}. Part of the last year's prices is missing at the "
+    "source, so the figures could mislead."
+)
 DISCLAIMER = "Portfolio project using past data. Not investment advice."
 
 FUND_COLUMN_PX = 270

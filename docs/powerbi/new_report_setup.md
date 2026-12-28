@@ -300,16 +300,16 @@ bottom of the window.
 | Table | Rows | Columns |
 |---|---:|---:|
 | `dim_date` | 5,844 | 7 |
-| `dim_fund` | 14,384 | 17 |
+| `dim_fund` | 14,577 | 17 |
 | `dim_investor_demo` | 500 | 7 |
-| `fct_fund_metrics` | 14,384 | 21 |
-| `fct_fund_year` | 13,279 | 4 |
-| `fct_market_months` | 2,478 | 5 |
-| `fct_plan_gap` | 1,332 | 5 |
-| `fct_nav_monthly` | 430,418 | 5 |
+| `fct_fund_metrics` | 14,577 | 21 |
+| `fct_fund_year` | 13,369 | 4 |
+| `fct_market_months` | 2,619 | 5 |
+| `fct_plan_gap` | 1,520 | 5 |
+| `fct_nav_monthly` | 482,354 | 5 |
 | `fct_shortlist` | 5 | 15 |
 | `fct_shortlist_steps` | 4 | 3 |
-| `fct_walk_forward` | 44 | 6 |
+| `fct_walk_forward` | 72 | 6 |
 | `fct_transactions_demo` | 35,280 | 8 |
 | `fct_holdings_demo` | 980 | 5 |
 

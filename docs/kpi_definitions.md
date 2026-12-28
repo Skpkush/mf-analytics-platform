@@ -12,8 +12,8 @@ and surfaced in the Power BI dashboard and Streamlit app.
 ## Rules for every metric
 
 - **One module:** `scripts/analytics/fund_metrics.py` holds every formula. Other scripts and the app import it.
-- **Trading days:** the Nifty 50's own dates. All series end on its last close, 27 May 2026 in this data.
-- **Risk-free rate:** the RBI repo rate in force on each day, from `data/reference/risk_free_rate.csv`. It averages about 5.4% over the last year. A flat 6.5% was used before December 2026.
+- **Trading days:** the Nifty 50's own dates. All series end on its last close, 24 December 2026 in this data.
+- **Risk-free rate:** the RBI repo rate in force on each day, from `data/reference/risk_free_rate.csv`. It averages about 5.3% over the last year. A flat 6.5% was used before December 2026.
 - **Unit splits:** AMFI NAVs are adjusted for splits and cleaned first, by `scripts/transformation/adjust_nav.py`.
 - **Power BI** still shows the older figures. See [`before_after.md`](upgrade/before_after.md).
 

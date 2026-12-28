@@ -44,6 +44,9 @@ def main() -> None:
     picked = st.pills("Asset class", classes, selection_mode="multi", default=classes)
     view = perf[perf["asset_class"].isin(picked)] if picked else perf
 
+    missing = view.loc[view["std_dev_1y"].isna(), "fund_name"]
+    if not missing.empty:
+        st.caption(ui.MISSING_RISK_NOTE.format(names=" and ".join(missing)))
     ui.chart(charts.risk_return_scatter(view))
     ui.chart(charts.sharpe_heatmap(view))
     st.caption(ui.LIQUID_NOTE)

@@ -62,7 +62,7 @@ All counts are in [`summary.json`](summary.json).
 
 ## Returns above 50%
 
-115 funds that can be compared had a 1Y return above 50% on 27 May 2026. [`high_returns.csv`](high_returns.csv) lists each one for a decision.
+115 funds that can be compared had a 1Y return above 50% on 27 May 2026. On 24 December 2026, none did. [`high_returns.csv`](high_returns.csv) lists each one for a decision.
 
 | Group | Funds | 1Y return | Look closer |
 |---|---:|---|---:|
@@ -121,6 +121,16 @@ python scripts/analysis/profile_nav_breaks.py
 python scripts/analysis/suggest_nav_decisions.py
 ```
 
+## Moves from June to December 2026
+
+The new data has 43 more moves above 20%. The rule for unit splits explains 27 of them: 21 UTI Liquid Fund plans and 6 ETFs. The other 16 are in [`nav_moves_to_review_202612.csv`](nav_moves_to_review_202612.csv), and the owner accepted the suggestions on 28 December 2026.
+
+| Decision | Moves | Why |
+|---|---:|---|
+| `real` | 2 | Mirae S&P 500 Top 50 fund of funds. Its ETF's own NAV barely moved, so the ETF's market price probably rose above it |
+| `exclude` | 10 | Payouts, closing funds, and one fund with no NAV for 126 days |
+| `exclude` | 4 | HSBC Brazil plans fell 20% on 26 October 2026 and stayed down. **No explanation has been found** |
+
 ## AMFI's new file layout (checked 27 December 2026)
 
 Between June and December 2026, AMFI moved the plan and option out of the scheme name into their own columns, and renamed its categories. `scripts/ingestion/amfi_format.py` reads both layouts and stops if a column is missing or unknown.
@@ -130,4 +140,4 @@ Between June and December 2026, AMFI moved the plan and option out of the scheme
 - **ETFs ignore the plan and option columns.** SBI marks its ETFs as IDCW, which would drop them from the comparisons.
 - **57 categories are new names.** [`new_amfi_categories.csv`](new_amfi_categories.csv) lists each one, where its funds were in May, and the suggested group. Eight needed a person's judgement, and the owner accepted them on 28 December 2026.
 - **AMFI files Aditya Birla Sun Life Gold ETF under Equity ETF,** so it moves from Gold to Index funds and ETFs when the new list is used.
-- **Known gap:** 8 unclaimed-money pools count as comparable funds in the May data, because their names say "Growth".
+- **Known gap:** 7 unclaimed-money pools count as comparable funds (8 in the May data), because their names say "Growth".

@@ -146,6 +146,9 @@ def weighted_portfolio_metrics(
 ) -> dict[str, float | None]:
     """Allocation-weighted CAGR / Sharpe / Beta / Volatility / Drawdown.
 
+    A figure is None when any fund with a share lacks it. Averaging only the other
+    funds would describe a different mix.
+
     Args:
         perf: rows from vw_fund_performance (must include scheme_code +
             cagr_1y, sharpe_ratio, beta, std_dev_1y, max_drawdown).
@@ -158,10 +161,10 @@ def weighted_portfolio_metrics(
     sub["w"] = sub["w"] / sub["w"].sum()  # normalise
 
     def wavg(col: str) -> float | None:
-        s = sub[[col, "w"]].dropna()
-        if s.empty:
+        held = sub[sub["w"] > 0]
+        if held.empty or held[col].isna().any():
             return None
-        return round(float((s[col] * s["w"]).sum() / s["w"].sum()), 4)
+        return round(float((held[col] * held["w"]).sum()), 4)
 
     return {
         "cagr_1y": wavg("cagr_1y"),

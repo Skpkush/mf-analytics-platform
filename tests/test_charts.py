@@ -43,10 +43,18 @@ def test_legend_sits_below_the_plot(perf: pd.DataFrame) -> None:
         assert fig.layout.margin.b >= charts.LEGEND_MARGIN
 
 
+def test_only_the_two_funds_with_missing_prices_have_no_risk_figures(perf: pd.DataFrame) -> None:
+    """Yahoo has no prices for these two from June to mid-July 2026."""
+    missing = set(perf.loc[perf["std_dev_1y"].isna(), "scheme_code"])
+    assert missing == {"SETFNIF50.NS", "SETFNIFBK.NS"}
+    no_ratio = set(perf.loc[perf["sharpe_ratio"].isna(), "scheme_code"])
+    assert no_ratio == missing | {"LIQUIDBEES.NS"}
+
+
 def test_scatter_bubbles_stay_small(perf: pd.DataFrame) -> None:
     fig = charts.risk_return_scatter(perf)
     assert all(trace.marker.size <= MAX_BUBBLE_PX for trace in fig.data)
-    assert sum(len(trace.x) for trace in fig.data) == len(perf)
+    assert sum(len(trace.x) for trace in fig.data) == perf["std_dev_1y"].notna().sum()
 
 
 def test_scatter_labels_only_standouts(perf: pd.DataFrame) -> None:
@@ -61,7 +69,8 @@ def test_heatmap_leaves_out_liquid_funds(perf: pd.DataFrame) -> None:
     assert "Liquid" in set(perf["asset_class"]), "the test data should contain a liquid fund"
     heatmap = charts.sharpe_heatmap(perf).data[0]
     assert "Liquid" not in heatmap.y
-    assert len(heatmap.x) == (perf["asset_class"] != "Liquid").sum()
+    shown = (perf["asset_class"] != "Liquid") & perf["std_dev_1y"].notna()
+    assert set(heatmap.x) == set(perf.loc[shown, "scheme_code"])
 
 
 def test_risk_charts_handle_only_liquid_funds(perf: pd.DataFrame) -> None:

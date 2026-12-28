@@ -71,8 +71,17 @@ def test_liquid_ratios_are_hidden_but_not_changed() -> None:
     shown = ui.without_meaningless_ratios(perf).set_index("scheme_code")
     assert np.isnan(shown.loc[LIQUID_FUND, "sharpe_ratio"])
     assert np.isnan(shown.loc[LIQUID_FUND, "sortino_ratio"])
-    assert shown["sharpe_ratio"].notna().sum() == len(perf) - 1
+    others = perf.set_index("scheme_code")["sharpe_ratio"].drop(LIQUID_FUND)
+    pd.testing.assert_series_equal(shown["sharpe_ratio"].drop(LIQUID_FUND), others)
     pd.testing.assert_frame_equal(perf, before)
+
+
+def test_risk_page_names_the_funds_without_risk_figures() -> None:
+    app = _open(APP_DIR / "views" / "03_Risk_Dashboard.py")
+    perf = snapshot.fund_performance()
+    notes = " ".join(caption.value for caption in app.caption)
+    for name in perf.loc[perf["std_dev_1y"].isna(), "fund_name"]:
+        assert name in notes
 
 
 def test_portfolio_with_a_liquid_fund_shows_no_sharpe() -> None:
@@ -80,6 +89,16 @@ def test_portfolio_with_a_liquid_fund_shows_no_sharpe() -> None:
     app.multiselect[0].set_value([LIQUID_FUND, "GOLDBEES.NS"]).run()
     assert not app.exception
     assert {m.label: m.value for m in app.metric}["Sharpe"] == ui.NO_VALUE
+
+
+def test_portfolio_does_not_ignore_a_fund_without_a_1y_return() -> None:
+    app = _open(APP_DIR / "views" / "05_Portfolio_Analyzer.py")
+    app.multiselect[0].set_value(["SETFNIF50.NS", "GOLDBEES.NS"]).run()
+    assert not app.exception
+    shown = {m.label: m.value for m in app.metric}
+    assert {shown[name] for name in ("1Y return", "Volatility", "Sharpe")} == {ui.NO_VALUE}
+    assert shown["Beta"] != ui.NO_VALUE
+    assert any("SBI ETF Nifty 50" in caption.value for caption in app.caption)
 
 
 @pytest.mark.parametrize("profile", ["Conservative", "Moderate", "Aggressive"])

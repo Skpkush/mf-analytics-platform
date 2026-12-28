@@ -14,15 +14,15 @@ The final tables for Power BI and the app, built by the dbt project in `dbt/`. I
 | File | One row per | Rows | Columns |
 |---|---|---:|---|
 | `dim_date` | day, 2015 to 2030 | 5,844 | date_key, full_date, month_start, month_label, year, financial_year, financial_quarter |
-| `dim_fund` | scheme, ETF or index | 14,384 | fund_key, scheme_code, fund_name, base_fund_name, fund_label, amc_name, amc_short_name, asset_group, asset_class, sub_category, sector, plan_type, plan_group, option_type, source, is_benchmark, is_live |
-| `fct_fund_metrics` | fund, latest date | 14,384 | fund_key, as_of_date_key, return and cagr for 1y/3y/5y, volatility_1y, sharpe, sortino, treynor, beta, alpha, max_drawdown_1y/3y, risk_tier, is_metric_eligible, ineligible_reason, latest_nav, latest_nav_date |
-| `fct_fund_year` | fund and calendar year | 13,279 | fund_key, year, year_label, year_return |
-| `fct_market_months` | fund | 2,478 | fund_key, months_rising, months_falling, return_rising, return_falling |
-| `fct_plan_gap` | Direct and Regular pair | 1,332 | fund_key, regular_fund_key, gap_1y, gap_3y, gap_5y |
-| `fct_nav_monthly` | fund and month | 430,418 | fund_key, date_key, month_end_date, nav_date, nav_adj |
+| `dim_fund` | scheme, ETF or index | 14,577 | fund_key, scheme_code, fund_name, base_fund_name, fund_label, amc_name, amc_short_name, asset_group, asset_class, sub_category, sector, plan_type, plan_group, option_type, source, is_benchmark, is_live |
+| `fct_fund_metrics` | fund, latest date | 14,577 | fund_key, as_of_date_key, return and cagr for 1y/3y/5y, volatility_1y, sharpe, sortino, treynor, beta, alpha, max_drawdown_1y/3y, risk_tier, is_metric_eligible, ineligible_reason, latest_nav, latest_nav_date |
+| `fct_fund_year` | fund and calendar year | 13,369 | fund_key, year, year_label, year_return |
+| `fct_market_months` | fund | 2,619 | fund_key, months_rising, months_falling, return_rising, return_falling |
+| `fct_plan_gap` | Direct and Regular pair | 1,520 | fund_key, regular_fund_key, gap_1y, gap_3y, gap_5y |
+| `fct_nav_monthly` | fund and month | 482,354 | fund_key, date_key, month_end_date, nav_date, nav_adj |
 | `fct_shortlist` | shortlisted fund | 5 | fund_key, as_of_date_key, rank, fund_label, category, role, score, five `_756d` metrics, downside_capture, consistency, weight_test_rate |
 | `fct_shortlist_steps` | screening step | 4 | step_order, step, funds_left |
-| `fct_walk_forward` | test window and approach | 44 | window_start, date_key, approach, approach_order, return_1y, max_drawdown |
+| `fct_walk_forward` | test window and approach | 72 | window_start, date_key, approach, approach_order, return_1y, max_drawdown |
 | `dim_investor_demo` | **synthetic** investor | 500 | investor_key, investor_id, segment, age_group, state, risk_profile, is_synthetic |
 | `fct_transactions_demo` | **synthetic** transaction | 35,280 | transaction_key, investor_key, fund_key, date_key, type, amount, units, is_synthetic |
 | `fct_holdings_demo` | **synthetic** investor and fund | 980 | investor_key, fund_key, units_held, aum_inr, is_synthetic |
@@ -105,7 +105,7 @@ The final tables for Power BI and the app, built by the dbt project in `dbt/`. I
 
 ### `dbo.Dim_Fund`
 **Grain:** One row per fund scheme / ticker.
-**Rows:** 14,384 (14,368 AMFI schemes + 11 ETFs + 5 benchmark indices). Of the AMFI schemes, 8,620 are live. See [`metrics.json`](metrics.json).
+**Rows:** 14,577 (14,561 AMFI schemes + 11 ETFs + 5 benchmark indices). Of the AMFI schemes, 8,919 are live. See [`metrics.json`](metrics.json).
 **Source:** `scripts/etl/load_dimensions.py`
 
 | Column | Type | PK/FK | Description | Example |

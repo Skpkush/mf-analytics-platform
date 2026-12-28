@@ -83,8 +83,8 @@ def main() -> None:
     ui.page_header(
         "Advisor Shortlist",
         "Which five funds should an advisor consider for a moderate-risk client? "
-        "**They fell less than similar funds, but that relied on gold, and they did not earn "
-        "clearly more.**",
+        "**They fell less than similar funds, but mostly because of gold, and they earned a "
+        "little less.**",
         summary["as_of"],
     )
     ui.shortlist_table(shortlist, weights["appearance_rate"])
@@ -110,7 +110,7 @@ def main() -> None:
     st.header("Would this method have worked?", anchor=False)
     st.markdown(
         f"Tested from {test['windows']} monthly start dates, each held for one year. The windows "
-        "overlap, so treat this as about two years of evidence, not eleven."
+        f"overlap, so treat this as about two and a half years of evidence, not {test['windows']}."
     )
     _backtest_table(test)
     _stress_test(stress)
@@ -120,7 +120,7 @@ def main() -> None:
         f"- **The list is not fixed.** Across {weights['trials']} random score weightings, "
         f"{weights['mean_overlap_of_5']:.1f} of 5 funds stayed on average.\n"
         "- **Two funds are multi-asset and moved as if they hold gold**, which rose "
-        "sharply in this window.\n"
+        "sharply in this window and then fell back.\n"
         "- **The Nifty's worst fall here was mild** "
         f"({summary['nifty']['max_drawdown_pct']}%), so these funds have not faced a 2020-style "
         "crash.\n"

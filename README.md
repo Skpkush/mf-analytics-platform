@@ -4,17 +4,17 @@
 
 **Which 5 funds should an advisor suggest to a moderate-risk client?**
 
-Starting from 179 Direct-Growth schemes in seven suitable categories, the screen applies a risk gate relative to the Nifty 50, then picks the best-scoring basket under diversification limits. A walk-forward test shows what the method does and does not deliver:
+Starting from 186 Direct-Growth schemes in seven suitable categories, the screen applies a risk gate relative to the Nifty 50, then picks the best-scoring basket under diversification limits. A walk-forward test shows what the method does and does not deliver:
 
 | Approach | Avg 1Y return | Avg worst fall |
 |---|---:|---:|
-| **This shortlist** | **9.47%** | **−3.60%** |
-| Same-category peers | 9.45% | −4.70% |
-| Top 5 by last year's return | 7.96% | −6.16% |
+| **This shortlist** | **7.92%** | **−4.15%** |
+| Same-category peers | 8.35% | −5.35% |
+| Top 5 by last year's return | 6.93% | −6.06% |
 
-**The finding:** the edge is smaller falls, not higher returns. Its return was almost the same as peers, 0.02 percentage points higher, while the worst fall was shallower in all 11 overlapping test windows.
+**The finding:** the edge is smaller falls, not higher returns. It earned 0.43 percentage points a year less than peers, while the worst fall was shallower in all 18 overlapping test windows.
 
-**How far to trust it:** I then tried to break the result with weekly start dates and fairer comparisons. Against random baskets with the same category mix, the average gap in worst fall was 0.83 points. Without the funds that behaved like they held at least 10% gold, it was 0.01 points. So the smaller falls relied on funds holding gold while gold was rising. [See the stress test](docs/analysis/moderate_risk/stress_test.md).
+**How far to trust it:** I then tried to break the result with weekly start dates and fairer comparisons. Against random baskets with the same category mix, the average gap in worst fall was 0.78 points. Without the funds that behaved like they held at least 10% gold, it was 0.13 points. So most of the benefit came from funds holding gold. [See the stress test](docs/analysis/moderate_risk/stress_test.md).
 
 The full answer, method and limits are in [`docs/analysis/moderate_risk/`](docs/analysis/moderate_risk/README.md), and in the app's Advisor Shortlist page. This is a historical analysis, not investment advice.
 
@@ -48,15 +48,15 @@ A portfolio project on Indian mutual fund data: Python ingestion, a star schema,
 <!-- metrics:start -->
 | Metric | Value | Basis |
 |---|---|---|
-| **Live schemes** | 8,620 across 50 AMCs | NAV dated in the snapshot's final month (2026-05) |
-| **Schemes listed by AMFI** | 14,368 across 51 AMCs | Includes closed and matured schemes |
-| **Daily NAV rows** | 9,706,307 | 12,810 schemes, 2021-06-02 to 2026-05-31 |
+| **Live schemes** | 8,919 across 55 AMCs | NAV dated in the snapshot's final month (2026-12) |
+| **Schemes listed by AMFI** | 14,561 across 56 AMCs | Includes closed and matured schemes |
+| **Daily NAV rows** | 10,976,791 | 13,353 schemes, 2021-06-02 to 2026-12-27 |
 | **ETFs + benchmark indices** | 11 + 5 | The series behind the app's risk and trend pages |
-| **Star schema** | 5 dimension + 4 fact tables | `Dim_Fund` holds 14,384 rows: listed schemes + ETFs + indices |
-| **Power BI** | 9 pages, 67 DAX measures | 3,287 funds from 45 fund houses that pass the data checks |
+| **Star schema** | 5 dimension + 4 fact tables | `Dim_Fund` holds 14,577 rows: listed schemes + ETFs + indices |
+| **Power BI** | 9 pages, 67 DAX measures | 3,521 funds from 50 fund houses that pass the data checks |
 | **Streamlit app** | 7 pages | Runs from a repo snapshot, no database needed |
-| **Moderate-risk shortlist** | 179 → 49 → 5 funds | Average drawdown -3.6% vs -4.7% for peers, 11 test windows |
-| **Trend model check** | 7.77% vs 5.8% error at 90 days | Prophet vs a no-change baseline; 33.7% coverage from its 80% band |
+| **Moderate-risk shortlist** | 186 → 51 → 5 funds | Average drawdown -4.15% vs -5.35% for peers, 18 test windows |
+| **Trend model check** | 7.9% vs 5.8% error at 90 days | Prophet vs a no-change baseline; 31.7% coverage from its 80% band |
 | **Investor data** | 500 investors, 35,280 transactions | **Synthetic**, used for the Investor Demo page only |
 <!-- metrics:end -->
 
@@ -146,7 +146,7 @@ DDL: [`scripts/sql/ddl/`](scripts/sql/ddl/) · Views: [`scripts/sql/views/`](scr
 
 **What was checked**
 
-- **The numbers:** 72 card values, read from the report under different filters, all match a separate SQL calculation. [See the check](docs/powerbi/reconciliation.md).
+- **The numbers:** 72 card values, read from the report under different filters, all matched a separate SQL calculation on the May 2026 data. They need reading again on the December data. [See the check](docs/powerbi/reconciliation.md).
 - **The speed:** every visual timed loads in under 1 second. The earlier version had one chart that took about 38 seconds. [See the timings](docs/powerbi/performance.md).
 - **Who sees what:** a role limits a fund house to its own funds and keeps the Nifty 50 for comparison. [See the test](docs/powerbi/row_level_security.md).
 

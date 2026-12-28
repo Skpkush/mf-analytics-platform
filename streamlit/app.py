@@ -109,7 +109,8 @@ def overview() -> None:
     ui.page_header(
         "Which five funds suit a moderate-risk client?",
         f"A rule-based screen of {funnel['direct_growth_schemes']} Indian mutual fund schemes. "
-        "**The five fell less than similar funds, but that relied on gold.**",
+        "**The five fell less than similar funds, but mostly because of gold, and earned a little "
+        "less.**",
         summary["as_of"],
     )
     ui.shortlist_table(shortlist)
@@ -129,13 +130,13 @@ def overview() -> None:
             f"Across {test['windows']} past start dates, the shortlist's average worst fall was "
             f"**{test['shortlist_drawdown_pct']:.1f}%**, against "
             f"{test['peer_drawdown_pct']:.1f}% for similar funds.\n\n"
-            f"Average returns were almost the same: {test['shortlist_return_pct']:.2f}% and "
+            f"It also earned a little less: {test['shortlist_return_pct']:.2f}% a year, against "
             f"{test['peer_return_pct']:.2f}%."
         )
         st.markdown(
-            "**Main limitation:** without funds that behaved like they held gold, the worst fall "
-            f"was {abs(stress['without_gold_10']['shortlist_fall_pct']):.1f}%, the same as similar "
-            "baskets. The test windows also overlap, so this is about two years of "
+            "**Main limitation:** without funds that behaved like they held gold, it fell only "
+            f"{stress['without_gold_10']['gap_to_fair_pts']:.2f} points less than similar "
+            "baskets. The test windows also overlap, so this is about two and a half years of "
             "evidence. It does not include a crash like 2020."
         )
 

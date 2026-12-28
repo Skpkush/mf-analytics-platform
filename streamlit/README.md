@@ -14,7 +14,7 @@ No database is needed.
 | **Risk Dashboard** | risk-return scatter, Sharpe heatmap, drawdown, beta | 16 funds with metrics |
 | **SIP Calculator** | maturity, XIRR, 3-scenario compare, fund picks | pure math + 16-fund picks |
 | **Portfolio Analyzer** | weighted metrics, efficient frontier, diversification | 16 funds with history |
-| **Advisor Shortlist** | 5 funds for a moderate-risk client, with evidence and limits | 179 Direct-Growth schemes |
+| **Advisor Shortlist** | 5 funds for a moderate-risk client, with evidence and limits | 186 Direct-Growth schemes |
 
 > **Data scope:** in the app, 11 ETFs and 5 indices carry a NAV time series and
 > computed metrics, and other schemes show one NAV. The app reads `data/marts/` and `data/app/`
