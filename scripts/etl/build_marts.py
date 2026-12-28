@@ -1,22 +1,25 @@
-"""Build the final tables that Power BI, dbt and the app read.
+"""Build the final tables in Python, as an independent check on dbt.
+
+dbt makes the files in data/marts, which Power BI and the app read. This script
+calculates the same tables a second way, and check_dbt_parity.py compares the two.
 
 Returns, volatility, drawdown, alpha and Treynor are decimals (0.1489 is 14.89%).
 Tables ending in `_demo` hold synthetic investor data.
 
 Input:  data/processed/nav_adjusted.parquet (run adjust_nav.py first), the
         clean AMFI, Yahoo and transaction files, and the shortlist results
-Output: data/marts/*.parquet, described in docs/data_dictionary.md
+Output: one parquet file per table, in the folder you name. It refuses data/marts.
 
 Usage:
-    python scripts/etl/build_marts.py
+    python scripts/etl/build_marts.py --output some/folder
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import logging
 import sys
-import zlib
 from pathlib import Path
 
 import numpy as np
@@ -39,8 +42,10 @@ from scripts.etl.fund_labels import (  # noqa: E402
     DEFAULT_ETF_ASSET_CLASS,
     ETF_AMC,
     ETF_ASSET_CLASS,
+    INDEX_OWNER,
     asset_group,
     base_fund_name,
+    fund_key,
     fund_label,
     plan_group,
     plan_option,
@@ -54,15 +59,12 @@ from scripts.transformation.adjust_nav import drop_bad_ticks  # noqa: E402
 
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
 SHORTLIST_DIR = PROJECT_ROOT / "docs" / "analysis" / "moderate_risk"
-OUTPUT_DIR = PROJECT_ROOT / "data" / "marts"
+PUBLISHED_DIR = PROJECT_ROOT / "data" / "marts"  # Written by dbt only.
 
 DATE_START, DATE_END = "2015-01-01", "2030-12-31"
 FINANCIAL_YEAR_START_MONTH = 4
-TICKER_KEY_START = 1_000_000_000  # Far above any AMFI code, and still fits a 32-bit integer.
-TICKER_KEY_RANGE = 1_000_000_000
 BENCHMARK_SOURCE = "yahoo_benchmark"
 GARBLED_APOSTROPHE = "\u00e2\u0080\u0099"
-INDEX_OWNER = "NSE/BSE"
 YAHOO_REASON = "market price, not a NAV"
 MIN_UNITS = 0.0001
 ROLES = {
@@ -92,20 +94,6 @@ SCREENING_STEPS = {
 }
 
 logger = logging.getLogger("build_marts")
-
-
-def fund_key(scheme_code: str) -> int:
-    """Turn a scheme code into a whole number that never changes between runs.
-
-    Args:
-        scheme_code: AMFI code or Yahoo ticker.
-
-    Returns:
-        The AMFI code itself, or a number made from the ticker's text.
-    """
-    if scheme_code.isdigit():
-        return int(scheme_code)
-    return TICKER_KEY_START + zlib.crc32(scheme_code.encode()) % TICKER_KEY_RANGE
 
 
 def date_key(dates: pd.Series) -> pd.Series:
@@ -503,8 +491,11 @@ def build_demo_tables(
     }
 
 
-def build_all() -> dict[str, pd.DataFrame]:
+def build_all(adjusted: pd.DataFrame | None = None) -> dict[str, pd.DataFrame]:
     """Read the inputs and build every table.
+
+    Args:
+        adjusted: Output of `adjust_nav.adjust`. Defaults to nav_adjusted.parquet.
 
     Returns:
         Tables by file name.
@@ -512,7 +503,8 @@ def build_all() -> dict[str, pd.DataFrame]:
     amfi = pd.read_parquet(latest_file(PROCESSED_DIR, "nav_amfi_clean_*.parquet"))
     yahoo = drop_bad_ticks(pd.read_parquet(latest_file(PROCESSED_DIR, "nav_yahoo_clean_*.parquet")))
     transactions = pd.read_parquet(latest_file(PROCESSED_DIR, "transactions_clean_*.parquet"))
-    adjusted = pd.read_parquet(PROCESSED_DIR / "nav_adjusted.parquet")
+    if adjusted is None:
+        adjusted = pd.read_parquet(PROCESSED_DIR / "nav_adjusted.parquet")
     shortlist = pd.read_csv(SHORTLIST_DIR / "shortlist.csv", dtype={"scheme_code": str})
     windows = pd.read_csv(SHORTLIST_DIR / "walk_forward.csv")
     summary = json.loads((SHORTLIST_DIR / "summary.json").read_text(encoding="utf-8"))
@@ -551,13 +543,18 @@ def build_all() -> dict[str, pd.DataFrame]:
 
 
 def main() -> None:
-    """Build and write every table."""
+    """Build every table and write it to the chosen folder."""
+    parser = argparse.ArgumentParser(description="Build the final tables in Python")
+    parser.add_argument("--output", type=Path, required=True, help="folder for the files")
+    output = parser.parse_args().output
+    if output.resolve() == PUBLISHED_DIR:
+        parser.error("dbt makes the files in data/marts. Choose another folder.")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)-8s | %(message)s")
     try:
         tables = build_all()
-        OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+        output.mkdir(parents=True, exist_ok=True)
         for name, table in tables.items():
-            table.to_parquet(OUTPUT_DIR / f"{name}.parquet", index=False, compression="zstd")
+            table.to_parquet(output / f"{name}.parquet", index=False, compression="zstd")
             logger.info("%s: %s rows", name, f"{len(table):,}")
     except (OSError, KeyError) as exc:
         logger.error("Could not build the marts. Run adjust_nav.py first. %s", exc)

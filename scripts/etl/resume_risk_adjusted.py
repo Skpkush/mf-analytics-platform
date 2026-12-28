@@ -144,7 +144,10 @@ def main() -> None:
             skipped_extreme += 1
         records.append((sh, so, tr, fk, meta["date_key"]))
 
-    log.info(f"  {len(records):,} funds to update  ({skipped_extreme} treynor values clamped to NULL)")
+    log.info(
+        f"  {len(records):,} funds to update  "
+        f"({skipped_extreme} treynor values clamped to NULL)"
+    )
 
     sql = """UPDATE dbo.Fact_Returns
              SET sharpe_ratio=?, sortino_ratio=?, treynor_ratio=?

@@ -12,8 +12,10 @@ Auto-discovers:
 
 Usage:
     python scripts/etl/trigger_adf_pipeline.py
-    python scripts/etl/trigger_adf_pipeline.py --table Fact_NAV --blob nav_yahoo_clean_20260529.parquet
-    python scripts/etl/trigger_adf_pipeline.py --table Dim_AMC --pre-script "TRUNCATE TABLE dbo.Dim_AMC"
+    python scripts/etl/trigger_adf_pipeline.py --table Fact_NAV \\
+        --blob nav_yahoo_clean_20260529.parquet
+    python scripts/etl/trigger_adf_pipeline.py --table Dim_AMC \\
+        --pre-script "TRUNCATE TABLE dbo.Dim_AMC"
 """
 from __future__ import annotations
 

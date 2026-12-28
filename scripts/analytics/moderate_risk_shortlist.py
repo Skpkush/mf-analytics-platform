@@ -412,7 +412,9 @@ def run_screen(
 # ----------------------------------------------------------------
 # Evidence
 # ----------------------------------------------------------------
-def basket_outcome(panel: pd.DataFrame, codes: list[str], start: int, end: int) -> tuple[float, float]:
+def basket_outcome(
+    panel: pd.DataFrame, codes: list[str], start: int, end: int
+) -> tuple[float, float]:
     """Return buy-and-hold return and max drawdown of an equal-weight basket.
 
     Args:
@@ -447,7 +449,9 @@ def walk_forward(panel: pd.DataFrame, bench: pd.Series, meta: pd.DataFrame) -> p
     Returns:
         One row per formation date.
     """
-    month_ends = pd.Series(panel.index, index=panel.index).groupby(panel.index.to_period("M")).last()
+    month_ends = (
+        pd.Series(panel.index, index=panel.index).groupby(panel.index.to_period("M")).last()
+    )
     rng = np.random.default_rng(RANDOM_SEED)
     rows: list[dict[str, object]] = []
     for formation in month_ends:
@@ -467,7 +471,9 @@ def walk_forward(panel: pd.DataFrame, bench: pd.Series, meta: pd.DataFrame) -> p
         peer_dds: list[float] = []
         for code in picks:
             cat = meta.at[code, "category"]
-            peers = meta.index[(meta["category"] == cat) & alive.reindex(meta.index, fill_value=False)]
+            peers = meta.index[
+                (meta["category"] == cat) & alive.reindex(meta.index, fill_value=False)
+            ]
             outcomes = [basket_outcome(panel, [p], pos, exit_pos) for p in peers]
             peer_rets.append(float(np.median([o[0] for o in outcomes])))
             peer_dds.append(float(np.median([o[1] for o in outcomes])))
@@ -582,7 +588,9 @@ def base_name(name: str) -> str:
     return " ".join(text.split())
 
 
-def regular_plan_check(bench: pd.Series, end: pd.Timestamp, direct_picks: pd.Series) -> dict[str, object]:
+def regular_plan_check(
+    bench: pd.Series, end: pd.Timestamp, direct_picks: pd.Series
+) -> dict[str, object]:
     """Rerun the screen on Regular plans, which a distributor would sell.
 
     Args:
@@ -627,11 +635,15 @@ def summarise_walk_forward(wf: pd.DataFrame) -> dict[str, float | int]:
         "random_drawdown_pct": round(wf["random_drawdown"].mean() * 100, 2),
         "avg_return_percentile": round(wf["return_percentile"].mean() * 100, 1),
         "avg_drawdown_percentile": round(wf["drawdown_percentile"].mean() * 100, 1),
-        "beat_peers_return_pct": round((wf["shortlist_return"] > wf["peer_return"]).mean() * 100, 1),
+        "beat_peers_return_pct": round(
+            (wf["shortlist_return"] > wf["peer_return"]).mean() * 100, 1
+        ),
         "shallower_than_peers_pct": round(
             (wf["shortlist_drawdown"] > wf["peer_drawdown"]).mean() * 100, 1
         ),
-        "beat_chasers_return_pct": round((wf["shortlist_return"] > wf["chaser_return"]).mean() * 100, 1),
+        "beat_chasers_return_pct": round(
+            (wf["shortlist_return"] > wf["chaser_return"]).mean() * 100, 1
+        ),
         "shallower_than_chasers_pct": round(
             (wf["shortlist_drawdown"] > wf["chaser_drawdown"]).mean() * 100, 1
         ),
@@ -676,7 +688,9 @@ def main() -> None:
     wf = walk_forward(panel, bench, meta)
     pick_corr = returns[picks].corr()
     off_diagonal = pick_corr.values[np.triu_indices(len(picks), k=1)]
-    basket_return, basket_dd = basket_outcome(panel, picks, len(panel) - LOOKBACK_DAYS, len(panel) - 1)
+    basket_return, basket_dd = basket_outcome(
+        panel, picks, len(panel) - LOOKBACK_DAYS, len(panel) - 1
+    )
     basket_days = (window.index[-1] - window.index[0]).days
 
     summary = {
@@ -713,7 +727,12 @@ def main() -> None:
     (OUTPUT_DIR / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
     logger.info("Funnel: %s", summary["funnel"])
-    logger.info("Shortlist:\n%s", shortlist[["scheme_name", "category", "cagr", "volatility", "max_drawdown", "beta", "score"]].to_string())
+    logger.info(
+        "Shortlist:\n%s",
+        shortlist[
+            ["scheme_name", "category", "cagr", "volatility", "max_drawdown", "beta", "score"]
+        ].to_string(),
+    )
     logger.info("Summary: %s", json.dumps(summary, indent=2))
 
 

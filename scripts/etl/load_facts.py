@@ -233,7 +233,9 @@ def load_fact_nav(
     dropped = before - len(combined)
 
     cols = ["date_key", "fund_key", "nav", "open", "high", "low", "volume", "source", "is_outlier"]
-    combined = combined[cols].rename(columns={"open": "open_price", "high": "high_price", "low": "low_price"})
+    combined = combined[cols].rename(
+        columns={"open": "open_price", "high": "high_price", "low": "low_price"}
+    )
 
     # volume: Yahoo has int64, AMFI has float NaN — coerce to nullable int then None
     combined["volume"] = pd.to_numeric(combined["volume"], errors="coerce")
@@ -290,7 +292,9 @@ def load_fact_transactions(
 
     # Compute SHA-256 dedup hash
     df["transaction_hash"] = [
-        make_txn_hash(row.investor_id, row.scheme_code, row.date_str, row.amount, row.transaction_type)
+        make_txn_hash(
+            row.investor_id, row.scheme_code, row.date_str, row.amount, row.transaction_type
+        )
         for row in df.itertuples(index=False)
     ]
 
@@ -367,7 +371,9 @@ def derive_fact_sip(
     sip["cumulative_invested"] = g["monthly_sip_amount"].cumsum()
     sip["cum_units_purchased"] = g["units_purchased"].cumsum()
     sip["cum_units_redeemed"] = g["units_redeemed"].cumsum()
-    sip["current_units_held"] = (sip["cum_units_purchased"] - sip["cum_units_redeemed"]).clip(lower=0)
+    sip["current_units_held"] = (
+        sip["cum_units_purchased"] - sip["cum_units_redeemed"]
+    ).clip(lower=0)
 
     # Resolve FKs
     sip["date_key"] = sip["date_str"].map(date_map)
@@ -452,7 +458,9 @@ def verify_all_counts(conn: psycopg2.extensions.connection) -> None:
 # ----------------------------------------------------------------
 def main() -> None:
     parser = argparse.ArgumentParser(description="Load fact tables into mf_analytics")
-    parser.add_argument("--verify-only", action="store_true", help="Print counts only, skip loading")
+    parser.add_argument(
+        "--verify-only", action="store_true", help="Print counts only, skip loading"
+    )
     args = parser.parse_args()
 
     logger.info("=" * 60)

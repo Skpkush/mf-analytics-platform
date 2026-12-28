@@ -1,0 +1,51 @@
+amfi_category,asset_class,sub_category,asset_group
+Close Ended Schemes(ELSS),ELSS,,Equity
+Close Ended Schemes(Growth),Growth,,Equity
+Close Ended Schemes(Income),Income,,Debt
+Interval Fund Schemes(Income),Income,,Debt
+Open Ended Schemes(Debt Scheme - Banking and PSU Fund),Debt Scheme,Banking and PSU Fund,Debt
+Open Ended Schemes(Debt Scheme - Corporate Bond Fund),Debt Scheme,Corporate Bond Fund,Debt
+Open Ended Schemes(Debt Scheme - Credit Risk Fund),Debt Scheme,Credit Risk Fund,Debt
+Open Ended Schemes(Debt Scheme - Dynamic Bond),Debt Scheme,Dynamic Bond,Debt
+Open Ended Schemes(Debt Scheme - Floater Fund),Debt Scheme,Floater Fund,Debt
+Open Ended Schemes(Debt Scheme - Gilt Fund with 10 year constant duration),Debt Scheme,Gilt Fund with 10 year constant duration,Debt
+Open Ended Schemes(Debt Scheme - Gilt Fund),Debt Scheme,Gilt Fund,Debt
+Open Ended Schemes(Debt Scheme - Liquid Fund),Debt Scheme,Liquid Fund,Debt
+Open Ended Schemes(Debt Scheme - Long Duration Fund),Debt Scheme,Long Duration Fund,Debt
+Open Ended Schemes(Debt Scheme - Low Duration Fund),Debt Scheme,Low Duration Fund,Debt
+Open Ended Schemes(Debt Scheme - Medium Duration Fund),Debt Scheme,Medium Duration Fund,Debt
+Open Ended Schemes(Debt Scheme - Medium to Long Duration Fund),Debt Scheme,Medium to Long Duration Fund,Debt
+Open Ended Schemes(Debt Scheme - Money Market Fund),Debt Scheme,Money Market Fund,Debt
+Open Ended Schemes(Debt Scheme - Overnight Fund),Debt Scheme,Overnight Fund,Debt
+Open Ended Schemes(Debt Scheme - Short Duration Fund),Debt Scheme,Short Duration Fund,Debt
+Open Ended Schemes(Debt Scheme - Ultra Short Duration Fund),Debt Scheme,Ultra Short Duration Fund,Debt
+Open Ended Schemes(Equity Scheme - Contra Fund),Equity Scheme,Contra Fund,Equity
+Open Ended Schemes(Equity Scheme - Dividend Yield Fund),Equity Scheme,Dividend Yield Fund,Equity
+Open Ended Schemes(Equity Scheme - ELSS),Equity Scheme,ELSS,Equity
+Open Ended Schemes(Equity Scheme - Flexi Cap Fund),Equity Scheme,Flexi Cap Fund,Equity
+Open Ended Schemes(Equity Scheme - Focused Fund),Equity Scheme,Focused Fund,Equity
+Open Ended Schemes(Equity Scheme - Large & Mid Cap Fund),Equity Scheme,Large & Mid Cap Fund,Equity
+Open Ended Schemes(Equity Scheme - Large Cap Fund),Equity Scheme,Large Cap Fund,Equity
+Open Ended Schemes(Equity Scheme - Mid Cap Fund),Equity Scheme,Mid Cap Fund,Equity
+Open Ended Schemes(Equity Scheme - Multi Cap Fund),Equity Scheme,Multi Cap Fund,Equity
+Open Ended Schemes(Equity Scheme - Sectoral/ Thematic),Equity Scheme,Sectoral/ Thematic,Equity
+Open Ended Schemes(Equity Scheme - Small Cap Fund),Equity Scheme,Small Cap Fund,Equity
+Open Ended Schemes(Equity Scheme - Value Fund),Equity Scheme,Value Fund,Equity
+Open Ended Schemes(Gilt),Gilt,,Debt
+Open Ended Schemes(Growth),Growth,,Equity
+Open Ended Schemes(Hybrid Scheme - Aggressive Hybrid Fund),Hybrid Scheme,Aggressive Hybrid Fund,Hybrid
+Open Ended Schemes(Hybrid Scheme - Arbitrage Fund),Hybrid Scheme,Arbitrage Fund,Hybrid
+Open Ended Schemes(Hybrid Scheme - Balanced Hybrid Fund),Hybrid Scheme,Balanced Hybrid Fund,Hybrid
+Open Ended Schemes(Hybrid Scheme - Conservative Hybrid Fund),Hybrid Scheme,Conservative Hybrid Fund,Hybrid
+Open Ended Schemes(Hybrid Scheme - Dynamic Asset Allocation or Balanced Advantage),Hybrid Scheme,Dynamic Asset Allocation or Balanced Advantage,Hybrid
+Open Ended Schemes(Hybrid Scheme - Equity Savings),Hybrid Scheme,Equity Savings,Hybrid
+Open Ended Schemes(Hybrid Scheme - Multi Asset Allocation),Hybrid Scheme,Multi Asset Allocation,Hybrid
+Open Ended Schemes(Income),Income,,Debt
+Open Ended Schemes(Money Market),Money Market,,Debt
+Open Ended Schemes(Other Scheme - FoF Domestic),Other Scheme,FoF Domestic,Fund of funds
+Open Ended Schemes(Other Scheme - FoF Overseas),Other Scheme,FoF Overseas,Fund of funds
+Open Ended Schemes(Other Scheme - Gold ETF),Other Scheme,Gold ETF,Gold
+Open Ended Schemes(Other Scheme - Index Funds),Other Scheme,Index Funds,Index funds and ETFs
+Open Ended Schemes(Other Scheme - Other  ETFs),Other Scheme,Other  ETFs,Index funds and ETFs
+Open Ended Schemes(Solution Oriented Scheme - Children's Fund),Solution Oriented Scheme,Children's Fund,Solution oriented
+Open Ended Schemes(Solution Oriented Scheme - Retirement Fund),Solution Oriented Scheme,Retirement Fund,Solution oriented

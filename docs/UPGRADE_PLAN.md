@@ -719,5 +719,5 @@ Done when: every table's row count and the shortlist figures match `data/marts/`
 - [ ] 3.1 👤  - [ ] 3.2 👤  - [ ] 3.3 🤝  - [ ] 3.4 🤝  - [ ] 3.5 👤  - [ ] 3.6 🤝  - [ ] 3.7 👤  - [ ] 3.8 🤝
 - [ ] **Project in live applications**
 - [ ] 4.1 👤  - [ ] 4.2 🤖  - [ ] 4.3 🤝  - [ ] 4.4 🤖
-- [ ] 5.1 🤖  - [ ] 5.2 🤖  - [ ] 5.3 🤝  - [ ] 5.4 🤝  - [ ] 5.5 🤝  - [ ] 5.6 🤝 (optional)
+- [x] 5.1 🤖  - [x] 5.2 🤖  - [x] 5.3 🤝  - [ ] 5.4 🤝  - [ ] 5.5 🤝  - [ ] 5.6 🤝 (optional)
 - [ ] 6.1 🤝  - [ ] 6.2 👤  - [ ] 6.3 👤

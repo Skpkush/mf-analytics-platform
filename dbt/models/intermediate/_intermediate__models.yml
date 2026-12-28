@@ -1,0 +1,92 @@
+version: 2
+
+models:
+  - name: int_nav_moved_funds
+    description: Funds with at least one one-day move above 20%.
+    columns:
+      - name: scheme_code
+        data_tests: [not_null, unique]
+
+  - name: int_nav_bad_prices
+    description: NAVs ignored as bad prices, by rule or by a person.
+
+  - name: int_nav_breaks
+    description: Each large move, whether it looks like a split, and what was done.
+
+  - name: int_nav_adjusted
+    description: >
+      One row per scheme and NAV date. nav_adj is comparable over time. Loads only new
+      days, and rebuilds a fund from its first day when a split changes its history.
+    columns:
+      - name: scheme_code
+        data_tests: [not_null]
+      - name: adjustment_factor
+        data_tests: [not_null]
+      - name: quality_flag
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - ok
+                  - no_nav
+                  - needs_review
+                  - split_auto
+                  - split_reviewed
+                  - real_reviewed
+                  - exclude_reviewed
+                  - bad_tick_auto
+                  - bad_tick_reviewed
+
+  - name: int_trading_days
+    description: Nifty 50 trading days with the index level and the RBI repo rate.
+    columns:
+      - name: trading_date
+        data_tests: [not_null, unique]
+      - name: annual_rate
+        data_tests: [not_null]
+
+  - name: int_fund_navs
+    description: AMFI NAVs and Yahoo prices in one list.
+
+  - name: int_daily_returns
+    description: Daily return per fund on Nifty 50 trading days, as a decimal.
+
+  - name: int_as_of_date
+    description: One row with the day that every metric is measured on.
+
+  - name: int_fund_list
+    description: One row per AMFI scheme, Yahoo ETF or index, with its latest price.
+    columns:
+      - name: scheme_code
+        data_tests: [not_null, unique]
+
+  - name: int_fund_eligibility
+    description: Whether each fund can be compared, and the first reason if it can't.
+    columns:
+      - name: scheme_code
+        data_tests: [not_null, unique]
+      - name: is_metric_eligible
+        data_tests: [not_null]
+
+  - name: int_fund_windows
+    description: Start and end NAV of each live fund's 1, 3 and 5 year window.
+
+  - name: int_fund_metrics
+    description: One row per fund with every metric. Returns and alpha are decimals.
+    columns:
+      - name: scheme_code
+        data_tests: [not_null, unique]
+
+  - name: int_fund_labels
+    description: Short names, plans, sectors and groups, from scripts/etl/fund_labels.py.
+    columns:
+      - name: scheme_code
+        data_tests: [not_null, unique]
+      - name: fund_key
+        data_tests: [not_null, unique]
+
+  - name: int_comparable_funds
+    description: Funds that can be compared, plus the indexes.
+
+  - name: int_demo_investors
+    description: SYNTHETIC. Made-up details for each demo investor.

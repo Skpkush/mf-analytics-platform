@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 import re
+import zlib
 
+TICKER_KEY_START = 1_000_000_000  # Far above any AMFI code, and still fits a 32-bit integer.
+TICKER_KEY_RANGE = 1_000_000_000
+INDEX_OWNER = "NSE/BSE"
 ETF_ASSET_CLASS = {"GOLDBEES.NS": "Gold", "LIQUIDBEES.NS": "Liquid"}
 DEFAULT_ETF_ASSET_CLASS = "Equity"
 ETF_AMC = {
@@ -57,6 +61,20 @@ PLAN_SPLIT = re.compile(
     r"|Dividend(?!\s+Yield)|Bonus)\b.*$",
     re.IGNORECASE,
 )
+
+
+def fund_key(scheme_code: str) -> int:
+    """Turn a scheme code into a whole number that never changes between runs.
+
+    Args:
+        scheme_code: AMFI code or Yahoo ticker.
+
+    Returns:
+        The AMFI code itself, or a number made from the ticker's text.
+    """
+    if scheme_code.isdigit():
+        return int(scheme_code)
+    return TICKER_KEY_START + zlib.crc32(scheme_code.encode()) % TICKER_KEY_RANGE
 
 
 def risk_tier(volatility: float | None) -> str | None:

@@ -1,0 +1,61 @@
+version: 2
+
+sources:
+  - name: amfi
+    description: Files downloaded from AMFI, the mutual fund industry body.
+    config:
+      meta: &raw_files
+        external_location: "read_parquet('{{ var(\"data_dir\") }}/raw/{name}_*.parquet', filename = true)"
+    tables:
+      - name: amfi_nav_history
+        description: Every NAV since June 2021, one row per scheme and date.
+        # A separate check:  dbt source freshness --profiles-dir .
+        # The longest break between Nifty 50 dates so far is 5 days, so weekends and holidays pass.
+        config: &daily_file
+          loaded_at_field: date
+          freshness:
+            warn_after: {count: 6, period: day}
+            error_after: {count: 10, period: day}
+      - name: amfi_nav_current
+        description: The latest AMFI list, one row per scheme, with its category.
+        config: *daily_file
+
+  - name: yahoo
+    description: Prices downloaded from Yahoo Finance.
+    config:
+      meta: *raw_files
+    tables:
+      - name: yahoo_funds
+        description: Market prices of some ETFs.
+      - name: yahoo_benchmark
+        description: Index levels. The Nifty 50 dates are the project's trading calendar.
+        config: *daily_file
+
+  - name: demo
+    description: Synthetic data made by this project. No real investors.
+    config:
+      meta:
+        external_location: "read_parquet('{{ var(\"data_dir\") }}/processed/{name}_*.parquet', filename = true, file_row_number = true)"
+    tables:
+      - name: transactions_clean
+        description: Synthetic SIP, lumpsum and redemption rows. Only the cleaned file is kept.
+
+  - name: shortlist
+    description: Results of scripts/analytics/moderate_risk_shortlist.py, which stays in Python.
+    tables:
+      - name: shortlist
+        description: The five funds with their scores.
+        config:
+          meta:
+            external_location: >-
+              read_csv('{{ var("shortlist_dir") }}/{name}.csv', types = {{ "{{" }}'scheme_code': 'VARCHAR'{{ "}}" }})
+      - name: walk_forward
+        description: One row per walk-forward window.
+        config:
+          meta:
+            external_location: read_csv('{{ var("shortlist_dir") }}/{name}.csv')
+      - name: summary
+        description: Screening counts and test results.
+        config:
+          meta:
+            external_location: read_json_objects('{{ var("shortlist_dir") }}/{name}.json', format = 'unstructured')

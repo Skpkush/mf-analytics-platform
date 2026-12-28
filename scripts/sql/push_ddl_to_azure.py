@@ -160,8 +160,10 @@ CREATE TABLE dbo.Dim_Investor (
     kyc_status          BIT               NOT NULL DEFAULT 1,
     CONSTRAINT pk_dim_investor          PRIMARY KEY (investor_key),
     CONSTRAINT uq_dim_investor_id       UNIQUE      (investor_id),
-    CONSTRAINT chk_dim_investor_segment CHECK (investor_segment IN ('Retail', 'HNI', 'Institutional')),
-    CONSTRAINT chk_dim_investor_risk    CHECK (risk_profile     IN ('Conservative', 'Moderate', 'Aggressive'))
+    CONSTRAINT chk_dim_investor_segment
+        CHECK (investor_segment IN ('Retail', 'HNI', 'Institutional')),
+    CONSTRAINT chk_dim_investor_risk
+        CHECK (risk_profile IN ('Conservative', 'Moderate', 'Aggressive'))
 )
 """),
 
@@ -214,7 +216,8 @@ CREATE TABLE dbo.Fact_Transactions (
                                                 REFERENCES dbo.Dim_Fund (fund_key),
     CONSTRAINT fk_fact_txn_investor         FOREIGN KEY (investor_key)
                                                 REFERENCES dbo.Dim_Investor (investor_key),
-    CONSTRAINT chk_fact_txn_type            CHECK (transaction_type IN ('SIP', 'Lumpsum', 'Redemption')),
+    CONSTRAINT chk_fact_txn_type
+        CHECK (transaction_type IN ('SIP', 'Lumpsum', 'Redemption')),
     CONSTRAINT chk_fact_txn_amount_positive CHECK (amount > 0)
 )
 """),
@@ -407,9 +410,9 @@ WITH txn_summary AS (
         SUM(CASE WHEN transaction_type IN ('SIP','Lumpsum') THEN amount ELSE 0 END) AS invested,
         SUM(CASE WHEN transaction_type = 'Redemption'       THEN amount ELSE 0 END) AS redeemed,
         SUM(CASE WHEN transaction_type = 'SIP'              THEN 1      ELSE 0 END) AS sip_count,
-        SUM(CASE WHEN transaction_type = 'Lumpsum'          THEN 1      ELSE 0 END) AS lumpsum_count,
-        SUM(CASE WHEN transaction_type = 'Redemption'       THEN 1      ELSE 0 END) AS redemption_count,
-        COUNT(*)                                                                      AS total_txn_count
+        SUM(CASE WHEN transaction_type = 'Lumpsum'     THEN 1 ELSE 0 END) AS lumpsum_count,
+        SUM(CASE WHEN transaction_type = 'Redemption'  THEN 1 ELSE 0 END) AS redemption_count,
+        COUNT(*)                                                                  AS total_txn_count
     FROM dbo.Fact_Transactions
     GROUP BY investor_key, fund_key
 ),
@@ -555,7 +558,10 @@ BEGIN
         'alpha','beta','std_dev_1y','max_drawdown'
     )
     BEGIN
-        RAISERROR('Invalid metric "%s". See sp_top_funds_by_category for allowed values.', 16, 1, @p_metric);
+        RAISERROR(
+            'Invalid metric "%s". See sp_top_funds_by_category for allowed values.',
+            16, 1, @p_metric
+        );
         RETURN;
     END
 

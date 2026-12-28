@@ -1,0 +1,62 @@
+version: 2
+
+models:
+  - name: stg_amfi__nav_history
+    description: One row per scheme and NAV date, unchanged from AMFI. Zero NAVs are kept.
+    columns:
+      - name: scheme_code
+        data_tests: [not_null]
+      - name: nav_date
+        data_tests: [not_null]
+      - name: nav
+        data_tests: [not_null]
+
+  - name: stg_amfi__schemes
+    description: One row per scheme in AMFI's current list.
+    columns:
+      - name: scheme_code
+        data_tests: [not_null, unique]
+      - name: amfi_category
+        description: Must be in the category_mapping seed, so a new category can't pass unseen.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('category_mapping')
+                field: amfi_category
+
+  - name: stg_yahoo__prices
+    description: One row per ticker and date.
+    columns:
+      - name: ticker
+        data_tests: [not_null]
+      - name: price
+        data_tests: [not_null]
+
+  - name: stg_demo__transactions
+    description: SYNTHETIC. One row per demo transaction.
+    columns:
+      - name: investor_id
+        data_tests: [not_null]
+      - name: scheme_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_amfi__schemes')
+                field: scheme_code
+
+  - name: stg_reference__nav_break_decisions
+    description: One row per decision a person made on a NAV.
+    columns:
+      - name: decision
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [split, bad_tick, real, exclude]
+
+  - name: stg_reference__risk_free_rate
+    description: One row per RBI repo rate change.
+    columns:
+      - name: effective_date
+        data_tests: [not_null, unique]

@@ -14,7 +14,7 @@ Steps:
 Run:
     python scripts/etl/run_amfi_historical_pipeline.py
     python scripts/etl/run_amfi_historical_pipeline.py --start 2023-01-01  # shorter window
-    python scripts/etl/run_amfi_historical_pipeline.py --skip-fetch        # if parquet already saved
+    python scripts/etl/run_amfi_historical_pipeline.py --skip-fetch   # if parquet already saved
 """
 from __future__ import annotations
 
@@ -147,7 +147,9 @@ def load_saved_history() -> pd.DataFrame:
     """Load the most recent amfi_nav_history parquet."""
     files = sorted(DATA_RAW.glob("amfi_nav_history_*.parquet"))
     if not files:
-        raise FileNotFoundError("No amfi_nav_history_*.parquet found. Run without --skip-fetch first.")
+        raise FileNotFoundError(
+            "No amfi_nav_history_*.parquet found. Run without --skip-fetch first."
+        )
     path = files[-1]
     df = pd.read_parquet(path)
     log.info(f"  Loaded {path.name}: {len(df):,} rows")
@@ -359,7 +361,8 @@ def compute_and_insert_metrics(
 # ── Main ──────────────────────────────────────────────────────────────────────
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--start", default=(datetime.now() - timedelta(days=365 * 5)).strftime("%Y-%m-%d"),
+    parser.add_argument("--start",
+                        default=(datetime.now() - timedelta(days=365 * 5)).strftime("%Y-%m-%d"),
                         help="Historical start date (default: 5 years ago)")
     parser.add_argument("--end", default=datetime.now().strftime("%Y-%m-%d"),
                         help="Historical end date (default: today)")
@@ -381,7 +384,8 @@ def main() -> None:
     available_mb = 2048 - used_mb
     log.info(f"  Available: {available_mb:.0f} MB")
     if available_mb < 200:
-        log.error("  Less than 200 MB free — aborting. Use --start 2024-01-01 for a shorter window.")
+        log.error("  Less than 200 MB free — aborting. "
+                  "Use --start 2024-01-01 for a shorter window.")
         conn.close()
         sys.exit(1)
 

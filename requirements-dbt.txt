@@ -1,0 +1,7 @@
+# dbt only. Install in its own environment (venv-dbt): dbt needs protobuf 6,
+# and the app's requirements.txt uses protobuf 7.
+dbt-core==1.12.8
+dbt-duckdb==1.12.0
+duckdb==2.0.1
+pandas==3.0.3
+pyarrow==27.0.0

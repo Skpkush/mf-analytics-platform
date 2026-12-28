@@ -1,0 +1,11 @@
+# No passwords here: the database is one local file, rebuilt from data/raw.
+mf_analytics:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('MF_DBT_DATABASE', '../data/dbt/mf_analytics.duckdb') }}"
+      threads: 4
+      settings:
+        memory_limit: 8GB
+        TimeZone: Asia/Kolkata

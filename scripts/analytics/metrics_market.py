@@ -278,7 +278,10 @@ def main() -> None:
         bench_metrics = existing.get(BENCHMARK_CODE, {})
 
         if not bench_metrics:
-            logger.error(f"Benchmark {BENCHMARK_CODE} not found in Fact_Returns — run metrics_returns.py first")
+            logger.error(
+                f"Benchmark {BENCHMARK_CODE} not found in Fact_Returns — "
+                "run metrics_returns.py first"
+            )
             sys.exit(1)
 
         nav_data = load_nav_timeseries(conn, fund_code=args.fund_code)

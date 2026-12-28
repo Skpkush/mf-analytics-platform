@@ -313,8 +313,10 @@ def verify(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Migrate local Postgres → Supabase")
     parser.add_argument("--include-amfi-nav", action="store_true",
-                        help="Also copy the ~14k AMFI single-NAV snapshots (default: 16 funds only)")
-    parser.add_argument("--skip-ddl", action="store_true", help="Assume schema/tables already exist")
+                        help="Also copy the ~14k AMFI single-NAV snapshots "
+                             "(default: 16 funds only)")
+    parser.add_argument("--skip-ddl", action="store_true",
+                        help="Assume schema/tables already exist")
     parser.add_argument("--verify-only", action="store_true", help="Only compare counts, no writes")
     args = parser.parse_args()
 
