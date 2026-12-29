@@ -42,6 +42,8 @@ HISTORY, CURRENT = "amfi_nav_history", "amfi_nav_current"
 FUNDS, BENCHMARK = "yahoo_funds", "yahoo_benchmark"
 SNAPSHOT = "snap_fund_category.parquet"
 RUN_FILE = "last_run.json"
+REVIEW_FILE = "review.md"  # The text of a GitHub issue. Only made when there is a question.
+DECISIONS_FILE = "data/reference/nav_break_decisions.csv"
 NIFTY_50 = "^NSEI"
 YAHOO_YEARS = 5
 
@@ -316,6 +318,28 @@ def undecided_moves(work: Path) -> list[dict[str, object]]:
     return [dict(zip(keys, row, strict=True)) for row in rows]
 
 
+def review_text(moves: list[dict[str, object]]) -> str:
+    """Write the request for a person's decisions, as Markdown.
+
+    Args:
+        moves: Result of `undecided_moves`, with at least one move.
+    """
+    rows = "\n".join(
+        f"| `{move['scheme_code']}_{str(move['date']).replace('-', '')}` "
+        f"| {str(move['scheme_name']).replace('|', '/')} | {move['date']} "
+        f"| {move['nav_before']} | {move['nav_after']} |"
+        for move in moves
+    )
+    return (
+        "These NAVs moved by more than 20% in one day, and no rule explains them. "
+        "The funds stay out of the comparisons until someone decides.\n\n"
+        "| row_id | Fund | Date | NAV before | NAV after |\n|---|---|---|---|---|\n"
+        f"{rows}\n\n"
+        f"Add one row for each to `{DECISIONS_FILE}`. The decision is `split`, `real`, "
+        "`bad_tick` or `exclude`. Close this issue after the change is on the main branch.\n"
+    )
+
+
 def save(work: Path, result: Path, facts: dict[str, object], saved: Path) -> None:
     """Replace the saved run with this one, only after everything has worked.
 
@@ -334,6 +358,9 @@ def save(work: Path, result: Path, facts: dict[str, object], saved: Path) -> Non
         for path in sorted((result / "raw").glob(f"{name}_*.parquet"))[:-1]:
             path.unlink()
     (result / RUN_FILE).write_text(json.dumps(facts, indent=2, ensure_ascii=False), "utf-8")
+    if facts.get("undecided_moves"):
+        text = review_text(facts["undecided_moves"])
+        (result / REVIEW_FILE).write_text(text, "utf-8")
     old = saved.with_name("saved_old")
     if old.exists():
         shutil.rmtree(old)

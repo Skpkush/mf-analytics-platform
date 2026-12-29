@@ -172,6 +172,10 @@ def test_only_settled_jumps_ask_for_a_decision(data: Path) -> None:
     """Clear splits are handled by rule, and a fresh jump may still become one."""
     names = [move["scheme_name"] for move in _run(data, Web())["undecided_moves"]]
     assert names == ["Old jump"]
+    text = (data.parent / "daily/saved" / daily_load.REVIEW_FILE).read_text("utf-8")
+    assert "| `1_20261210` | Old jump | 2026-12-10 | 10.0 | 5.0 |" in text
+    assert "Fresh jump" not in text
+    assert (daily_load.PROJECT_ROOT / daily_load.DECISIONS_FILE).exists()
 
 
 def _half_the_navs(web: Web) -> None:
