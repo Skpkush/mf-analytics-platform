@@ -26,6 +26,7 @@ vars:
   split_tolerance: 0.05        # Largest relative distance that still looks like a split.
   hold_days: 5                 # NAV dates that must stay at the new level.
   live_within_days: 10         # A live fund has a NAV this close to the end of the file.
+  listed_live_days: 15         # The same idea for the count of live schemes in AMFI's list.
   bad_tick_move: 0.50          # A one-day move this large can be a bad price.
   max_bad_run: 5               # NAV dates a bad price may last.
   benchmark_ticker: "^NSEI"    # Nifty 50. Its dates are the trading calendar.

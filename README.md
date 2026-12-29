@@ -48,7 +48,7 @@ A portfolio project on Indian mutual fund data: Python ingestion, a star schema,
 <!-- metrics:start -->
 | Metric | Value | Basis |
 |---|---|---|
-| **Live schemes** | 8,919 across 55 AMCs | NAV dated in the snapshot's final month (2026-12) |
+| **Live schemes** | 8,919 across 55 AMCs | NAV from the 15 days before 2026-12-27 |
 | **Schemes listed by AMFI** | 14,561 across 56 AMCs | Includes closed and matured schemes |
 | **Daily NAV rows** | 10,976,791 | 13,353 schemes, 2021-06-02 to 2026-12-27 |
 | **ETFs + benchmark indices** | 11 + 5 | The series behind the app's risk and trend pages |

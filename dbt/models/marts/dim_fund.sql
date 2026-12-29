@@ -17,8 +17,8 @@ SELECT
     funds.source,
     funds.source = 'yahoo_benchmark' AS is_benchmark,
     -- The same rule as the live scheme count in docs/metrics.json.
-    funds.source <> 'amfi' OR funds.latest_nav_date >= DATE_TRUNC('month', (
+    funds.source <> 'amfi' OR funds.latest_nav_date >= (
         SELECT MAX(latest_nav_date) FROM {{ ref('int_fund_list') }} WHERE source = 'amfi'
-    )) AS is_live
+    ) - {{ var('listed_live_days') }} AS is_live
 FROM {{ ref('int_fund_list') }} AS funds
 INNER JOIN {{ ref('int_fund_labels') }} AS labels USING (scheme_code)

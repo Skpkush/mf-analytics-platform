@@ -123,7 +123,7 @@ models:
         description: "True for the five market indices."
         data_type: boolean
       - name: is_live
-        description: "True when AMFI has a NAV in its latest month. Always true for Yahoo tickers."
+        description: "True when AMFI has a NAV from the last 15 days of its list. Always true for Yahoo tickers."
         data_type: boolean
         data_tests:
           - not_null

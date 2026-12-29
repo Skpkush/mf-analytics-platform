@@ -44,6 +44,7 @@ DAYS_PER_YEAR = 365.25
 MIN_RETURNS = {1: 200, 3: 550, 5: 1_000}  # Fewer daily returns than this gives no result.
 MAX_START_GAP = pd.Timedelta(days=30)  # Furthest the first NAV may be from the exact start.
 LIVE_WITHIN = pd.Timedelta(days=10)  # A live fund has a NAV this close to the as-of date.
+LISTED_LIVE_WITHIN = pd.Timedelta(days=15)  # For the count of live schemes in AMFI's list.
 RISK_YEARS = 1  # Window for volatility, Sharpe and Sortino.
 MARKET_YEARS = 3  # Window for beta and alpha, the same as the shortlist's lookback.
 MIN_COVERAGE = 0.95

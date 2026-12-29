@@ -89,6 +89,7 @@ def test_dbt_and_python_use_the_same_limits() -> None:
         "split_tolerance": profile_nav_breaks.SPLIT_TOLERANCE,
         "hold_days": profile_nav_breaks.HOLD_DAYS,
         "live_within_days": profile_nav_breaks.LIVE_WITHIN_DAYS,
+        "listed_live_days": fund_metrics.LISTED_LIVE_WITHIN.days,
         "bad_tick_move": adjust_nav.BAD_TICK_MOVE,
         "max_bad_run": adjust_nav.MAX_BAD_RUN,
         "trading_days": fund_metrics.TRADING_DAYS,
