@@ -1,0 +1,63 @@
+# Temporary. Shows whether AMFI and Yahoo answer GitHub's servers, before the daily job is
+# built on them. It saves nothing. Delete this file when the answer is known.
+name: Download test
+
+on:
+  pull_request:
+    paths: [".github/workflows/download_test.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  download:
+    name: AMFI and Yahoo from GitHub
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install packages
+        run: pip install -r requirements.txt
+      - name: AMFI's current list
+        if: always()
+        shell: python
+        run: |
+          import sys
+          sys.path.insert(0, ".")
+          from scripts.ingestion.fetch_amfi_nav import fetch_amfi_current
+          table = fetch_amfi_current(max_retries=2)
+          if table is None or table.empty:
+              sys.exit("AMFI sent no current list.")
+          print(f"{len(table):,} schemes, newest NAV {table['date'].max():%d %b %Y}")
+      - name: AMFI's NAVs of the last week
+        if: always()
+        shell: python
+        run: |
+          import sys
+          from datetime import datetime, timedelta
+          sys.path.insert(0, ".")
+          from scripts.ingestion.fetch_amfi_nav import fetch_amfi_historical
+          today = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+          table = fetch_amfi_historical(today - timedelta(days=7), today)
+          print(table.groupby("date").size().to_string())
+      - name: Yahoo's Nifty 50 prices
+        if: always()
+        shell: python
+        run: |
+          import sys
+          from datetime import datetime, timedelta
+          sys.path.insert(0, ".")
+          from scripts.ingestion.fetch_yahoo_finance import fetch_batch
+          today = datetime.now()
+          start = today - timedelta(days=14)
+          table = fetch_batch({"^NSEI": "Nifty 50"}, f"{start:%Y-%m-%d}", f"{today:%Y-%m-%d}", "test")
+          if table.empty:
+              sys.exit("Yahoo sent no prices.")
+          print(table[["date", "close"]].to_string())
