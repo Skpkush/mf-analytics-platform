@@ -123,9 +123,13 @@ def parse_amfi_text(raw_text: str, earlier: Mapping[str, str] | None = None) -> 
     return table[OUTPUT_COLUMNS]
 
 
-def earlier_names() -> dict[str, str]:
-    """Read the full scheme names from the newest current file in data/raw."""
-    files = sorted(DATA_RAW.glob("amfi_nav_current_*.parquet"))
+def earlier_names(folder: Path | None = None) -> dict[str, str]:
+    """Read the full scheme names from the newest current file.
+
+    Args:
+        folder: Where the files are. Default: data/raw.
+    """
+    files = sorted((folder or DATA_RAW).glob("amfi_nav_current_*.parquet"))
     if not files:
         return {}
     names = pd.read_parquet(files[-1], columns=["scheme_code", "scheme_name"])
@@ -135,8 +139,16 @@ def earlier_names() -> dict[str, str]:
 # ----------------------------------------------------------------
 # Fetchers
 # ----------------------------------------------------------------
-def fetch_amfi_current(max_retries: int = 3) -> Optional[pd.DataFrame]:
-    """Fetch today's NAV snapshot from AMFI."""
+def fetch_amfi_current(
+    max_retries: int = 3, earlier: Mapping[str, str] | None = None
+) -> Optional[pd.DataFrame]:
+    """Fetch today's NAV snapshot from AMFI.
+
+    Args:
+        max_retries: Number of tries.
+        earlier: Scheme code to full name. Default: the names in data/raw.
+    """
+    names = earlier_names() if earlier is None else earlier
     logger.info(f"Fetching current NAVs from {AMFI_CURRENT_URL}")
 
     for attempt in range(1, max_retries + 1):
@@ -146,7 +158,7 @@ def fetch_amfi_current(max_retries: int = 3) -> Optional[pd.DataFrame]:
             response.encoding = "utf-8"  # AMFI doesn't say, and the default garbles "’".
             logger.info(f"  ✓ Response: {response.status_code}, {len(response.text):,} bytes")
 
-            df = parse_amfi_text(response.text, earlier_names())
+            df = parse_amfi_text(response.text, names)
             logger.info(f"  ✓ Parsed {len(df):,} schemes")
             return df
 

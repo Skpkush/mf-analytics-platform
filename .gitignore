@@ -81,3 +81,6 @@ dbt/target/
 dbt/logs/
 data/dbt/*
 !data/dbt/.gitkeep
+
+# Work folder of scripts/etl/daily_load.py
+data/daily/
