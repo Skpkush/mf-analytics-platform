@@ -146,7 +146,7 @@ DDL: [`scripts/sql/ddl/`](scripts/sql/ddl/) · Views: [`scripts/sql/views/`](scr
 
 **What was checked**
 
-- **The numbers:** 72 card values, read from the report under different filters, all matched a separate SQL calculation on the May 2026 data. They need reading again on the December data. [See the check](docs/powerbi/reconciliation.md).
+- **The numbers:** 72 card values, read from the report under different filters, all matched a separate SQL calculation on data up to 24 December 2026. [See the check](docs/powerbi/reconciliation.md).
 - **The speed:** every visual timed loads in under 1 second. The earlier version had one chart that took about 38 seconds. [See the timings](docs/powerbi/performance.md).
 - **Who sees what:** a role limits a fund house to its own funds and keeps the Nifty 50 for comparison. [See the test](docs/powerbi/row_level_security.md).
 

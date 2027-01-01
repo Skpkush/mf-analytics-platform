@@ -28,4 +28,4 @@ Use this as a guide, not a text to read out. Say it in your own words.
 3. Open the link in a private browser window to check that it works without signing in.
 4. Add the link to the README.
 
-The numbers above are from data up to 24 December 2026. Refresh the report before recording, and read the cards again: the 72 matches were made on the May data. If the data changes, read them from the report again.
+The numbers above are from data up to 24 December 2026. The 72 cards were read and matched on this data. If the data changes, refresh the report and read them again.
