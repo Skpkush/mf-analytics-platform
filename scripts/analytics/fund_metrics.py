@@ -53,9 +53,10 @@ MIN_STD = 1e-10  # Below this, returns are constant apart from rounding.
 UNRESOLVED_FLAGS = ("needs_review", "exclude_reviewed")
 CASH_PATTERN = r"liquid|overnight|money market"
 ETF_PATTERN = r"\bETFs?\b"
-# "Dividend Yield" is a kind of equity fund, not a payout option.
+# "Dividend Yield" is a kind of equity fund, not a payout option. Unclaimed plans only hold
+# money that investors have not collected, so nobody can choose them.
 NOT_GROWTH_PATTERN = (
-    r"idcw|dividend(?!\s+yield)|bonus|payout|reinvest|income distribution|segregated"
+    r"idcw|dividend(?!\s+yield)|bonus|payout|reinvest|income distribution|segregated|unclaimed"
 )
 
 logger = logging.getLogger("fund_metrics")

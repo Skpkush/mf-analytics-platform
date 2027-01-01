@@ -49,9 +49,9 @@ checks AS (
         (
             REGEXP_MATCHES(scheme_name, 'growth', 'i')
             OR REGEXP_MATCHES(amfi_category, '\bETFs?\b', 'i')
-        ) AND NOT REGEXP_MATCHES(
+        ) AND NOT REGEXP_MATCHES(  -- Unclaimed plans hold money nobody has collected.
             option_text,
-            'idcw|dividend|bonus|payout|reinvest|income distribution|segregated',
+            'idcw|dividend|bonus|payout|reinvest|income distribution|segregated|unclaimed',
             'i'
         ) AS is_growth_or_etf,
         REGEXP_MATCHES(

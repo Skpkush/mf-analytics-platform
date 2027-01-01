@@ -19,7 +19,7 @@ It filters the `dim_fund` table:
 
 | Item | Full report | `AMC_HDFC` |
 |---|---|---|
-| Funds with usable figures | 3,521 | 183 |
+| Funds with usable figures | 3,514 | 183 |
 | Indices | 5 | 5 |
 | Funds in the Advisor Shortlist table | 5 | 1 |
 | Investors on the Investor Demo page (synthetic) | 500 | 65 |

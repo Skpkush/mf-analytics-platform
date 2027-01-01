@@ -30,6 +30,7 @@ NAMES = (
     "Fund {} - Growth", "Fund {} Liquid Fund - Growth", "Fund {} - IDCW",
     "Fund {} Dividend  Yield Fund - Growth", "Fund {} Dividend Yield Fund - Dividend",
     "Fund {} Nifty ETF", "Fund {} - Bonus Growth", "Fund {}",
+    "Fund {} - Unclaimed Redemption Plan - Growth",
 )
 CATEGORIES = (
     "Open Ended Schemes(Equity Scheme - Large Cap Fund)",

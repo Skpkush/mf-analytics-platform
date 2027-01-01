@@ -128,15 +128,19 @@ def test_eligibility_rules() -> None:
     recent = nifty.index > "2025-06-15"
     navs = {
         "good": nifty, "etf": nifty, "closed": nifty[:"2026-01-01"], "idcw": nifty,
+        "pool": nifty,
         "gappy": nifty[~(recent & (np.arange(len(nifty)) % 10 == 0))],
         "review": nifty, "excluded": nifty, "split": nifty,
     }
-    names = {"idcw": "Fund - Growth & IDCW Payout"}
+    names = {
+        "idcw": "Fund - Growth & IDCW Payout",
+        "pool": "Liquid Fund - Unclaimed Redemption Plan - Growth",
+    }
     flags = {"review": "needs_review", "excluded": "exclude_reviewed", "split": "split_auto"}
     out = _build(navs, names, flags)
     assert out["ineligible_reason"].to_dict() == {
         "good": "", "etf": "", "split": "", "closed": "not live",
-        "idcw": "not a growth plan or ETF",
+        "idcw": "not a growth plan or ETF", "pool": "not a growth plan or ETF",
         "gappy": "less than 95% of days in the last year",
         "review": "unresolved large move", "excluded": "unresolved large move",
     }
