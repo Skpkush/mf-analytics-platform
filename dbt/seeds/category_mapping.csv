@@ -1,6 +1,7 @@
 amfi_category,asset_class,sub_category,asset_group
 Close Ended Schemes(ELSS),ELSS,,Equity
 Close Ended Schemes(Growth),Growth,,Equity
+Close Ended Schemes(Growth/Equity Oriented Schemes - ELSS),ELSS,,Equity
 Close Ended Schemes(Income),Income,,Debt
 Close Ended Schemes(Income/Debt Oriented Schemes - Fixed Term Plan),Income,,Debt
 Close Ended Schemes(Income/Debt Oriented Schemes - Other Debt Scheme),Income,,Debt
@@ -94,6 +95,7 @@ Open Ended Schemes(Index Funds - Equity Funds),Other Scheme,Index Funds,Index fu
 Open Ended Schemes(Index Funds - Hybrid Fund),Other Scheme,Index Funds,Index funds and ETFs
 Open Ended Schemes(Life Cycle Funds - Life Cycle Fund with Maturity of 10 Years),Life Cycle Fund,Life Cycle Fund,Solution oriented
 Open Ended Schemes(Life Cycle Funds - Life Cycle Fund with Maturity of 15 Years),Life Cycle Fund,Life Cycle Fund,Solution oriented
+Open Ended Schemes(Life Cycle Funds - Life Cycle Fund with Maturity of 25 Years),Life Cycle Fund,Life Cycle Fund,Solution oriented
 Open Ended Schemes(Life Cycle Funds - Life Cycle Fund with Maturity of 30 Years),Life Cycle Fund,Life Cycle Fund,Solution oriented
 Open Ended Schemes(Life Cycle Funds - Life Cycle Fund with Maturity of 5 Years),Life Cycle Fund,Life Cycle Fund,Solution oriented
 Open Ended Schemes(Money Market),Money Market,,Debt
