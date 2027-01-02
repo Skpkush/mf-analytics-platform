@@ -30,6 +30,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from scripts.analytics.fund_metrics import (  # noqa: E402
+    LISTED_LIVE_WITHIN,
     average_risk_free_rate,
     build_fund_metrics,
     is_cash_fund,
@@ -142,7 +143,7 @@ def build_dim_fund(amfi: pd.DataFrame, yahoo: pd.DataFrame) -> pd.DataFrame:
         "source": "amfi",
         "is_benchmark": False,
         # The same rule as the live scheme count in docs/metrics.json.
-        "is_live": amfi["date"] >= amfi["date"].max().to_period("M").start_time,
+        "is_live": amfi["date"] >= amfi["date"].max() - LISTED_LIVE_WITHIN,
     })
     names = yahoo.drop_duplicates("ticker")
     index = names["source"] == BENCHMARK_SOURCE

@@ -29,7 +29,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from scripts.analytics.fund_metrics import latest_file  # noqa: E402
+from scripts.analytics.fund_metrics import LISTED_LIVE_WITHIN, latest_file  # noqa: E402
 from scripts.ingestion.raw_files import load_nav_history  # noqa: E402
 
 DATA_RAW = PROJECT_ROOT / "data" / "raw"
@@ -63,14 +63,15 @@ logger = logging.getLogger("build_metrics_manifest")
 def universe_counts() -> dict[str, object]:
     """Count listed and live schemes from the AMFI snapshot.
 
-    A scheme is live when its latest NAV falls in the snapshot's final month.
+    A scheme is live when its latest NAV is from the snapshot's last 15 days. A calendar
+    month would not work: on a holiday that starts a month, few schemes have a NAV yet.
 
     Returns:
         Scheme, AMC and ticker counts.
     """
     snap = pd.read_parquet(SNAPSHOT_FILE, columns=["scheme_code", "amc", "date"])
     latest = snap["date"].max()
-    live = snap[snap["date"] >= latest.to_period("M").start_time]
+    live = snap[snap["date"] >= latest - LISTED_LIVE_WITHIN]
     yahoo = pd.read_parquet(YAHOO_FILE, columns=["ticker", "source"]).drop_duplicates("ticker")
     etfs = int((yahoo["source"] == ETF_SOURCE).sum())
     indices = int((yahoo["source"] == BENCHMARK_SOURCE).sum())
@@ -193,7 +194,7 @@ def render_readme_block(m: dict[str, object]) -> str:
     funnel = sl["funnel"]
     rows = [
         ("Live schemes", f"{uni['schemes_live']:,} across {uni['amcs_live']} AMCs",
-         f"NAV dated in the snapshot's final month ({uni['as_of'][:7]})"),
+         f"NAV from the {LISTED_LIVE_WITHIN.days} days before {uni['as_of']}"),
         ("Schemes listed by AMFI", f"{uni['schemes_listed']:,} across {uni['amcs_listed']} AMCs",
          "Includes closed and matured schemes"),
         ("Daily NAV rows", f"{nav['history_rows_usable']:,}",
