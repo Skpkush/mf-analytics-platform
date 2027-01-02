@@ -30,6 +30,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from scripts.analytics.fund_metrics import latest_file  # noqa: E402
+from scripts.ingestion.raw_files import load_nav_history  # noqa: E402
 
 DATA_RAW = PROJECT_ROOT / "data" / "raw"
 DATA_PROCESSED = PROJECT_ROOT / "data" / "processed"
@@ -38,7 +39,6 @@ MANIFEST_FILE = PROJECT_ROOT / "docs" / "metrics.json"
 README_FILE = PROJECT_ROOT / "README.md"
 
 SNAPSHOT_FILE = latest_file(DATA_RAW, "amfi_nav_current_*.parquet")
-HISTORY_FILE = latest_file(DATA_RAW, "amfi_nav_history_*.parquet")
 YAHOO_FILE = PROJECT_ROOT / "data" / "app" / "nav_series.parquet"
 TRANSACTIONS_FILE = latest_file(DATA_PROCESSED, "transactions_clean_*.parquet")
 REPORT_DIR = PROJECT_ROOT / "powerbi" / "report"
@@ -87,12 +87,12 @@ def universe_counts() -> dict[str, object]:
 
 
 def nav_counts() -> dict[str, object]:
-    """Count NAV rows in the history file and the Yahoo series.
+    """Count NAV rows in the history files and the Yahoo series.
 
     Returns:
         Raw and usable row counts, scheme coverage and date span.
     """
-    hist = pd.read_parquet(HISTORY_FILE, columns=["scheme_code", "nav", "date"])
+    hist = load_nav_history(DATA_RAW, ["scheme_code", "nav", "date"])
     usable = hist[hist["nav"] > 0]
     return {
         "history_rows_raw": int(len(hist)),

@@ -29,7 +29,12 @@ from tqdm import tqdm
 # ----------------------------------------------------------------
 # Configuration
 # ----------------------------------------------------------------
-PROJECT_ROOT = Path(__file__).parent.parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from scripts.ingestion.raw_files import keep_dropped_prices  # noqa: E402
+
 DATA_RAW = PROJECT_ROOT / "data" / "raw"
 LOG_DIR = PROJECT_ROOT / "logs"
 
@@ -192,7 +197,14 @@ def fetch_batch(
 
 
 def save_parquet(df: pd.DataFrame, filename: str) -> Path:
-    """Save DataFrame to parquet with date-stamped filename."""
+    """Save DataFrame to parquet with date-stamped filename.
+
+    Prices that Yahoo no longer sends are copied from the previous file. Their
+    fetch_timestamp shows when they were really downloaded.
+    """
+    earlier = sorted(DATA_RAW.glob(f"{filename}_*.parquet"))
+    if earlier:
+        df = keep_dropped_prices(df, pd.read_parquet(earlier[-1]))
     date_stamp = datetime.now().strftime("%Y%m%d")
     output_path = DATA_RAW / f"{filename}_{date_stamp}.parquet"
     df.to_parquet(output_path, engine="pyarrow", index=False)

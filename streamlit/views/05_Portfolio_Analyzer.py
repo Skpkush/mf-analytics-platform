@@ -160,6 +160,9 @@ def main() -> None:
     )
     if has_liquid:
         st.caption(ui.LIQUID_NOTE)
+    missing = held.loc[held["std_dev_1y"].isna(), "fund_name"]
+    if not missing.empty:
+        st.caption(ui.MISSING_RISK_NOTE.format(names=" and ".join(missing)))
     st.subheader("Checks", anchor=False)
     st.markdown("\n".join(f"- {line}" for line in _suggestions(weights, combined, labels)))
     ui.chart(charts.allocation_pie(

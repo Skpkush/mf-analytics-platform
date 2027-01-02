@@ -1,37 +1,37 @@
 {
   "funds": 11,
-  "origins": 30,
-  "scored_points": 321,
+  "origins": 43,
+  "scored_points": 394,
   "nominal_band_pct": 80,
   "first_origin": "2023-06-09",
-  "last_origin": "2026-04-07",
+  "last_origin": "2026-10-29",
   "horizons": {
     "30d": {
-      "n": 113,
-      "mape_prophet": 4.73,
-      "mape_no_change": 3.38,
-      "mape_drift": 3.16,
-      "direction_hit_pct": 56.6,
-      "always_up_hit_pct": 61.9,
-      "band_coverage_pct": 29.2
+      "n": 135,
+      "mape_prophet": 4.76,
+      "mape_no_change": 3.39,
+      "mape_drift": 3.25,
+      "direction_hit_pct": 55.6,
+      "always_up_hit_pct": 61.5,
+      "band_coverage_pct": 31.9
     },
     "60d": {
-      "n": 104,
-      "mape_prophet": 5.97,
-      "mape_no_change": 4.21,
-      "mape_drift": 4.23,
-      "direction_hit_pct": 51.9,
-      "always_up_hit_pct": 53.8,
-      "band_coverage_pct": 26.0
+      "n": 133,
+      "mape_prophet": 6.26,
+      "mape_no_change": 4.55,
+      "mape_drift": 4.64,
+      "direction_hit_pct": 56.4,
+      "always_up_hit_pct": 54.9,
+      "band_coverage_pct": 29.3
     },
     "90d": {
-      "n": 104,
-      "mape_prophet": 7.77,
+      "n": 126,
+      "mape_prophet": 7.9,
       "mape_no_change": 5.8,
-      "mape_drift": 5.49,
-      "direction_hit_pct": 51.9,
-      "always_up_hit_pct": 63.5,
-      "band_coverage_pct": 33.7
+      "mape_drift": 5.76,
+      "direction_hit_pct": 55.6,
+      "always_up_hit_pct": 60.3,
+      "band_coverage_pct": 31.7
     }
   }
 }

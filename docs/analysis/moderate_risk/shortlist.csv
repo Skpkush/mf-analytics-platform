@@ -1,6 +1,6 @@
 scheme_code,rank,scheme_name,amc,category,cagr,volatility,max_drawdown,beta,sortino,downside_capture,consistency,score
-148958,1,Parag Parikh Conservative Hybrid Fund - Direct Plan - Growth,PPFAS Mutual Fund,Conservative Hybrid,0.102963,0.02792,-0.022127,0.126697,2.086936,0.062599,0.9193121693121693,95.918367
-118994,2,DSP Regular Savings Fund - Direct Plan - Growth,DSP Mutual Fund,Conservative Hybrid,0.096935,0.031807,-0.032056,0.199524,1.540799,0.146293,0.6891534391534392,80.408163
-151745,3,WhiteOak Capital Multi Asset Allocation Fund Direct Plan Growth,WhiteOak Capital Mutual Fund,Multi Asset,0.167953,0.055535,-0.060814,0.319805,2.64133,0.213193,0.5345528455284553,63.469388
-150481,4,Franklin India Balanced Advantage Fund- Growth- Direct,Franklin Templeton Mutual Fund,Balanced Advantage,0.129032,0.069541,-0.080997,0.494491,1.308986,0.429088,0.8003003003003003,52.040816
-119843,5,SBI MULTI ASSET ALLOCATION FUND - DIRECT PLAN - GROWTH,SBI Mutual Fund,Multi Asset,0.185486,0.077425,-0.085872,0.422534,2.098539,0.326263,0.44841269841269843,46.938776
+148958,1,Parag Parikh Conservative Hybrid Fund - Direct Plan - Growth,PPFAS Mutual Fund,Conservative Hybrid,0.086425,0.027664,-0.027385,0.123116,1.341232,0.068408,0.9814814814814815,95.294118
+120616,2,ICICI Prudential Regular Savings Fund - Direct Plan - Growth,ICICI Prudential Mutual Fund,Conservative Hybrid,0.086349,0.032594,-0.0302,0.199364,1.145542,0.161526,0.9629629629629629,89.607843
+151745,3,WhiteOak Capital Multi Asset Allocation Fund - Direct Plan - Growth Option,WhiteOak Capital Mutual Fund,Multi Asset,0.151261,0.05839,-0.060814,0.314035,2.127413,0.226158,0.6352201257861635,66.862745
+131373,4,Kotak Equity Savings Fund - Direct Plan - Growth,Kotak Mahindra Mutual Fund,Equity Savings,0.090699,0.057639,-0.059709,0.365853,0.743645,0.313427,0.7288359788359788,57.647059
+119131,5,HDFC Multi Asset Allocation Fund - Direct Plan - Growth Option,HDFC Mutual Fund,Multi Asset,0.109462,0.079,-0.088976,0.527032,0.885667,0.478309,0.08333333333333333,26.470588

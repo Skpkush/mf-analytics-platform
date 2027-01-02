@@ -14,7 +14,7 @@ from scripts.analysis import profile_nav_breaks
 from scripts.analysis.check_dbt_parity import GARBLED_APOSTROPHE, Comparison, compare
 from scripts.analytics import fund_metrics
 from scripts.analytics.fund_metrics import latest_file
-from scripts.etl.fund_labels import asset_group, split_category
+from scripts.etl.fund_labels import asset_group, map_category, split_category
 from scripts.transformation import adjust_nav
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,10 +31,28 @@ def mapping() -> list[dict[str, str]]:
 def test_category_seed_matches_the_python_rules(mapping: list[dict[str, str]]) -> None:
     """The seed and fund_labels.py must put every category in the same group."""
     for row in mapping:
-        asset_class, sub_category = split_category(row["amfi_category"])
-        assert row["asset_class"] == asset_class
-        assert row["sub_category"] == (sub_category or "")
-        assert row["asset_group"] == asset_group(asset_class, sub_category)
+        assert row["asset_group"] == asset_group(row["asset_class"], row["sub_category"])
+
+
+def test_old_categories_keep_their_own_words(mapping: list[dict[str, str]]) -> None:
+    """Every category AMFI used in May 2026 is split into its own two parts."""
+    raw = pd.read_parquet(
+        ROOT / "data" / "raw" / "amfi_nav_current_20260529.parquet", columns=["scheme_type"]
+    )["scheme_type"].str.replace(GARBLED_APOSTROPHE, "'", regex=False)
+    rows = {row["amfi_category"]: row for row in mapping}
+    for name in raw.unique():
+        asset_class, sub_category = split_category(name)
+        assert rows[name]["asset_class"] == asset_class
+        assert rows[name]["sub_category"] == (sub_category or "")
+
+
+def test_unknown_category_is_refused() -> None:
+    """A category AMFI adds later must stop the run, not get a guessed group."""
+    assert map_category("Open Ended Schemes(Equity Schemes - Thematic Fund)") == (
+        "Equity Scheme", "Sectoral/ Thematic"
+    )
+    with pytest.raises(ValueError, match="new AMFI category"):
+        map_category("Open Ended Schemes(Moon Schemes - Crater Fund)")
 
 
 def test_category_seed_covers_the_latest_amfi_list(mapping: list[dict[str, str]]) -> None:

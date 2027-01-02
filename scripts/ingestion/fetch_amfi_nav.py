@@ -12,11 +12,11 @@ URL: https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx
 
 Outputs:
     data/raw/amfi_nav_current_<date>.parquet  — today's snapshot
-    data/raw/amfi_nav_history_<date>.parquet  — historical range
+    data/raw/amfi_nav_history_<date>.parquet  — new or corrected NAVs only
 
 Usage:
     python scripts/ingestion/fetch_amfi_nav.py                    # today only
-    python scripts/ingestion/fetch_amfi_nav.py --historical       # last 5 years
+    python scripts/ingestion/fetch_amfi_nav.py --historical       # new days since the last load
     python scripts/ingestion/fetch_amfi_nav.py --start 2020-01-01 # custom start
 ================================================================
 """
@@ -25,6 +25,7 @@ import argparse
 import logging
 import sys
 import time
+from collections.abc import Mapping
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Optional
@@ -35,7 +36,17 @@ import requests
 # ----------------------------------------------------------------
 # Configuration
 # ----------------------------------------------------------------
-PROJECT_ROOT = Path(__file__).parent.parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from scripts.ingestion.amfi_format import (  # noqa: E402
+    AmfiFormatError,
+    add_full_names,
+    read_rows,
+)
+from scripts.ingestion.raw_files import load_nav_history  # noqa: E402
+
 DATA_RAW = PROJECT_ROOT / "data" / "raw"
 LOG_DIR = PROJECT_ROOT / "logs"
 
@@ -52,6 +63,11 @@ HEADERS = {
         "Chrome/120.0.0.0 Safari/537.36"
     )
 }
+
+HISTORY_TRIES = 3
+HISTORY_TIMEOUT_SECONDS = 150
+SHORTEST_CHUNK_DAYS = 7
+OVERLAP_DAYS = 7  # Late and corrected NAVs from the last week are fetched again.
 
 # ----------------------------------------------------------------
 # Logging
@@ -80,81 +96,40 @@ logger = logging.getLogger("amfi_ingestion")
 # ----------------------------------------------------------------
 # Parsing
 # ----------------------------------------------------------------
-def parse_amfi_text(raw_text: str) -> pd.DataFrame:
-    """
-    Parse AMFI NAV text file into a clean DataFrame.
+# Columns kept in data/raw. The amfi_ columns hold exactly what AMFI sent.
+OUTPUT_COLUMNS = [
+    "scheme_code", "isin_div_payout", "isin_div_reinvestment", "scheme_name", "nav", "date",
+    "amc", "scheme_type", "amfi_name", "amfi_plan", "amfi_option", "fetch_timestamp",
+]
 
-    The AMFI file format:
-        - Header section with field names
-        - Section headers like "Open Ended Schemes(Equity Scheme - Large Cap Fund)"
-        - Followed by AMC name line
-        - Then scheme rows separated by ';'
-        - Repeats for each AMC + category combination
+
+def parse_amfi_text(raw_text: str, earlier: Mapping[str, str] | None = None) -> pd.DataFrame:
+    """Parse AMFI's current NAV file.
+
+    Args:
+        raw_text: The downloaded file, in either of AMFI's layouts.
+        earlier: Scheme code to full name, from our last file. See `amfi_format.full_name`.
 
     Returns:
-        DataFrame with columns:
-        scheme_code, isin_div_payout, isin_div_reinvestment, scheme_name,
-        nav, repurchase_price, sale_price, date, amc, scheme_type
+        One row per scheme, with OUTPUT_COLUMNS.
+
+    Raises:
+        AmfiFormatError: If AMFI changed the file's layout.
     """
-    lines = raw_text.strip().split("\n")
-    records = []
+    table = add_full_names(read_rows(raw_text), earlier)
+    table["amc"] = table["fund_house"]
+    table["scheme_type"] = table["section"].str.replace("\u2019", "'", regex=False)
+    table["fetch_timestamp"] = datetime.now()
+    return table[OUTPUT_COLUMNS]
 
-    current_amc = ""
-    current_scheme_type = ""
 
-    for line in lines:
-        line = line.strip()
-        if not line:
-            continue
-
-        # Header line — skip
-        if line.startswith("Scheme Code"):
-            continue
-
-        # Scheme type section header (e.g., "Open Ended Schemes(Equity Scheme - Large Cap Fund)")
-        if "Schemes(" in line or line.startswith("Open Ended") or line.startswith("Close Ended"):
-            current_scheme_type = line
-            continue
-
-        # AMC line — single value, no semicolons, all caps usually
-        if ";" not in line:
-            current_amc = line
-            continue
-
-        # Data row
-        parts = line.split(";")
-        if len(parts) >= 6:
-            try:
-                record = {
-                    "scheme_code": parts[0].strip(),
-                    "isin_div_payout": parts[1].strip(),
-                    "isin_div_reinvestment": parts[2].strip(),
-                    "scheme_name": parts[3].strip(),
-                    "nav": parts[4].strip(),
-                    "date": parts[5].strip() if len(parts) > 5 else "",
-                    "amc": current_amc,
-                    "scheme_type": current_scheme_type,
-                }
-                records.append(record)
-            except Exception as e:
-                logger.debug(f"Skipping malformed line: {line[:80]} | {e}")
-
-    df = pd.DataFrame(records)
-
-    if df.empty:
-        return df
-
-    # Clean NAV
-    df["nav"] = pd.to_numeric(df["nav"], errors="coerce")
-
-    # Parse date (format: DD-MMM-YYYY)
-    df["date"] = pd.to_datetime(df["date"], format="%d-%b-%Y", errors="coerce")
-
-    # Filter valid rows
-    df = df[df["nav"].notna() & df["date"].notna()].copy()
-    df["fetch_timestamp"] = datetime.now()
-
-    return df.reset_index(drop=True)
+def earlier_names() -> dict[str, str]:
+    """Read the full scheme names from the newest current file in data/raw."""
+    files = sorted(DATA_RAW.glob("amfi_nav_current_*.parquet"))
+    if not files:
+        return {}
+    names = pd.read_parquet(files[-1], columns=["scheme_code", "scheme_name"])
+    return dict(zip(names["scheme_code"], names["scheme_name"], strict=True))
 
 
 # ----------------------------------------------------------------
@@ -168,12 +143,15 @@ def fetch_amfi_current(max_retries: int = 3) -> Optional[pd.DataFrame]:
         try:
             response = requests.get(AMFI_CURRENT_URL, headers=HEADERS, timeout=30)
             response.raise_for_status()
+            response.encoding = "utf-8"  # AMFI doesn't say, and the default garbles "’".
             logger.info(f"  ✓ Response: {response.status_code}, {len(response.text):,} bytes")
 
-            df = parse_amfi_text(response.text)
+            df = parse_amfi_text(response.text, earlier_names())
             logger.info(f"  ✓ Parsed {len(df):,} schemes")
             return df
 
+        except AmfiFormatError:
+            raise  # Trying again won't fix a changed file.
         except Exception as e:
             logger.error(f"  Attempt {attempt}/{max_retries} failed: {e}")
             if attempt < max_retries:
@@ -185,134 +163,114 @@ def fetch_amfi_current(max_retries: int = 3) -> Optional[pd.DataFrame]:
     return None
 
 
-def parse_amfi_historical_text(raw_text: str) -> pd.DataFrame:
-    """
-    Parse AMFI historical NAV response into a clean DataFrame.
+def parse_amfi_historical_text(
+    raw_text: str, earlier: Mapping[str, str] | None = None
+) -> pd.DataFrame:
+    """Parse AMFI's NAV history for a date range.
 
-    The historical endpoint returns a DIFFERENT column order to the
-    current-NAV file:
-        code ; name ; isin_payout ; isin_reinv ; nav ; repurchase ; sale ; date
-
-    Compared with the current-NAV file:
-        code ; isin_payout ; isin_reinv ; name ; nav ; date
+    The files in data/raw keep the fund house in `scheme_type` and leave `amc` empty, so
+    new rows do the same. dbt puts the name right in stg_amfi__nav_history.
 
     Args:
-        raw_text: Raw response text from DownloadNAVHistoryReport_Po.aspx
+        raw_text: The downloaded file, in either of AMFI's layouts.
+        earlier: Scheme code to full name. See `amfi_format.full_name`.
 
     Returns:
-        DataFrame with columns matching parse_amfi_text output schema.
+        One row per scheme and date, with OUTPUT_COLUMNS.
+
+    Raises:
+        AmfiFormatError: If AMFI changed the file's layout.
     """
-    records = []
-    current_scheme_type = ""
+    table = add_full_names(read_rows(raw_text), earlier)
+    table["amc"] = ""
+    table["scheme_type"] = table["fund_house"]
+    table["fetch_timestamp"] = datetime.now()
+    return table[OUTPUT_COLUMNS]
 
-    for raw_line in raw_text.splitlines():
-        line = raw_line.strip()
-        if not line:
-            continue
-        if line.startswith("Scheme Code"):
-            continue
-        # Section header — no semicolons
-        if ";" not in line:
-            current_scheme_type = line
-            continue
 
-        parts = line.split(";")
-        if len(parts) < 8:
-            continue
+def fetch_history_text(start: datetime, end: datetime) -> str:
+    """Download AMFI's NAV history for a short date range.
 
+    Args:
+        start: First day.
+        end: Last day.
+
+    Returns:
+        The file as text.
+
+    Raises:
+        requests.RequestException: If every try fails. A gap in the history would give wrong
+            returns, so the run stops.
+    """
+    params = {"frmdt": start.strftime("%d-%b-%Y"), "todt": end.strftime("%d-%b-%Y")}
+    for attempt in range(1, HISTORY_TRIES + 1):
         try:
-            record = {
-                "scheme_code":           parts[0].strip(),
-                "isin_div_payout":       parts[2].strip(),
-                "isin_div_reinvestment": parts[3].strip(),
-                "scheme_name":           parts[1].strip(),
-                "nav":                   parts[4].strip(),
-                "date":                  parts[7].strip(),   # date is the 8th field
-                "amc":                   "",
-                "scheme_type":           current_scheme_type,
-            }
-            records.append(record)
-        except Exception as exc:
-            logger.debug(f"Skipping malformed historical line: {line[:80]} | {exc}")
-
-    df = pd.DataFrame(records)
-    if df.empty:
-        return df
-
-    df["nav"]  = pd.to_numeric(df["nav"], errors="coerce")
-    df["date"] = pd.to_datetime(df["date"], format="%d-%b-%Y", errors="coerce")
-    df = df[df["nav"].notna() & df["date"].notna()].copy()
-    df["fetch_timestamp"] = datetime.now()
-    return df.reset_index(drop=True)
+            response = requests.get(
+                AMFI_HISTORY_URL, params=params, headers=HEADERS, timeout=HISTORY_TIMEOUT_SECONDS
+            )
+            response.raise_for_status()
+            response.encoding = "utf-8"
+            return response.text
+        except requests.RequestException as error:
+            logger.error(f"    Attempt {attempt}/{HISTORY_TRIES} failed: {error}")
+            if attempt == HISTORY_TRIES:
+                raise
+            time.sleep(2 ** attempt)
+    raise AssertionError("unreachable")
 
 
 def fetch_amfi_historical(
     start_date: datetime,
     end_date: datetime,
-    chunk_days: int = 90,
-) -> Optional[pd.DataFrame]:
-    """
-    Fetch historical NAVs from AMFI for a date range.
-
-    The historical endpoint (DownloadNAVHistoryReport_Po.aspx) uses a
-    different column layout to the current-NAV file; parse_amfi_historical_text
-    handles it correctly.
+    chunk_days: int = 14,
+    earlier: Mapping[str, str] | None = None,
+) -> pd.DataFrame:
+    """Fetch historical NAVs from AMFI for a date range.
 
     Args:
-        start_date: Range start
-        end_date: Range end
-        chunk_days: Days per chunk request (AMFI unreliable > 90 days)
+        start_date: First day.
+        end_date: Last day.
+        chunk_days: Days per request. A 15-day file is about 10 MB.
+        earlier: Scheme code to full name. See `amfi_format.full_name`.
 
     Returns:
-        Combined historical DataFrame, or None if all chunks failed.
+        One row per scheme and date.
+
+    Raises:
+        requests.RequestException: If a part can't be downloaded.
+        AmfiFormatError: If AMFI changed the layout, or sent no NAVs for a part.
     """
     logger.info(f"Fetching historical NAVs: {start_date.date()} to {end_date.date()}")
-    logger.info(f"  Chunking by {chunk_days} days")
-
-    all_chunks = []
+    chunks = []
     chunk_start = start_date
-
-    while chunk_start < end_date:
-        chunk_end = min(chunk_start + timedelta(days=chunk_days), end_date)
-        logger.info(f"  Chunk: {chunk_start.date()} -> {chunk_end.date()}")
-
-        params = {
-            "frmdt": chunk_start.strftime("%d-%b-%Y"),
-            "todt":  chunk_end.strftime("%d-%b-%Y"),
-        }
-
-        try:
-            response = requests.get(
-                AMFI_HISTORY_URL,
-                params=params,
-                headers=HEADERS,
-                timeout=60,
-            )
-            response.raise_for_status()
-
-            df_chunk = parse_amfi_historical_text(response.text)
-
-            if not df_chunk.empty:
-                all_chunks.append(df_chunk)
-                logger.info(f"    {len(df_chunk):,} rows")
-            else:
-                logger.warning("    Empty chunk")
-
-            time.sleep(2)
-
-        except Exception as exc:
-            logger.error(f"    Chunk failed: {exc}")
-
+    while chunk_start <= end_date:
+        chunk_end = chunk_start + timedelta(days=chunk_days)
+        # AMFI sends an error page for a range without NAVs, such as a weekend on its own.
+        if chunk_end + timedelta(days=SHORTEST_CHUNK_DAYS) >= end_date:
+            chunk_end = end_date
+        chunk = parse_amfi_historical_text(fetch_history_text(chunk_start, chunk_end), earlier)
+        logger.info(f"  {chunk_start.date()} to {chunk_end.date()}: {len(chunk):,} rows")
+        chunks.append(chunk)
         chunk_start = chunk_end + timedelta(days=1)
+        time.sleep(2)
+    combined = pd.concat(chunks, ignore_index=True)
+    return combined.drop_duplicates(subset=["scheme_code", "date"], keep="last")
 
-    if not all_chunks:
-        logger.error("No historical data fetched")
-        return None
 
-    combined = pd.concat(all_chunks, ignore_index=True)
-    combined = combined.drop_duplicates(subset=["scheme_code", "date"], keep="last")
-    logger.info(f"  Total historical rows: {len(combined):,}")
-    return combined
+def only_new_rows(fetched: pd.DataFrame, stored: pd.DataFrame) -> pd.DataFrame:
+    """Keep the NAVs that are not in data/raw yet, or that AMFI has corrected.
+
+    Args:
+        fetched: Output of `fetch_amfi_historical`.
+        stored: Scheme code, date and NAV of every row in data/raw.
+
+    Returns:
+        The rows to save. Empty if this range was loaded before.
+    """
+    recent = stored[stored["date"] >= fetched["date"].min()]
+    known = pd.MultiIndex.from_frame(recent[["scheme_code", "date", "nav"]])
+    rows = pd.MultiIndex.from_frame(fetched[["scheme_code", "date", "nav"]])
+    return fetched[~rows.isin(known)].reset_index(drop=True)
 
 
 # ----------------------------------------------------------------
@@ -321,6 +279,8 @@ def fetch_amfi_historical(
 def save_parquet(df: pd.DataFrame, filename: str) -> Path:
     date_stamp = datetime.now().strftime("%Y%m%d")
     output_path = DATA_RAW / f"{filename}_{date_stamp}.parquet"
+    if output_path.exists():
+        raise FileExistsError(f"{output_path.name} exists, and raw files are never overwritten.")
     df.to_parquet(output_path, engine="pyarrow", index=False)
     size_kb = output_path.stat().st_size / 1024
     logger.info(f"Saved: {output_path} ({len(df):,} rows, {size_kb:.1f} KB)")
@@ -355,8 +315,7 @@ def main():
     )
     parser.add_argument(
         "--start",
-        default=(datetime.now() - timedelta(days=365 * 5)).strftime("%Y-%m-%d"),
-        help="Historical start date (YYYY-MM-DD). Default: 5 years ago.",
+        help="Historical start date (YYYY-MM-DD). Default: a week before the last stored NAV.",
     )
     parser.add_argument(
         "--end",
@@ -372,20 +331,31 @@ def main():
 
     start_ts = datetime.now()
 
-    # Always fetch current snapshot
+    known_names = earlier_names()
     current_df = fetch_amfi_current()
-    if current_df is not None and not current_df.empty:
-        save_parquet(current_df, "amfi_nav_current")
-        print_summary(current_df, "AMFI Current")
+    if current_df is None or current_df.empty:
+        logger.error("AMFI's current list could not be downloaded, so nothing was saved.")
+        raise SystemExit(1)
 
-    # Optional historical
+    history_df = pd.DataFrame()
     if args.historical:
-        start_dt = datetime.strptime(args.start, "%Y-%m-%d")
-        end_dt = datetime.strptime(args.end, "%Y-%m-%d")
-        history_df = fetch_amfi_historical(start_dt, end_dt)
-        if history_df is not None and not history_df.empty:
-            save_parquet(history_df, "amfi_nav_history")
-            print_summary(history_df, "AMFI Historical")
+        stored = load_nav_history(DATA_RAW, ["scheme_code", "date", "nav"])
+        start = args.start or stored["date"].max() - timedelta(days=OVERLAP_DAYS)
+        names = known_names | dict(
+            zip(current_df["scheme_code"], current_df["scheme_name"], strict=True)
+        )
+        fetched = fetch_amfi_historical(
+            pd.Timestamp(start).to_pydatetime(), datetime.strptime(args.end, "%Y-%m-%d"),
+            earlier=names,
+        )
+        history_df = only_new_rows(fetched, stored)
+
+    # Saved last, so a failed download leaves data/raw as it was.
+    save_parquet(current_df, "amfi_nav_current")
+    print_summary(current_df, "AMFI Current")
+    if not history_df.empty:
+        save_parquet(history_df, "amfi_nav_history")
+        print_summary(history_df, "AMFI Historical")
 
     elapsed = (datetime.now() - start_ts).total_seconds()
     logger.info("=" * 60)

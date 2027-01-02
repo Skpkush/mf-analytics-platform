@@ -60,6 +60,7 @@ from scripts.analytics.fund_metrics import (  # noqa: E402
     yearly_growth,
     yearly_volatility,
 )
+from scripts.etl.fund_labels import map_category  # noqa: E402
 
 DATA_RAW = PROJECT_ROOT / "data" / "raw"
 OUTPUT_DIR = PROJECT_ROOT / "docs" / "analysis" / "moderate_risk"
@@ -144,8 +145,11 @@ def extract_category(scheme_type: str) -> str | None:
     Returns:
         Friendly category label, or None if the scheme is outside the mandate.
     """
-    match = re.fullmatch(r"Open Ended Schemes\((.+)\)", str(scheme_type).strip())
-    return ELIGIBLE_CATEGORIES.get(match.group(1).strip()) if match else None
+    name = str(scheme_type).strip()
+    if not name.startswith("Open Ended Schemes"):
+        return None
+    asset_class, sub_category = map_category(name)
+    return ELIGIBLE_CATEGORIES.get(f"{asset_class} - {sub_category}")
 
 
 def is_plan_growth(name: str, plan: str = "direct") -> bool:

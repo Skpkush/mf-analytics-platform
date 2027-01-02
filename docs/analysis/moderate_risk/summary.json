@@ -1,66 +1,66 @@
 {
-  "as_of": "2026-05-27",
+  "as_of": "2026-12-24",
   "lookback_trading_days": 756,
   "funnel": {
     "categories": 7,
-    "direct_growth_schemes": 179,
-    "full_3y_history": 139,
-    "passed_risk_gate": 49,
-    "valid_baskets": 1036,
+    "direct_growth_schemes": 186,
+    "full_3y_history": 149,
+    "passed_risk_gate": 51,
+    "valid_baskets": 2943,
     "shortlisted": 5
   },
   "nifty": {
-    "volatility_pct": 12.98,
+    "volatility_pct": 13.64,
     "max_drawdown_pct": -15.77
   },
   "basket_3y": {
-    "avg_beta": 0.313,
-    "cagr_pct": 12.97,
-    "max_drawdown_pct": -5.21,
-    "max_pair_correlation": 0.835,
-    "avg_pair_correlation": 0.728
+    "avg_beta": 0.306,
+    "cagr_pct": 10.54,
+    "max_drawdown_pct": -4.81,
+    "max_pair_correlation": 0.847,
+    "avg_pair_correlation": 0.747
   },
   "walk_forward": {
-    "windows": 11,
+    "windows": 18,
     "first_formation": "2024-06-28",
-    "last_formation": "2025-04-30",
-    "shortlist_return_pct": 9.47,
-    "peer_return_pct": 9.45,
-    "chaser_return_pct": 7.96,
-    "shortlist_drawdown_pct": -3.6,
-    "peer_drawdown_pct": -4.7,
-    "chaser_drawdown_pct": -6.16,
-    "random_return_pct": 8.44,
-    "random_drawdown_pct": -3.73,
-    "avg_return_percentile": 72.0,
-    "avg_drawdown_percentile": 60.0,
-    "beat_peers_return_pct": 45.5,
+    "last_formation": "2025-11-28",
+    "shortlist_return_pct": 7.92,
+    "peer_return_pct": 8.35,
+    "chaser_return_pct": 6.93,
+    "shortlist_drawdown_pct": -4.15,
+    "peer_drawdown_pct": -5.35,
+    "chaser_drawdown_pct": -6.06,
+    "random_return_pct": 6.93,
+    "random_drawdown_pct": -4.24,
+    "avg_return_percentile": 72.7,
+    "avg_drawdown_percentile": 55.5,
+    "beat_peers_return_pct": 27.8,
     "shallower_than_peers_pct": 100.0,
-    "beat_chasers_return_pct": 81.8,
-    "shallower_than_chasers_pct": 100.0
+    "beat_chasers_return_pct": 61.1,
+    "shallower_than_chasers_pct": 83.3
   },
   "weight_sensitivity": {
     "trials": 500,
-    "mean_overlap_of_5": 3.27,
+    "mean_overlap_of_5": 3.942,
     "appearance_rate": {
-      "148958": 0.754,
-      "118994": 0.434,
-      "151745": 0.742,
-      "150481": 0.386,
-      "119843": 0.954
+      "148958": 0.802,
+      "120616": 0.762,
+      "151745": 0.806,
+      "131373": 0.786,
+      "119131": 0.786
     }
   },
   "gate_sensitivity": {
     "tighter": {
-      "valid_baskets": 0,
-      "overlap_of_5": 0
+      "valid_baskets": 1,
+      "overlap_of_5": 1
     },
     "looser": {
-      "valid_baskets": 9028,
-      "overlap_of_5": 3
+      "valid_baskets": 30070,
+      "overlap_of_5": 2
     }
   },
   "regular_plan_check": {
-    "shared_funds_of_5": 5
+    "shared_funds_of_5": 2
   }
 }

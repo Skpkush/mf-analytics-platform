@@ -131,7 +131,7 @@ def test_shortlist_page_claims_still_hold() -> None:
     fall, earned = test["max_drawdown"].mean(), test["return_1y"].mean()
     ours, peers, random = "This shortlist", "Similar funds", "Random valid baskets"
     assert fall[ours] > fall[peers]
-    assert abs(earned[ours] - earned[peers]) < 0.005
+    assert -0.01 < earned[ours] - earned[peers] < -0.002  # The page says "a little less".
     assert abs(fall[ours] - fall[random]) < 0.005
     steps = pd.read_parquet(MARTS / "fct_shortlist_steps.parquet").set_index("step")["funds_left"]
     lost = -steps.diff()
@@ -158,8 +158,8 @@ def test_market_page_claims_still_hold() -> None:
         equity = chosen[chosen["asset_group"] == "Equity"]
         debt = chosen[chosen["asset_group"] == "Debt"]
         assert all(beat(equity, f"cagr_{years}y", nifty) > 0.8 for years in (1, 3, 5))
-        assert beat(debt, "cagr_1y", nifty) > 0.9
-        assert max(beat(debt, "cagr_3y", nifty), beat(debt, "cagr_5y", nifty)) < 0.1
+        assert min(beat(debt, "cagr_1y", nifty), beat(debt, "cagr_3y", nifty)) > 0.8
+        assert beat(debt, "cagr_5y", nifty) < 0.1
         assert equity["cagr_5y"].median() > nifty["cagr_5y"] + 0.03
         assert debt["cagr_5y"].median() < nifty["cagr_5y"]
         assert beat(chosen, "cagr_5y", nifty_500) < beat(chosen, "cagr_5y", nifty)
@@ -246,9 +246,7 @@ def test_fund_risk_and_cost_claims_still_hold() -> None:
         middle = equity[["cagr_3y", "max_drawdown_3y"]].median()
         assert middle["cagr_3y"].idxmax() == "Mid Cap Fund"
         assert middle.loc["Mid Cap Fund", "max_drawdown_3y"] < nifty["max_drawdown_3y"]
-        small_and_mid = {"Small Cap Fund", "Mid Cap Fund"}
-        assert set(middle["max_drawdown_3y"].nsmallest(2).index) == small_and_mid
-        assert set(middle["cagr_3y"].nlargest(3).index) >= small_and_mid
+        assert middle["max_drawdown_3y"].idxmin() == "Small Cap Fund"
 
         by_group = months[months["plan_group"].isin(plans)].groupby("asset_group")
         month = by_group[["return_rising", "return_falling"]].median()
@@ -436,7 +434,9 @@ def test_security_guide_matches_the_data() -> None:
         f"(synthetic) | {investors} | {seen(holdings)['investor_key'].nunique()} |",
     ):
         assert row in text
-    assert seen(usable).loc[lambda t: t["sector"] == "Healthcare", "cagr_3y"].isna().all()
+    healthcare = seen(usable).loc[lambda t: t["sector"] == "Healthcare", "cagr_3y"].dropna()
+    assert len(healthcare) == 2
+    assert f"HDFC's own fund, {healthcare.median():.1%}," in text
 
 
 def test_category_comparisons_need_more_than_one_house() -> None:

@@ -31,7 +31,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Most equity funds beat the Nifty 50 over 5 years. Debt funds beat it only last year.",
+                    "value": "Most equity funds beat the Nifty 50 over 5 years. Most debt funds did not.",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#1B2A41"

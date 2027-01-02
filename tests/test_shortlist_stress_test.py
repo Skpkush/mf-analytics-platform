@@ -81,7 +81,7 @@ def test_saved_summary_matches_the_saved_dates() -> None:
     for name, group in rows.groupby("test"):
         gap = (group["shortlist_fall"] - group["fair_fall"]).mean() * 100
         assert RESULTS[name]["gap_to_fair_pts"] == pytest.approx(gap, abs=0.006)
-        assert RESULTS[name]["starts"] == len(group) == 46
+        assert RESULTS[name]["starts"] == len(group)
 
 
 def test_page_shows_the_results() -> None:
@@ -97,6 +97,8 @@ def test_page_shows_the_results() -> None:
     base, regular = RESULTS["all_funds"], RESULTS["regular_plans"]
     fall, earned = RESULTS["resampled_year_fall_gap"], RESULTS["resampled_year_return_gap"]
     for phrase in (
+        f"There are {base['starts']} weekly start dates",
+        f"not {base['starts']} separate tests",
         f"that gap is {base['gap_to_single_peers_pts']:.2f} points",
         f"fell {-base['valid_fall_pct']:.2f}%, only {base['gap_to_valid_pts']:.2f} points more",
         f"fell less in {fall['above_zero_pct']}% of those years",
@@ -117,5 +119,12 @@ def test_readme_and_app_wording_still_holds() -> None:
     text = _text("README.md")
     assert f"worst fall was {base['gap_to_fair_pts']:.2f} points" in text
     assert f"it was {no_gold['gap_to_fair_pts']:.2f} points" in text
-    # The app says the falls are "the same" without gold, so they must round to one number.
-    assert round(no_gold["shortlist_fall_pct"], 1) == round(no_gold["fair_fall_pct"], 1)
+    # The app and README say most of the benefit came from gold, and that it earned a little less.
+    assert 0 < no_gold["gap_to_fair_pts"] < base["gap_to_fair_pts"] / 4
+    test = json.loads((screen.OUTPUT_DIR / "summary.json").read_text(encoding="utf-8"))
+    walk = test["walk_forward"]
+    less = walk["peer_return_pct"] - walk["shortlist_return_pct"]
+    assert 0.2 < less < 1
+    assert f"{less:.2f} percentage points a year less" in text
+    assert f"in all {walk['windows']} overlapping" in text
+    assert walk["shallower_than_peers_pct"] == 100

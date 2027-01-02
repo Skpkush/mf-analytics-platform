@@ -40,6 +40,9 @@ def test_extract_category_only_allows_open_ended_mandate() -> None:
     )
     assert shortlist.extract_category("Open Ended Schemes(Equity Scheme - Small Cap Fund)") is None
     assert shortlist.extract_category("Close Ended Schemes(Income)") is None
+    # AMFI's names since mid-2026.
+    renamed = "Open Ended Schemes(Hybrid Schemes - Multi Asset Allocation Fund)"
+    assert shortlist.extract_category(renamed) == "Multi Asset"
 
 
 def test_score_rewards_better_funds_on_every_metric() -> None:

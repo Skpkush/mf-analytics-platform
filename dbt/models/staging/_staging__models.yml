@@ -2,7 +2,9 @@ version: 2
 
 models:
   - name: stg_amfi__nav_history
-    description: One row per scheme and NAV date, unchanged from AMFI. Zero NAVs are kept.
+    description: >-
+      One row per scheme and NAV date, unchanged from AMFI. Zero NAVs are kept. When two
+      downloads hold the same day, the newer one is used.
     columns:
       - name: scheme_code
         data_tests: [not_null]

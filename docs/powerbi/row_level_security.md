@@ -19,23 +19,23 @@ It filters the `dim_fund` table:
 
 | Item | Full report | `AMC_HDFC` |
 |---|---|---|
-| Funds with usable figures | 3,287 | 170 |
+| Funds with usable figures | 3,521 | 183 |
 | Indices | 5 | 5 |
-| Funds in the Advisor Shortlist table | 5 | 0 |
+| Funds in the Advisor Shortlist table | 5 | 1 |
 | Investors on the Investor Demo page (synthetic) | 500 | 65 |
 
 These are correct results, not errors:
 
-- **Advisor Shortlist:** the table is empty, because none of the five funds is an HDFC fund. The funnel and
-  the past-test charts still show, because they hold totals and no fund names.
-- **Summary:** the Healthcare card is blank, because no HDFC healthcare fund has a 3-year history.
+- **Advisor Shortlist:** the table shows one fund, HDFC Multi Asset Allocation. The funnel and the past-test
+  charts still show in full, because they hold totals and no fund names.
+- **Summary:** the Healthcare card shows HDFC's own fund, 31.5%, not the whole market.
 - **Fund Detail:** it first asks the reader to choose a fund, because the default fund is from another house.
 - **Category rank and "Middle of its category":** left blank on purpose. The role hides other fund houses, so
   a rank would compare HDFC only with itself. The measure `[Fund Houses Visible]` controls this.
 
 ## How it was tested
 
-The open model was queried as `AMC_HDFC` on 24 December 2026, and the results were compared with the same
+These checks used the data up to 27 May 2026. The open model was queried as `AMC_HDFC` on 24 December 2026, and the results were compared with the same
 figures worked out in Python. All 101 figures matched, and HDFC and the index provider were the only
 houses returned.
 
