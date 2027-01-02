@@ -140,4 +140,4 @@ Between June and December 2026, AMFI moved the plan and option out of the scheme
 - **ETFs ignore the plan and option columns.** SBI marks its ETFs as IDCW, which would drop them from the comparisons.
 - **57 categories are new names.** [`new_amfi_categories.csv`](new_amfi_categories.csv) lists each one, where its funds were in May, and the suggested group. Eight needed a person's judgement, and the owner accepted them on 28 December 2026.
 - **AMFI files Aditya Birla Sun Life Gold ETF under Equity ETF,** so it moves from Gold to Index funds and ETFs when the new list is used.
-- **Known gap:** 7 unclaimed-money pools count as comparable funds (8 in the May data), because their names say "Growth".
+- **Fixed on 1 January 2027:** 7 unclaimed-money pools counted as comparable funds, because their names say "Growth". They are now left out, so the count went from 3,521 to 3,514.

@@ -5,7 +5,7 @@ Measured on 24 December 2026 with Performance Analyzer in Power BI Desktop 2.153
 | | Old report | New report |
 |---|---|---|
 | Pages | 4 | 9, and a hover card |
-| File size | 169.4 MB | 7.4 MB |
+| File size | 169.4 MB | 7.9 MB |
 | Slowest visual on refresh | 37.88 s | 0.36 s |
 | Visuals over 1 second | 1 | 0 |
 

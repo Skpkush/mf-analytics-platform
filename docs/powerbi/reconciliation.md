@@ -11,11 +11,11 @@ Every card in the Power BI report is compared with a separate SQL calculation. T
 
 ## Result
 
-**The report has to be read again.** The data moved forward to 24 December 2026, so the SQL column is new and
-the `powerbi_value` column is empty until the report is refreshed.
+**72 of 72 values match**, on data up to 24 December 2026. The check was done on 1 January 2027. Claude Code
+refreshed the report in Power BI Desktop, set each choice, and typed the values from screenshots of the
+cards, not from the SQL or the model. The same check also matched 72 of 72 on the earlier data, up to
+27 May 2026.
 
-On the earlier data, up to 27 May 2026, 72 of 72 values matched. The check was done on 24 December 2026. Claude Code operated the report in Power BI Desktop, set
-each choice, and typed the values from screenshots of the cards, not from the SQL or the model.
 The screenshots are joined in one picture, so anyone can check the sheet against them:
 
 ![Every card reading, with its filter](../screenshots/powerbi_reconciliation.png)

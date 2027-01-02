@@ -53,7 +53,7 @@ A portfolio project on Indian mutual fund data: Python ingestion, a star schema,
 | **Daily NAV rows** | 10,976,791 | 13,353 schemes, 2021-06-02 to 2026-12-27 |
 | **ETFs + benchmark indices** | 11 + 5 | The series behind the app's risk and trend pages |
 | **Star schema** | 5 dimension + 4 fact tables | `Dim_Fund` holds 14,577 rows: listed schemes + ETFs + indices |
-| **Power BI** | 9 pages, 67 DAX measures | 3,521 funds from 50 fund houses that pass the data checks |
+| **Power BI** | 9 pages, 67 DAX measures | 3,514 funds from 50 fund houses that pass the data checks |
 | **Streamlit app** | 7 pages | Runs from a repo snapshot, no database needed |
 | **Moderate-risk shortlist** | 186 → 51 → 5 funds | Average drawdown -4.15% vs -5.35% for peers, 18 test windows |
 | **Trend model check** | 7.9% vs 5.8% error at 90 days | Prophet vs a no-change baseline; 31.7% coverage from its 80% band |
@@ -146,7 +146,7 @@ DDL: [`scripts/sql/ddl/`](scripts/sql/ddl/) · Views: [`scripts/sql/views/`](scr
 
 **What was checked**
 
-- **The numbers:** 72 card values, read from the report under different filters, all matched a separate SQL calculation on the May 2026 data. They need reading again on the December data. [See the check](docs/powerbi/reconciliation.md).
+- **The numbers:** 72 card values, read from the report under different filters, all matched a separate SQL calculation on data up to 24 December 2026. [See the check](docs/powerbi/reconciliation.md).
 - **The speed:** every visual timed loads in under 1 second. The earlier version had one chart that took about 38 seconds. [See the timings](docs/powerbi/performance.md).
 - **Who sees what:** a role limits a fund house to its own funds and keeps the Nifty 50 for comparison. [See the test](docs/powerbi/row_level_security.md).
 
