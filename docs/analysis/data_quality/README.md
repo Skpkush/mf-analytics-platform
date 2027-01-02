@@ -139,5 +139,6 @@ Between June and December 2026, AMFI moved the plan and option out of the scheme
 - **Some new columns are wrong or empty.** For example, an unclaimed dividend pool is marked "Growth". A scheme code always belongs to one plan and option, so the earlier name is kept when the new columns contradict it.
 - **ETFs ignore the plan and option columns.** SBI marks its ETFs as IDCW, which would drop them from the comparisons.
 - **57 categories are new names.** [`new_amfi_categories.csv`](new_amfi_categories.csv) lists each one, where its funds were in May, and the suggested group. Eight needed a person's judgement, and the owner accepted them on 28 December 2026.
+- **Two more new names came on 2 January 2027,** and they stopped the first daily run on GitHub. 20 Sundaram close-ended ELSS funds got a new label and stay in Equity. 4 schemes of a new Nippon India fund are the first with a 25-year life cycle label, and they join the other life cycle funds in Solution oriented.
 - **AMFI files Aditya Birla Sun Life Gold ETF under Equity ETF,** so it moves from Gold to Index funds and ETFs when the new list is used.
 - **Fixed on 1 January 2027:** 7 unclaimed-money pools counted as comparable funds, because their names say "Growth". They are now left out, so the count went from 3,521 to 3,514.
