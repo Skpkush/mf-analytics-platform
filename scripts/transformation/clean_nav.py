@@ -354,9 +354,18 @@ def validate_cleaned(df: pd.DataFrame, label: str) -> None:
     )
 
 
-def save_processed(df: pd.DataFrame, filename: str) -> Path:
-    """Save cleaned DataFrame to data/processed/ with a date-stamp suffix."""
-    date_stamp = datetime.now().strftime("%Y%m%d")
+def save_processed(df: pd.DataFrame, filename: str, raw_prefix: str) -> Path:
+    """Save a cleaned DataFrame to data/processed/, named after its raw file's date.
+
+    The same download always gives the same file name, on whichever day this runs.
+
+    Args:
+        df: Cleaned rows.
+        filename: Start of the file name.
+        raw_prefix: Raw file the rows came from, e.g. "amfi_nav_current".
+    """
+    newest = max(path.stem for path in DATA_RAW.glob(f"{raw_prefix}_*.parquet"))
+    date_stamp = newest.removeprefix(f"{raw_prefix}_")
     output_path = DATA_PROCESSED / f"{filename}_{date_stamp}.parquet"
     df.to_parquet(output_path, engine="pyarrow", index=False)
     size_kb = output_path.stat().st_size / 1024
@@ -468,11 +477,11 @@ def main() -> None:
 
     yahoo_df = clean_yahoo(skip=args.skip_yahoo)
     if yahoo_df is not None:
-        save_processed(yahoo_df, "nav_yahoo_clean")
+        save_processed(yahoo_df, "nav_yahoo_clean", "yahoo_funds")
 
     amfi_df = clean_amfi(skip=args.skip_amfi)
     if amfi_df is not None:
-        save_processed(amfi_df, "nav_amfi_clean")
+        save_processed(amfi_df, "nav_amfi_clean", "amfi_nav_current")
 
     elapsed = (datetime.now() - start_ts).total_seconds()
     logger.info("=" * 60)

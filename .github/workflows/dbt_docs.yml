@@ -1,0 +1,65 @@
+# Publishes the dbt docs (every table, column, test and the map between them) as a website.
+# Needs Settings > Pages > Source: GitHub Actions.
+name: dbt docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "dbt/**"
+      - "data/raw/**"
+      - "data/reference/**"
+      - ".github/workflows/dbt_docs.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: dbt-docs
+  cancel-in-progress: false  # Never stop a half-finished publication.
+
+jobs:
+  build:
+    name: Build the docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-dbt.txt
+      - name: Install dbt
+        run: pip install -r requirements-dbt.txt
+      # The docs read column types from real tables, so the tables are built first.
+      # Their tests run in the Checks workflow.
+      - name: Build the tables and the docs
+        working-directory: dbt
+        run: |
+          dbt build --exclude-resource-type test --profiles-dir .
+          dbt docs generate --static --profiles-dir .
+          mkdir site
+          cp target/static_index.html site/index.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dbt/site
+
+  publish:
+    name: Publish the docs
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v5

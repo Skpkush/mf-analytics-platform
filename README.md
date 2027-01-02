@@ -206,89 +206,64 @@ streamlit run streamlit/app.py                            # interactive app
 
 ## ▶️ How to Run
 
+You need Python 3.11 and Git. No database, account or password is needed: the raw data is in the repo. The Power BI file also needs [Git LFS](https://git-lfs.com), which Git for Windows includes.
+
 ### 1. Setup
 
 ```bash
-# Clone repo
 git clone https://github.com/Skpkush/mf-analytics-platform.git
 cd mf-analytics-platform
 
-# Create virtual environment
 python -m venv venv
 source venv/bin/activate        # Windows: venv\Scripts\activate
-
-# Install dependencies
 pip install -r requirements.txt
-
-# Configure environment variables
-cp .env.example .env            # Windows: copy .env.example .env
-# Edit .env with your PostgreSQL credentials (not needed for the app)
 ```
 
-### 2. Ingest data
+### 2. Build everything
 
 ```bash
-python scripts/ingestion/fetch_yahoo_finance.py
+python -m scripts.run_all
+```
+
+This one command rebuilds the 13 tables in `data/marts/`, the shortlist and its stress test, the trend backtest, and the numbers in this README. The first run also installs dbt in its own environment, `venv-dbt`, because dbt needs an older `protobuf` than the app. dbt may use up to 8 GB of memory.
+
+On the author's PC it took about 20 minutes, after 6 minutes to install the packages. It rebuilds files that are already in the repo, so you can skip it if you only want to look around. Afterwards, git may list a table or two in `data/marts/` as changed. Without new data, that is only rounding in the last digits.
+
+### 3. Open the app and the report
+
+- **Power BI:** open `powerbi/mf_analytics_dashboard.pbix`. The data is inside the file, so it opens without a database. To refresh it, first set the `DataFolder` parameter to your own `data/marts` folder.
+- **Streamlit:** `streamlit run streamlit/app.py` → open `http://localhost:8501` (no database needed, it reads the repo snapshot; deploy notes in [`streamlit/README.md`](streamlit/README.md)).
+
+### 4. Check the results
+
+```bash
+python -m pytest                                    # all tests
+python -m scripts.analysis.check_dbt_parity         # compare every dbt table with a separate Python version
+```
+
+### 5. Work with dbt
+
+```bash
+cd dbt                                              # dbt must run from this folder
+../venv-dbt/Scripts/dbt build --profiles-dir .      # build and test every table; venv-dbt/bin/dbt on Mac or Linux
+../venv-dbt/Scripts/dbt run-operation publish --profiles-dir . --args "{folder: ../data}"   # write data/marts
+../venv-dbt/Scripts/dbt source freshness --profiles-dir .    # fails when the NAVs are more than 10 days old
+../venv-dbt/Scripts/dbt docs generate --profiles-dir .       # table docs; open them with "dbt docs serve"
+```
+
+The [`dbt docs`](.github/workflows/dbt_docs.yml) workflow publishes the table docs with GitHub Pages.
+
+### 6. Get newer data
+
+```bash
+python scripts/ingestion/fetch_yahoo_finance.py     # new files in data/raw; old ones are never overwritten
 python scripts/ingestion/fetch_amfi_nav.py
+python -m scripts.run_all
 ```
 
-### 3. Transform & load (build the star schema)
+The written conclusions don't update themselves. Many of them have tests, which fail when the new numbers no longer match the text.
 
-```bash
-# Clean and validate NAV / transaction history
-python scripts/transformation/clean_nav.py
-python scripts/transformation/clean_transactions.py
-
-# Create the schema (DDL), then load dimensions and facts
-python scripts/etl/run_ddl.py
-python scripts/etl/load_dimensions.py
-python scripts/etl/load_facts.py
-```
-
-### 4. Compute analytics
-
-```bash
-python scripts/analytics/metrics_returns.py        # CAGR, rolling returns
-python scripts/analytics/metrics_risk.py           # volatility, drawdown
-python scripts/analytics/metrics_market.py         # beta, alpha
-python scripts/analytics/metrics_risk_adjusted.py  # Sharpe, Sortino, Treynor (Treynor needs beta)
-```
-
-### 5. Explore trends and run the advisor analysis
-
-```bash
-python scripts/ml/nav_trend.py --list                       # funds with enough history
-python scripts/ml/nav_trend.py --fund-code NIFTYBEES.NS     # trend plus 30/60/90-day scenario
-python scripts/ml/backtest_nav_trend.py                     # is the trend a usable prediction?
-```
-
-### 6. Build the final tables with dbt
-
-dbt fixes unit splits, calculates every metric and makes the 13 tables in `data/marts/`. It has its own environment, because it needs an older `protobuf` than the app.
-
-```bash
-python -m venv venv-dbt
-venv-dbt/Scripts/python -m pip install -r requirements-dbt.txt   # venv-dbt/bin/python on Mac or Linux
-
-cd dbt                                                           # dbt must run from this folder
-../venv-dbt/Scripts/dbt build --profiles-dir .                   # build and test every table
-../venv-dbt/Scripts/dbt run-operation publish --profiles-dir . --args "{folder: ../data}"
-../venv-dbt/Scripts/dbt source freshness --profiles-dir .        # fails when the NAVs are more than 10 days old
-../venv-dbt/Scripts/dbt docs generate --profiles-dir .           # table docs; open them with "dbt docs serve"
-cd ..
-
-python -m scripts.analysis.check_dbt_parity                      # compare with the Python version
-```
-
-The shortlist stays in Python and reads dbt's adjusted prices. When it changes, run `dbt build` and `publish` again:
-
-```bash
-python scripts/analytics/moderate_risk_shortlist.py         # the 5-fund business question
-python scripts/etl/build_app_snapshot.py                    # daily prices for the app's charts
-python scripts/analytics/build_metrics_manifest.py          # refresh docs/metrics.json + README table
-```
-
-### 7. Daily load
+To add only the newest NAVs without touching the project's own files:
 
 ```bash
 python -m scripts.etl.daily_load    # adds new NAVs and rebuilds every table in data/daily/
@@ -296,10 +271,26 @@ python -m scripts.etl.daily_load    # adds new NAVs and rebuilds every table in 
 
 The [`Daily NAV load`](.github/workflows/daily_nav.yml) workflow is scheduled to do the same on GitHub from Tuesday to Saturday morning. It adds only new or corrected NAVs, saves the result to the `data-latest` release after every check has passed, and opens an issue when a run fails or a large NAV move needs a person's decision. The live app and the Power BI report don't update daily. They use the files in `data/marts/`, and Power BI is refreshed by hand.
 
-### 8. Explore the dashboard & app
+### 7. Look at one fund's trend
 
-- **Power BI:** open `powerbi/mf_analytics_dashboard.pbix`. The data is inside the file, so it opens without a database. To refresh it, first set the `DataFolder` parameter to your own `data/marts` folder.
-- **Streamlit:** `streamlit run streamlit/app.py` → open `http://localhost:8501` (no database needed, it reads the repo snapshot; deploy notes in [`streamlit/README.md`](streamlit/README.md)).
+```bash
+python scripts/ml/nav_trend.py --list                       # funds with enough history
+python scripts/ml/nav_trend.py --fund-code NIFTYBEES.NS     # trend plus 30/60/90-day scenario
+```
+
+### 8. Older PostgreSQL version (optional)
+
+The first version of this project loaded a star schema into PostgreSQL. Nothing above needs it. To run it, copy `.env.example` to `.env` and enter your own PostgreSQL details.
+
+```bash
+python scripts/etl/run_ddl.py                      # create the tables
+python scripts/etl/load_dimensions.py
+python scripts/etl/load_facts.py
+python scripts/analytics/metrics_returns.py        # CAGR, rolling returns
+python scripts/analytics/metrics_risk.py           # volatility, drawdown
+python scripts/analytics/metrics_market.py         # beta, alpha
+python scripts/analytics/metrics_risk_adjusted.py  # Sharpe, Sortino, Treynor (Treynor needs beta)
+```
 
 > The Azure scripts (`scripts/etl/run_azure_etl.py`, `scripts/etl/trigger_adf_pipeline.py`) are kept for reference. The trial has ended, so they won't run without a new Azure account.
 
@@ -334,6 +325,7 @@ mf-analytics-platform/
 │   ├── report/                         # The same report as text files (PBIP)
 │   └── theme_mf_analytics.json         # Navy theme file
 ├── scripts/
+│   ├── run_all.py            # One command that builds everything
 │   ├── ingestion/            # AMFI + Yahoo Finance data acquisition
 │   ├── transformation/       # Cleaning, validation, feature engineering
 │   ├── etl/                  # DDL run, dimension/fact load, Azure ETL
